@@ -54,6 +54,7 @@ Sur téléphone, tenir l'écran à l'horizontale. Le jeu reste pensé pour ordin
 | `scripts/interactable.gd` | Point d'interaction (statue, cloche, barque…) |
 | `assets/audio/theme_principal.ogg` | Thème principal, par nojisuma |
 | `assets/audio/vent_glace.ogg` | Fond sonore : « Freezing Winter Wind », Dragon Studio (libre de droits) |
+| `assets/audio/reserve/` | Musiques de nojisuma gardées pour plus tard (non incluses dans le jeu) |
 | `tests/walkthrough.gd` | Test automatique qui joue tout le prototype |
 | `export_presets.cfg` | Réglages d'export (Web, Windows, macOS) |
 | `.github/workflows/build.yml` | Test et publication automatiques |
