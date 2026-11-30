@@ -170,15 +170,14 @@ func _apply_era(past: bool) -> void:
 	if wind:
 		var tw := create_tween()
 		tw.tween_property(wind, "volume_db", -40.0 if past else WIND_DB, 1.0)
-	if waves:
+	if waves and past:
+		waves.volume_db = -40.0
+		waves.play()
+		create_tween().tween_property(waves, "volume_db", WAVES_DB, 1.0)
+	elif waves and waves.playing:
 		var tv := create_tween()
-		if past:
-			waves.volume_db = -40.0
-			waves.play()
-			tv.tween_property(waves, "volume_db", WAVES_DB, 1.0)
-		elif waves.playing:
-			tv.tween_property(waves, "volume_db", -40.0, 1.0)
-			tv.tween_callback(waves.stop)
+		tv.tween_property(waves, "volume_db", -40.0, 1.0)
+		tv.tween_callback(waves.stop)
 	if past:
 		env.background_color = Color(0.85, 0.66, 0.5)
 		env.ambient_light_color = Color(1.0, 0.88, 0.75)
