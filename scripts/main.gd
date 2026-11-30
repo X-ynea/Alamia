@@ -80,6 +80,14 @@ func _ready() -> void:
 	_intro()
 
 
+## L'époque masquée est retirée de l'arbre : il faut la libérer nous-mêmes.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for r in [present_root, past_root]:
+			if is_instance_valid(r) and r.get_parent() == null:
+				r.free()
+
+
 # ---------------------------------------------------------------- Contrôles
 
 func _setup_input() -> void:
@@ -478,7 +486,7 @@ func _process(delta: float) -> void:
 	if camera and player:
 		var target := player.global_position + cam_offset
 		camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-delta * 5.0))
-	if snow and player:
+	if snow and player and snow.is_inside_tree():
 		snow.global_position = player.global_position + Vector3(0, 9, 0)
 	if crystal and not node_broken:
 		crystal.rotate_y(delta * 0.4)
