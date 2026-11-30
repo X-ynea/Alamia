@@ -1,0 +1,150 @@
+class_name Player
+extends CharacterBody3D
+## Aël : l'âme sortie de la glace.
+## Déplacement relatif à la caméra isométrique, interaction avec l'objet le plus proche.
+
+signal target_changed(prompt: String)
+
+const SPEED := 4.5
+const GRAVITY := 20.0
+const INTERACT_RADIUS := 1.8
+
+var camera: Camera3D
+var can_move := false
+var power := 0
+var current_target: Interactable = null
+
+var _visual: Node3D
+var _heart_mat: StandardMaterial3D
+var _light: OmniLight3D
+
+
+func _ready() -> void:
+	_build_body()
+
+
+func _build_body() -> void:
+	var col := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.3
+	shape.height = 1.2
+	col.shape = shape
+	col.position = Vector3(0, 0.6, 0)
+	add_child(col)
+
+	_visual = Node3D.new()
+	add_child(_visual)
+
+	# Corps : une cape translucide, sans traits marqués.
+	var ghost := StandardMaterial3D.new()
+	ghost.albedo_color = Color(0.9, 0.95, 1.0, 0.78)
+	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost.roughness = 0.6
+
+	var cloak := MeshInstance3D.new()
+	var cloak_mesh := CylinderMesh.new()
+	cloak_mesh.top_radius = 0.16
+	cloak_mesh.bottom_radius = 0.42
+	cloak_mesh.height = 1.0
+	cloak_mesh.radial_segments = 8
+	cloak.mesh = cloak_mesh
+	cloak.material_override = ghost
+	cloak.position = Vector3(0, 0.5, 0)
+	_visual.add_child(cloak)
+
+	var hood := MeshInstance3D.new()
+	var hood_mesh := SphereMesh.new()
+	hood_mesh.radius = 0.24
+	hood_mesh.height = 0.48
+	hood_mesh.radial_segments = 8
+	hood_mesh.rings = 4
+	hood.mesh = hood_mesh
+	hood.material_override = ghost
+	hood.position = Vector3(0, 1.12, 0)
+	_visual.add_child(hood)
+
+	# Le cœur : une lueur bleue qui grandit avec la puissance absorbée.
+	_heart_mat = StandardMaterial3D.new()
+	_heart_mat.albedo_color = Color(0.4, 0.75, 1.0)
+	_heart_mat.emission_enabled = true
+	_heart_mat.emission = Color(0.35, 0.7, 1.0)
+	_heart_mat.emission_energy_multiplier = 1.0
+
+	var heart := MeshInstance3D.new()
+	var heart_mesh := SphereMesh.new()
+	heart_mesh.radius = 0.08
+	heart_mesh.height = 0.16
+	heart.mesh = heart_mesh
+	heart.material_override = _heart_mat
+	heart.position = Vector3(0, 0.78, 0.2)
+	_visual.add_child(heart)
+
+	_light = OmniLight3D.new()
+	_light.light_color = Color(0.5, 0.8, 1.0)
+	_light.light_energy = 0.6
+	_light.omni_range = 2.5
+	_light.position = Vector3(0, 0.9, 0)
+	add_child(_light)
+
+
+func _physics_process(delta: float) -> void:
+	var dir := Vector3.ZERO
+	if can_move and camera:
+		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		var forward := -camera.global_transform.basis.z
+		forward.y = 0
+		forward = forward.normalized()
+		var right := camera.global_transform.basis.x
+		right.y = 0
+		right = right.normalized()
+		dir = right * input.x - forward * input.y
+		if dir.length() > 1.0:
+			dir = dir.normalized()
+
+	velocity.x = dir.x * SPEED
+	velocity.z = dir.z * SPEED
+	if is_on_floor():
+		velocity.y = 0.0
+	else:
+		velocity.y -= GRAVITY * delta
+	move_and_slide()
+
+	if dir.length() > 0.05:
+		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(dir.x, dir.z), 12.0 * delta)
+
+	# Petit flottement : Aël ne marche pas tout à fait.
+	_visual.position.y = 0.05 + sin(Time.get_ticks_msec() / 400.0) * 0.04
+
+	_update_target()
+
+
+func _update_target() -> void:
+	var best: Interactable = null
+	var best_d := INTERACT_RADIUS
+	if can_move:
+		for n in get_tree().get_nodes_in_group("interactable"):
+			if not n.can_interact():
+				continue
+			var a := Vector2(global_position.x, global_position.z)
+			var b := Vector2(n.global_position.x, n.global_position.z)
+			var d := a.distance_to(b)
+			if d < best_d:
+				best = n
+				best_d = d
+	if best != current_target:
+		current_target = best
+		target_changed.emit(best.prompt if best else "")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact") and can_move and current_target:
+		current_target.interact()
+		get_viewport().set_input_as_handled()
+
+
+func add_power() -> void:
+	power += 1
+	_light.light_energy = 0.6 + power * 0.6
+	var t := create_tween()
+	t.tween_property(_heart_mat, "emission_energy_multiplier", 6.0, 0.3)
+	t.tween_property(_heart_mat, "emission_energy_multiplier", 1.0 + power * 1.5, 1.2)
