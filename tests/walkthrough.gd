@@ -63,6 +63,10 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 
+	main.queue_free()
+	await process_frame
+	await process_frame
+
 	if failed:
 		printerr("[test] ÉCHEC")
 		quit(1)

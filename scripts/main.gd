@@ -89,6 +89,9 @@ func _ready() -> void:
 ## L'époque masquée est retirée de l'arbre : il faut la libérer nous-mêmes.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if wind:
+			wind.stop()
+			wind.stream = null
 		for r in [present_root, past_root]:
 			if is_instance_valid(r) and r.get_parent() == null:
 				r.free()
