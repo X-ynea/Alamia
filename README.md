@@ -17,16 +17,16 @@ Le décor est fait de formes simples générées par le code, en attendant de vr
 
 ## Tester le jeu
 
-**Dans le navigateur (le plus simple)** : <https://x-ynea.github.io/Game-test/>
+**Dans le navigateur (le plus simple)** : <https://x-ynea.github.io/Alamia/>
 Cliquer dans la page pour lui donner le clavier. Chrome, Edge ou Firefox récents.
 
-**À télécharger** : <https://github.com/X-ynea/Game-test/releases/tag/prototype>
+**À télécharger** : <https://github.com/X-ynea/Alamia/releases/tag/prototype>
 - Windows : `Alamia-Windows.zip` → dézipper → double-cliquer sur `Alamia.exe` (si Windows avertit : « Informations complémentaires » → « Exécuter quand même »).
 - macOS : `Alamia-macOS.zip` → dézipper → **clic droit** sur Alamia → **Ouvrir** (la première fois seulement).
 
 Ces versions sont refaites automatiquement à chaque modification de la branche `prototype-rivage` (quelques minutes).
 Avant de les fabriquer, un test automatique joue tout le prototype de bout en bout ; si quelque chose casse, rien n'est publié.
-Suivi : onglet [Actions](https://github.com/X-ynea/Game-test/actions) du dépôt (rond vert = tout va bien).
+Suivi : onglet [Actions](https://github.com/X-ynea/Alamia/actions) du dépôt (rond vert = tout va bien).
 
 ### Pour modifier le jeu dans Godot (facultatif)
 
