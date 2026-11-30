@@ -55,6 +55,8 @@ Sur téléphone, tenir l'écran à l'horizontale. Le jeu reste pensé pour ordin
 | `assets/audio/theme_principal.ogg` | Thème principal, par nojisuma |
 | `assets/audio/theme_aleph.ogg` | Thème d'Aleph (premier flash), par nojisuma |
 | `assets/audio/cloche_*.ogg` | Les trois cloches (l'aiguë est dérivée de la moyenne) |
+| `assets/audio/vagues.ogg` | Vagues, par-dessus le thème d'Aleph pendant le flash |
+| `assets/audio/` (autres) | Bruitages : transition du flash (aller, et à l'envers pour le retour), glace brisée, objet trouvé, sceau brisé, absorption |
 | `assets/audio/vent_glace.ogg` | Fond sonore : « Freezing Winter Wind », Dragon Studio (libre de droits) |
 | `assets/audio/reserve/` | Musiques de nojisuma gardées pour plus tard (non incluses dans le jeu) |
 | `tests/walkthrough.gd` | Test automatique qui joue tout le prototype |

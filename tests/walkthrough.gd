@@ -31,6 +31,7 @@ func _run() -> void:
 	_check(not main.in_past, "Retour au présent après le flash")
 	_check(main.barque_spot.can_interact(), "Barque active après le flash")
 	_check(main.current_theme == main.music and main.aleph_theme.stream_paused, "Retour au thème principal après le flash")
+	_check(not main.waves.playing, "Les vagues du passé se sont tues")
 
 	print("[test] Barque…")
 	main._on_activated(main.barque_spot)

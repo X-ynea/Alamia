@@ -50,6 +50,8 @@ var music: AudioStreamPlayer     # thème principal
 var aleph_theme: AudioStreamPlayer  # thème d'Aleph, pendant le premier flash
 var current_theme: AudioStreamPlayer
 var bell_sounds: Array = []      # un son par cloche (petite, moyenne, grande)
+var waves: AudioStreamPlayer     # vagues, par-dessus le thème d'Aleph dans le passé
+var sfx := {}                    # bruitages ponctuels, par nom de fichier
 var ilo_statue: Node3D
 var ilo_spot: Interactable
 var barque_spot: Interactable
@@ -164,10 +166,19 @@ func _build_environment() -> void:
 
 func _apply_era(past: bool) -> void:
 	in_past = past
-	# Le vent glacé ne souffle que dans le présent.
+	# Le vent glacé souffle dans le présent ; dans le passé, ce sont les vagues.
 	if wind:
 		var tw := create_tween()
 		tw.tween_property(wind, "volume_db", -40.0 if past else WIND_DB, 1.0)
+	if waves:
+		var tv := create_tween()
+		if past:
+			waves.volume_db = -40.0
+			waves.play()
+			tv.tween_property(waves, "volume_db", WAVES_DB, 1.0)
+		elif waves.playing:
+			tv.tween_property(waves, "volume_db", -40.0, 1.0)
+			tv.tween_callback(waves.stop)
 	if past:
 		env.background_color = Color(0.85, 0.66, 0.5)
 		env.ambient_light_color = Color(1.0, 0.88, 0.75)
@@ -206,6 +217,8 @@ func _apply_era(past: bool) -> void:
 const MUSIC_DB := -6.0
 const WIND_DB := -12.0
 const BELL_DB := -2.0
+const WAVES_DB := -10.0
+const SFX_DB := -3.0
 
 func _build_audio() -> void:
 	music = _loop_player("res://assets/audio/theme_principal.ogg", MUSIC_DB)
@@ -221,11 +234,26 @@ func _build_audio() -> void:
 		p.volume_db = BELL_DB
 		add_child(p)
 		bell_sounds.append(p)
+	waves = _loop_player("res://assets/audio/vagues.ogg", WAVES_DB)
+	waves.stop()
+	# Bruitages (Dragon Studio et autres) : transition aller/retour du flash,
+	# mur de glace, objet trouvé, sceau brisé, puissance absorbée.
+	for f in ["transition_entree", "transition_sortie", "glace_brisee", "objet_trouve", "sceau_brise", "absorption"]:
+		var p := AudioStreamPlayer.new()
+		p.stream = load("res://assets/audio/%s.ogg" % f)
+		p.volume_db = SFX_DB
+		add_child(p)
+		sfx[f] = p
+
+
+func _sfx(name: String) -> void:
+	if sfx.has(name):
+		sfx[name].play()
 
 
 ## Coupe et relâche tous les sons (fermeture du jeu, tests).
 func stop_audio() -> void:
-	for p in [wind, music, aleph_theme] + bell_sounds:
+	for p in [wind, music, aleph_theme, waves] + bell_sounds + sfx.values():
 		if p:
 			p.stop()
 			p.stream = null
@@ -615,6 +643,7 @@ func _flash_ilo() -> void:
 	player.can_move = false
 	var back_pos := player.global_position
 	_switch_theme(aleph_theme, 1.2)
+	_sfx("transition_entree")
 	await ui.fade(1.0, 0.8)
 	_apply_era(true)
 	player.global_position = Vector3(4.5, 0.1, 4.5)
@@ -633,6 +662,7 @@ func _flash_ilo() -> void:
 	await _say_as(ilo_npc, "Ilo", "Je la mettrai dans ma barque. Personne n'y regarde jamais.", ILO_VOICE)
 
 	_switch_theme(music, 1.8)
+	_sfx("transition_sortie")
 	await ui.fade(1.0, 1.2)
 	_apply_era(false)
 	player.global_position = back_pos
@@ -710,6 +740,7 @@ func _check_bells(id: int) -> void:
 func _open_wall() -> void:
 	busy = true
 	await get_tree().create_timer(0.6).timeout
+	_sfx("glace_brisee")
 	ui.toast("Quelque chose se brise au nord…")
 	var t := create_tween()
 	t.tween_property(ice_wall_mat, "albedo_color:a", 0.0, 1.5)
@@ -723,6 +754,7 @@ func _find_coin() -> void:
 	busy = true
 	barque_spot.enabled = false
 	coin_found = true
+	_sfx("objet_trouve")
 	ui.toast("Trouvé : une pièce d'Alkka, frappée d'un symbole inconnu.")
 	await get_tree().create_timer(1.5).timeout
 	await ui.say("Voix", "Laisse ça. Ça ne t'apportera rien.", TAV_VOICE)
@@ -748,8 +780,10 @@ func _break_nexus() -> void:
 	crystal_light.visible = false
 	for v in veins:
 		v.visible = false
+	_sfx("sceau_brise")
 	_spawn_shards(Vector3(0, 2.0, -13))
 	player.add_power()
+	get_tree().create_timer(1.0).timeout.connect(_sfx.bind("absorption"))
 	_apply_era(false)
 	await ui.fade(0.0, 1.2, Color(0.8, 0.92, 1.0))
 
