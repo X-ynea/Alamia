@@ -8,7 +8,7 @@ extends Node3D
 ## Les objets communs (sol, maisons, cloches…) changent de couleur selon l'époque.
 
 # Couleurs du présent gelé
-const SNOW := Color(0.74, 0.79, 0.86)
+const SNOW := Color(0.64, 0.69, 0.79)
 const ICE := Color(0.62, 0.78, 0.92)
 const FROST := Color(0.74, 0.82, 0.9)
 const VEIN := Color(0.35, 0.7, 1.0)
@@ -344,13 +344,13 @@ func _build_shared() -> void:
 	_box(r, Vector3(44, 1, 30), Vector3(0, -0.5, -4), _pmat(SNOW, Color(0.62, 0.72, 0.45)), true)
 
 	# Falaises au nord, avec un passage au centre
-	var cliff := _pmat(Color(0.7, 0.76, 0.84), Color(0.6, 0.55, 0.5))
+	var cliff := _pmat(Color(0.52, 0.57, 0.68), Color(0.6, 0.55, 0.5))
 	_box(r, Vector3(19.5, 4, 2), Vector3(-12.25, 2, -8), cliff, true)
 	_box(r, Vector3(19.5, 4, 2), Vector3(12.25, 2, -8), cliff, true)
 	_box(r, Vector3(44, 6, 2), Vector3(0, 3, -19.5), cliff, true)
 
 	# Maisons du village de pêcheurs
-	var wall := _pmat(Color(0.7, 0.75, 0.82), Color(0.93, 0.86, 0.72))
+	var wall := _pmat(Color(0.55, 0.6, 0.7), Color(0.93, 0.86, 0.72))
 	var roof := _pmat(Color(0.95, 0.97, 1.0), Color(0.72, 0.38, 0.28))
 	for h in [[Vector3(-9, 0, -2), 0.2], [Vector3(-13, 0, 3), -0.3], [Vector3(-7, 0, 6), 0.1], [Vector3(-15, 0, -3), 0.4]]:
 		var pos: Vector3 = h[0]
@@ -378,10 +378,10 @@ func _build_shared() -> void:
 		bells.append({"pivot": pivot, "mat": bm})
 
 	# Mer : gelée (on marche dessus) dans le présent, de l'eau dans le passé
-	_box(r, Vector3(44, 1, 14), Vector3(0, -0.52, 17), _pmat(Color(0.66, 0.8, 0.93), Color(0.25, 0.5, 0.7)), true)
+	_box(r, Vector3(44, 1, 14), Vector3(0, -0.52, 17), _pmat(Color(0.5, 0.66, 0.84), Color(0.25, 0.5, 0.7)), true)
 
 	# Rochers
-	var rock := _pmat(Color(0.6, 0.66, 0.75), Color(0.5, 0.48, 0.45))
+	var rock := _pmat(Color(0.46, 0.51, 0.62), Color(0.5, 0.48, 0.45))
 	for p in [Vector3(-3, 0, -5), Vector3(11, 0, 4), Vector3(14, 0, -3), Vector3(-18, 0, 8), Vector3(16, 0, 7)]:
 		_cyl(r, 0.3, 0.9, 1.0, p + Vector3(0, 0.5, 0), rock, true, 5)
 
@@ -510,7 +510,7 @@ func _spawn_player() -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 17.0
+	camera.size = 14.0
 	camera.near = 0.1
 	camera.far = 200.0
 	add_child(camera)
@@ -582,15 +582,15 @@ func _flash_ilo() -> void:
 	await ui.fade(0.0, 1.0)
 	await ui.title("Avant la Grande Léthargie", 1.5)
 
-	await ui.say("Ilo", "Les cloches du soir. La grande, la petite, puis la moyenne. Comme chaque soir.", ILO_VOICE)
+	await _say_as(ilo_npc, "Ilo", "Les cloches du soir. La grande, la petite, puis la moyenne. Comme chaque soir.", ILO_VOICE)
 	for id in BELL_ORDER:
 		await _ring(id, true)
 		await get_tree().create_timer(0.35).timeout
-	await ui.say("L'étranger", "Chez moi, personne ne sonne les cloches à ta place.", STRANGER_VOICE)
-	await ui.say("Ilo", "Chez toi ?", ILO_VOICE)
-	await ui.say("L'étranger", "Au sud. D'autres îles, d'autres gens. Ils choisissent eux-mêmes ce qu'ils font de leurs journées.", STRANGER_VOICE)
-	await ui.say("L'étranger", "Tiens. Une pièce de chez moi. Garde-la, et cache-la bien.", STRANGER_VOICE)
-	await ui.say("Ilo", "Je la mettrai dans ma barque. Personne n'y regarde jamais.", ILO_VOICE)
+	await _say_as(stranger, "L'étranger", "Chez moi, personne ne sonne les cloches à ta place.", STRANGER_VOICE)
+	await _say_as(ilo_npc, "Ilo", "Chez toi ?", ILO_VOICE)
+	await _say_as(stranger, "L'étranger", "Au sud. D'autres îles, d'autres gens. Ils choisissent eux-mêmes ce qu'ils font de leurs journées.", STRANGER_VOICE)
+	await _say_as(stranger, "L'étranger", "Tiens. Une pièce de chez moi. Garde-la, et cache-la bien.", STRANGER_VOICE)
+	await _say_as(ilo_npc, "Ilo", "Je la mettrai dans ma barque. Personne n'y regarde jamais.", ILO_VOICE)
 
 	await ui.fade(1.0, 1.2)
 	_apply_era(false)
@@ -604,6 +604,30 @@ func _flash_ilo() -> void:
 	barque_spot.enabled = true
 	busy = false
 	player.can_move = true
+
+
+## Réplique d'un personnage visible : il sautille et un losange
+## de la couleur de sa voix flotte au-dessus de sa tête pendant qu'il parle.
+func _say_as(who: Node3D, speaker: String, text: String, color: Color) -> void:
+	var base_y := who.position.y
+	var hop := create_tween().set_loops()
+	hop.tween_property(who, "position:y", base_y + 0.15, 0.2).set_trans(Tween.TRANS_SINE)
+	hop.tween_property(who, "position:y", base_y, 0.2).set_trans(Tween.TRANS_SINE)
+	var marker := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(0.35, 0.4, 0.35)
+	marker.mesh = pm
+	marker.material_override = _mat(color, color, 1.5)
+	marker.rotation_degrees = Vector3(180, 0, 0)
+	marker.position = Vector3(0, 2.3, 0)
+	who.add_child(marker)
+	var spin := create_tween().set_loops()
+	spin.tween_property(marker, "rotation:y", TAU, 1.5).from(0.0)
+	await ui.say(speaker, text, color)
+	hop.kill()
+	spin.kill()
+	who.position.y = base_y
+	marker.queue_free()
 
 
 func _ring(id: int, cinematic := false) -> void:

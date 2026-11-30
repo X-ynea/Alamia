@@ -8,6 +8,8 @@ signal target_changed(prompt: String)
 const SPEED := 4.5
 const GRAVITY := 20.0
 const INTERACT_RADIUS := 1.8
+const HALO_IDLE := 0.55    # opacité du halo au repos
+const HALO_ACTIVE := 0.9   # … quand un objet est à portée
 
 var camera: Camera3D
 var can_move := false
@@ -17,6 +19,9 @@ var current_target: Interactable = null
 var _visual: Node3D
 var _heart_mat: StandardMaterial3D
 var _light: OmniLight3D
+var _halo: MeshInstance3D
+var _halo_mat: StandardMaterial3D
+var _halo_tween: Tween
 
 
 func _ready() -> void:
@@ -40,7 +45,7 @@ func _build_body() -> void:
 	ghost.albedo_color = Color(0.93, 0.96, 1.0, 0.92)
 	ghost.emission_enabled = true  # Aël luit légèrement, pour se détacher de la neige
 	ghost.emission = Color(0.55, 0.75, 1.0)
-	ghost.emission_energy_multiplier = 0.35
+	ghost.emission_energy_multiplier = 0.9
 	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ghost.roughness = 0.6
 
@@ -84,7 +89,8 @@ func _build_body() -> void:
 
 	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
 	var halo_mat := StandardMaterial3D.new()
-	halo_mat.albedo_color = Color(0.3, 0.6, 1.0, 0.45)
+	_halo_mat = halo_mat
+	halo_mat.albedo_color = Color(0.25, 0.55, 1.0, HALO_IDLE)
 	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var halo := MeshInstance3D.new()
@@ -98,6 +104,7 @@ func _build_body() -> void:
 	halo.position = Vector3(0, 0.03, 0)
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(halo)
+	_halo = halo
 
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.5, 0.8, 1.0)
@@ -154,6 +161,17 @@ func _update_target() -> void:
 	if best != current_target:
 		current_target = best
 		target_changed.emit(best.prompt if best else "")
+		_set_halo_active(best != null)
+
+
+## Le halo s'élargit et s'intensifie quand Aël peut interagir avec quelque chose.
+func _set_halo_active(active: bool) -> void:
+	if _halo_tween:
+		_halo_tween.kill()
+	_halo_tween = create_tween().set_parallel(true)
+	var s := 1.5 if active else 1.0
+	_halo_tween.tween_property(_halo, "scale", Vector3(s, 1.0, s), 0.25)
+	_halo_tween.tween_property(_halo_mat, "albedo_color:a", HALO_ACTIVE if active else HALO_IDLE, 0.25)
 
 
 func _unhandled_input(event: InputEvent) -> void:
