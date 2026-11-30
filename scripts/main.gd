@@ -46,7 +46,10 @@ var crystal: MeshInstance3D
 var crystal_light: OmniLight3D
 var snow: CPUParticles3D
 var wind: AudioStreamPlayer      # vent glacé, superposé au thème dans le présent
-var music: AudioStreamPlayer     # thème principal, pendant tout le jeu
+var music: AudioStreamPlayer     # thème principal
+var aleph_theme: AudioStreamPlayer  # thème d'Aleph, pendant le premier flash
+var current_theme: AudioStreamPlayer
+var bell_sounds: Array = []      # un son par cloche (petite, moyenne, grande)
 var ilo_statue: Node3D
 var ilo_spot: Interactable
 var barque_spot: Interactable
@@ -90,10 +93,7 @@ func _ready() -> void:
 ## L'époque masquée est retirée de l'arbre : il faut la libérer nous-mêmes.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for p in [wind, music]:
-			if p:
-				p.stop()
-				p.stream = null
+		stop_audio()
 		for r in [present_root, past_root]:
 			if is_instance_valid(r) and r.get_parent() == null:
 				r.free()
@@ -205,10 +205,49 @@ func _apply_era(past: bool) -> void:
 ##   - « Freezing Winter Wind » (Dragon Studio, libre de droits) par-dessus, dans le présent.
 const MUSIC_DB := -6.0
 const WIND_DB := -12.0
+const BELL_DB := -2.0
 
 func _build_audio() -> void:
 	music = _loop_player("res://assets/audio/theme_principal.ogg", MUSIC_DB)
+	current_theme = music
+	aleph_theme = _loop_player("res://assets/audio/theme_aleph.ogg", MUSIC_DB)
+	aleph_theme.stop()
 	wind = _loop_player("res://assets/audio/vent_glace.ogg", WIND_DB)
+	# Cloches : la grave et la moyenne sont deux enregistrements,
+	# l'aiguë est la moyenne rendue plus aiguë.
+	for f in ["cloche_aigue", "cloche_moyenne", "cloche_grave"]:
+		var p := AudioStreamPlayer.new()
+		p.stream = load("res://assets/audio/%s.ogg" % f)
+		p.volume_db = BELL_DB
+		add_child(p)
+		bell_sounds.append(p)
+
+
+## Coupe et relâche tous les sons (fermeture du jeu, tests).
+func stop_audio() -> void:
+	for p in [wind, music, aleph_theme] + bell_sounds:
+		if p:
+			p.stop()
+			p.stream = null
+
+
+## Fondu enchaîné entre deux thèmes ; celui qu'on quitte est mis en pause
+## et reprendra là où il s'était arrêté.
+func _switch_theme(to: AudioStreamPlayer, duration := 1.5) -> void:
+	if to == current_theme:
+		return
+	var from := current_theme
+	current_theme = to
+	if from:
+		var out := create_tween()
+		out.tween_property(from, "volume_db", -40.0, duration)
+		out.tween_callback(func(): from.stream_paused = true)
+	to.stream_paused = false
+	if not to.playing:
+		to.play()
+	to.volume_db = -40.0
+	var fade_in := create_tween()
+	fade_in.tween_property(to, "volume_db", MUSIC_DB, duration)
 
 
 func _loop_player(path: String, db: float) -> AudioStreamPlayer:
@@ -575,6 +614,7 @@ func _flash_ilo() -> void:
 	busy = true
 	player.can_move = false
 	var back_pos := player.global_position
+	_switch_theme(aleph_theme, 1.2)
 	await ui.fade(1.0, 0.8)
 	_apply_era(true)
 	player.global_position = Vector3(4.5, 0.1, 4.5)
@@ -592,6 +632,7 @@ func _flash_ilo() -> void:
 	await _say_as(stranger, "L'étranger", "Tiens. Une pièce de chez moi. Garde-la, et cache-la bien.", STRANGER_VOICE)
 	await _say_as(ilo_npc, "Ilo", "Je la mettrai dans ma barque. Personne n'y regarde jamais.", ILO_VOICE)
 
+	_switch_theme(music, 1.8)
 	await ui.fade(1.0, 1.2)
 	_apply_era(false)
 	player.global_position = back_pos
@@ -644,6 +685,8 @@ func _ring(id: int, cinematic := false) -> void:
 	swing.tween_property(pivot, "rotation:x", -0.28, 0.25)
 	swing.tween_property(pivot, "rotation:x", 0.12, 0.2)
 	swing.tween_property(pivot, "rotation:x", 0.0, 0.2)
+	if id < bell_sounds.size():
+		bell_sounds[id].play()
 	ui.toast(["Ding.", "Dong.", "Doum."][id])
 	await swing.finished
 	if not cinematic:

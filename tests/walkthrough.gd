@@ -30,6 +30,7 @@ func _run() -> void:
 	_check(main.flash_seen, "Flash vu")
 	_check(not main.in_past, "Retour au présent après le flash")
 	_check(main.barque_spot.can_interact(), "Barque active après le flash")
+	_check(main.current_theme == main.music and main.aleph_theme.stream_paused, "Retour au thème principal après le flash")
 
 	print("[test] Barque…")
 	main._on_activated(main.barque_spot)
@@ -65,9 +66,7 @@ func _run() -> void:
 		await process_frame
 
 	# Fermeture propre : on coupe le son et on laisse le moteur audio le relâcher.
-	for p in [main.wind, main.music]:
-		p.stop()
-		p.stream = null
+	main.stop_audio()
 	await create_timer(0.3, true, false, true).timeout
 	main.queue_free()
 	await create_timer(0.3, true, false, true).timeout
