@@ -215,9 +215,9 @@ func _apply_era(past: bool) -> void:
 ##   - « Freezing Winter Wind » (Dragon Studio, libre de droits) par-dessus, dans le présent.
 const MUSIC_DB := -6.0
 const WIND_DB := -12.0
-const BELL_DB := -2.0
+const BELL_DB := -8.0
 const WAVES_DB := -10.0
-const SFX_DB := -3.0
+const SFX_DB := -10.0
 
 func _build_audio() -> void:
 	music = _loop_player("res://assets/audio/theme_principal.ogg", MUSIC_DB)
