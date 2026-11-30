@@ -8,7 +8,7 @@ extends Node3D
 ## Les objets communs (sol, maisons, cloches…) changent de couleur selon l'époque.
 
 # Couleurs du présent gelé
-const SNOW := Color(0.86, 0.9, 0.95)
+const SNOW := Color(0.74, 0.79, 0.86)
 const ICE := Color(0.62, 0.78, 0.92)
 const FROST := Color(0.74, 0.82, 0.9)
 const VEIN := Color(0.35, 0.7, 1.0)
@@ -146,9 +146,10 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
+	env.glow_intensity = 0.3
+	env.glow_hdr_threshold = 1.2  # seules les choses lumineuses (Nœud, veines) brillent
 	env.fog_enabled = true
-	env.fog_density = 0.012
+	env.fog_density = 0.004
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -166,20 +167,20 @@ func _apply_era(past: bool) -> void:
 		var tw := create_tween()
 		tw.tween_property(wind, "volume_db", -40.0 if past else WIND_DB, 1.0)
 	if past:
-		env.background_color = Color(0.98, 0.82, 0.65)
+		env.background_color = Color(0.85, 0.66, 0.5)
 		env.ambient_light_color = Color(1.0, 0.88, 0.75)
-		env.ambient_light_energy = 0.7
+		env.ambient_light_energy = 0.4
 		env.fog_light_color = Color(1.0, 0.85, 0.7)
 		sun.light_color = Color(1.0, 0.82, 0.6)
-		sun.light_energy = 1.3
+		sun.light_energy = 0.755
 	else:
 		var warm := 0.06 if node_broken else 0.0
-		env.background_color = Color(0.76 + warm, 0.83, 0.9 - warm)
+		env.background_color = Color(0.55 + warm, 0.62, 0.72 - warm)
 		env.ambient_light_color = Color(0.7 + warm, 0.78, 0.92)
-		env.ambient_light_energy = 0.6
+		env.ambient_light_energy = 0.35
 		env.fog_light_color = Color(0.8 + warm, 0.87, 0.95)
 		sun.light_color = Color(0.85 + warm, 0.9, 1.0)
-		sun.light_energy = 0.9
+		sun.light_energy = 0.75
 	for entry in palette:
 		var m: StandardMaterial3D = entry[0]
 		m.albedo_color = entry[2] if past else entry[1]
@@ -376,7 +377,7 @@ func _build_shared() -> void:
 
 func _build_present() -> void:
 	var r := present_root
-	var ice_body := _mat(Color(0.7, 0.85, 1.0, 0.75))
+	var ice_body := _mat(Color(0.42, 0.62, 0.88, 0.9))
 
 	# Alamiens figés à l'instant de la Léthargie
 	_figure(r, Vector3(-5, 0, 1), 0.8, ice_body)

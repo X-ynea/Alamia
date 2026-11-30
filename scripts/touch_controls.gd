@@ -9,10 +9,10 @@ const STICK_RADIUS := 110.0
 const BUTTON_RADIUS := 85.0
 const BUTTON_MARGIN := 70.0
 const DEADZONE := 0.15
-const COLOR_BASE := Color(1, 1, 1, 0.18)
-const COLOR_KNOB := Color(1, 1, 1, 0.45)
-const COLOR_BUTTON := Color(0.55, 0.8, 1.0, 0.35)
-const COLOR_BUTTON_DOWN := Color(0.55, 0.8, 1.0, 0.7)
+const COLOR_BASE := Color(0.08, 0.12, 0.2, 0.28)
+const COLOR_KNOB := Color(1, 1, 1, 0.7)
+const COLOR_BUTTON := Color(0.15, 0.35, 0.6, 0.45)
+const COLOR_BUTTON_DOWN := Color(0.3, 0.6, 0.95, 0.75)
 
 var stick_vector := Vector2.ZERO
 

@@ -37,7 +37,10 @@ func _build_body() -> void:
 
 	# Corps : une cape translucide, sans traits marqués.
 	var ghost := StandardMaterial3D.new()
-	ghost.albedo_color = Color(0.9, 0.95, 1.0, 0.78)
+	ghost.albedo_color = Color(0.93, 0.96, 1.0, 0.92)
+	ghost.emission_enabled = true  # Aël luit légèrement, pour se détacher de la neige
+	ghost.emission = Color(0.55, 0.75, 1.0)
+	ghost.emission_energy_multiplier = 0.35
 	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ghost.roughness = 0.6
 
@@ -78,6 +81,23 @@ func _build_body() -> void:
 	heart.material_override = _heart_mat
 	heart.position = Vector3(0, 0.78, 0.2)
 	_visual.add_child(heart)
+
+	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
+	var halo_mat := StandardMaterial3D.new()
+	halo_mat.albedo_color = Color(0.3, 0.6, 1.0, 0.45)
+	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var halo := MeshInstance3D.new()
+	var halo_mesh := CylinderMesh.new()
+	halo_mesh.top_radius = 0.6
+	halo_mesh.bottom_radius = 0.6
+	halo_mesh.height = 0.02
+	halo_mesh.radial_segments = 24
+	halo.mesh = halo_mesh
+	halo.material_override = halo_mat
+	halo.position = Vector3(0, 0.03, 0)
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(halo)
 
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.5, 0.8, 1.0)
