@@ -20,7 +20,8 @@ func _run() -> void:
 	print("[test] Intro…")
 	await _wait_idle()
 	_check(main.player.can_move, "Aël peut bouger après l'intro")
-	_check(main.wind != null and main.wind.playing, "Le vent glacé joue")
+	_check(main.music != null and main.music.playing, "Le thème principal joue")
+	_check(main.wind != null and main.wind.playing, "Le vent glacé joue par-dessus")
 
 	print("[test] Flash d'Ilo…")
 	_check(not main.barque_spot.can_interact(), "Barque inactive avant le flash")
@@ -64,8 +65,9 @@ func _run() -> void:
 		await process_frame
 
 	# Fermeture propre : on coupe le son et on laisse le moteur audio le relâcher.
-	main.wind.stop()
-	main.wind.stream = null
+	for p in [main.wind, main.music]:
+		p.stop()
+		p.stream = null
 	await create_timer(0.3, true, false, true).timeout
 	main.queue_free()
 	await create_timer(0.3, true, false, true).timeout

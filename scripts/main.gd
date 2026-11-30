@@ -45,7 +45,8 @@ var ice_wall_mat: StandardMaterial3D
 var crystal: MeshInstance3D
 var crystal_light: OmniLight3D
 var snow: CPUParticles3D
-var wind: AudioStreamPlayer      # vent glacé, fond sonore du présent
+var wind: AudioStreamPlayer      # vent glacé, superposé au thème dans le présent
+var music: AudioStreamPlayer     # thème principal, pendant tout le jeu
 var ilo_statue: Node3D
 var ilo_spot: Interactable
 var barque_spot: Interactable
@@ -89,9 +90,10 @@ func _ready() -> void:
 ## L'époque masquée est retirée de l'arbre : il faut la libérer nous-mêmes.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		if wind:
-			wind.stop()
-			wind.stream = null
+		for p in [wind, music]:
+			if p:
+				p.stop()
+				p.stream = null
 		for r in [present_root, past_root]:
 			if is_instance_valid(r) and r.get_parent() == null:
 				r.free()
@@ -198,17 +200,26 @@ func _apply_era(past: bool) -> void:
 			add_child(present_root)
 
 
-## Fond sonore : « Freezing Winter Wind » (Dragon Studio, libre de droits), en boucle.
-const WIND_DB := -6.0
+## Fond sonore, en boucle :
+##   - thème principal (nojisuma), pendant tout le jeu ;
+##   - « Freezing Winter Wind » (Dragon Studio, libre de droits) par-dessus, dans le présent.
+const MUSIC_DB := -6.0
+const WIND_DB := -12.0
 
 func _build_audio() -> void:
-	var stream := load("res://assets/audio/vent_glace.ogg") as AudioStreamOggVorbis
+	music = _loop_player("res://assets/audio/theme_principal.ogg", MUSIC_DB)
+	wind = _loop_player("res://assets/audio/vent_glace.ogg", WIND_DB)
+
+
+func _loop_player(path: String, db: float) -> AudioStreamPlayer:
+	var stream := load(path) as AudioStreamOggVorbis
 	stream.loop = true
-	wind = AudioStreamPlayer.new()
-	wind.stream = stream
-	wind.volume_db = WIND_DB
-	add_child(wind)
-	wind.play()
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = db
+	add_child(p)
+	p.play()
+	return p
 
 
 # ---------------------------------------------------------------- Outils de construction
