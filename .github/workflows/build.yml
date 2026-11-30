@@ -79,6 +79,18 @@ jobs:
           name: captures
           path: shots/
 
+      - name: Publier les captures (release « captures »)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls shots/*.png
+          gh release delete captures --cleanup-tag --yes || true
+          gh release create captures shots/*.png --target "$GITHUB_SHA" --prerelease \
+            --title "Captures d'écran automatiques" \
+            --notes "Images prises par la vérification automatique (commit ${GITHUB_SHA::7}). Pas une version à jouer."
+
       - name: Exporter Web, Windows et macOS
         run: |
           mkdir -p builds/web builds/windows builds/macos
