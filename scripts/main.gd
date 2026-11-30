@@ -45,6 +45,7 @@ var ice_wall_mat: StandardMaterial3D
 var crystal: MeshInstance3D
 var crystal_light: OmniLight3D
 var snow: CPUParticles3D
+var wind: AudioStreamPlayer      # vent glacé, fond sonore du présent
 var ilo_statue: Node3D
 var ilo_spot: Interactable
 var barque_spot: Interactable
@@ -74,6 +75,7 @@ func _ready() -> void:
 	_build_bounds()
 	_spawn_player()
 	_build_camera()
+	_build_audio()
 	ui = GameUI.new()
 	add_child(ui)
 	if TouchControls.is_wanted():
@@ -156,6 +158,10 @@ func _build_environment() -> void:
 
 func _apply_era(past: bool) -> void:
 	in_past = past
+	# Le vent glacé ne souffle que dans le présent.
+	if wind:
+		var tw := create_tween()
+		tw.tween_property(wind, "volume_db", -40.0 if past else WIND_DB, 1.0)
 	if past:
 		env.background_color = Color(0.98, 0.82, 0.65)
 		env.ambient_light_color = Color(1.0, 0.88, 0.75)
@@ -186,6 +192,19 @@ func _apply_era(past: bool) -> void:
 			remove_child(past_root)
 		if not present_root.get_parent():
 			add_child(present_root)
+
+
+## Fond sonore : « Freezing Winter Wind » (Dragon Studio, libre de droits), en boucle.
+const WIND_DB := -6.0
+
+func _build_audio() -> void:
+	var stream := load("res://assets/audio/vent_glace.ogg") as AudioStreamOggVorbis
+	stream.loop = true
+	wind = AudioStreamPlayer.new()
+	wind.stream = stream
+	wind.volume_db = WIND_DB
+	add_child(wind)
+	wind.play()
 
 
 # ---------------------------------------------------------------- Outils de construction

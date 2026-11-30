@@ -20,6 +20,7 @@ func _run() -> void:
 	print("[test] Intro…")
 	await _wait_idle()
 	_check(main.player.can_move, "Aël peut bouger après l'intro")
+	_check(main.wind != null and main.wind.playing, "Le vent glacé joue")
 
 	print("[test] Flash d'Ilo…")
 	_check(not main.barque_spot.can_interact(), "Barque inactive avant le flash")
