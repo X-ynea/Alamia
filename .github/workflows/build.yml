@@ -1,0 +1,118 @@
+# Vérifie le prototype, puis fabrique les versions jouables :
+#   - Web     → publiée sur GitHub Pages (branche gh-pages)
+#   - Windows → et macOS : téléchargeables dans la release « prototype »
+name: Tester et publier le prototype
+
+on:
+  push:
+    branches: [prototype-rivage]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # pousser gh-pages et mettre à jour la release
+
+env:
+  GODOT_VERSION: 4.4.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache de Godot
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Installer Godot et les modèles d'export
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/templates.tpz -d /tmp/tpl
+          mkdir -p ~/.local/share/godot/export_templates
+          mv /tmp/tpl/templates ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
+      - name: Importer le projet
+        run: |
+          ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+          ! grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log
+
+      - name: Jouer le prototype de bout en bout (test automatique)
+        run: |
+          set -o pipefail
+          timeout 300 ~/godot/godot --headless --path . --script res://tests/walkthrough.gd 2>&1 | tee test.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" test.log; then
+            echo "::error::Erreurs détectées pendant le test (voir ci-dessus)"
+            exit 1
+          fi
+
+      - name: Exporter Web, Windows et macOS
+        run: |
+          mkdir -p builds/web builds/windows builds/macos
+          for preset in Web Windows macOS; do
+            ~/godot/godot --headless --path . --export-release "$preset" 2>&1 | tee "export-$preset.log"
+          done
+          ls -lR builds
+          test -f builds/web/index.html
+          test -f builds/windows/Alamia.exe
+          test -f builds/macos/Alamia.zip
+
+      - name: Préparer les fichiers à télécharger
+        run: |
+          mkdir -p dist
+          (cd builds/windows && zip -q -r ../../dist/Alamia-Windows.zip .)
+          cp builds/macos/Alamia.zip dist/Alamia-macOS.zip
+          (cd builds/web && zip -q -r ../../dist/Alamia-Web.zip .)
+
+      - name: Publier la version Web (branche gh-pages)
+        run: |
+          cd builds/web
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Version Web du prototype (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: Mettre à jour la release « prototype » (Windows, macOS)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete prototype --cleanup-tag --yes || true
+          gh release create prototype dist/*.zip \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Prototype — le Rivage gelé" \
+            --notes "Dernière version automatique (commit ${GITHUB_SHA::7}). Windows : dézipper puis lancer Alamia.exe. macOS : dézipper, puis clic droit sur Alamia → Ouvrir."
+
+      - name: Résumé
+        run: |
+          owner=$(echo "${GITHUB_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')
+          repo=${GITHUB_REPOSITORY#*/}
+          {
+            echo "## Alamia : prototype prêt"
+            echo "- Jouer dans le navigateur : https://${owner}.github.io/${repo}/"
+            echo "- Windows / macOS : https://github.com/${GITHUB_REPOSITORY}/releases/tag/prototype"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Garder les journaux
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux
+          path: "*.log"

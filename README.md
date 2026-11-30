@@ -15,12 +15,22 @@ Une petite tranche jouable pour valider le style et les mécaniques :
 
 Le décor est fait de formes simples générées par le code, en attendant de vrais modèles.
 
-## Lancer le jeu
+## Tester le jeu
 
-1. Installer **Godot 4.4 ou plus récent** (version standard, pas .NET) : <https://godotengine.org/download>
-2. Récupérer ce dépôt (par exemple avec [GitHub Desktop](https://desktop.github.com), sur la branche de travail).
-3. Ouvrir Godot → **Importer** → choisir le fichier `project.godot` de ce dossier.
-4. Appuyer sur **F5** (ou le bouton ▶ en haut à droite).
+**Dans le navigateur (le plus simple)** : <https://x-ynea.github.io/Game-test/>
+Cliquer dans la page pour lui donner le clavier. Chrome, Edge ou Firefox récents.
+
+**À télécharger** : <https://github.com/X-ynea/Game-test/releases/tag/prototype>
+- Windows : `Alamia-Windows.zip` → dézipper → double-cliquer sur `Alamia.exe` (si Windows avertit : « Informations complémentaires » → « Exécuter quand même »).
+- macOS : `Alamia-macOS.zip` → dézipper → **clic droit** sur Alamia → **Ouvrir** (la première fois seulement).
+
+Ces versions sont refaites automatiquement à chaque modification de la branche `prototype-rivage` (quelques minutes).
+Avant de les fabriquer, un test automatique joue tout le prototype de bout en bout ; si quelque chose casse, rien n'est publié.
+Suivi : onglet [Actions](https://github.com/X-ynea/Game-test/actions) du dépôt (rond vert = tout va bien).
+
+### Pour modifier le jeu dans Godot (facultatif)
+
+Installer **Godot 4.4** (version standard), récupérer ce dépôt, puis dans Godot : **Importer** → `project.godot` → **F5**.
 
 ## Contrôles
 
@@ -39,3 +49,6 @@ Le décor est fait de formes simples générées par le code, en attendant de vr
 | `scripts/player.gd` | Aël : déplacement, interaction, puissance absorbée |
 | `scripts/ui.gd` | Répliques, indications, titres, fondus |
 | `scripts/interactable.gd` | Point d'interaction (statue, cloche, barque…) |
+| `tests/walkthrough.gd` | Test automatique qui joue tout le prototype |
+| `export_presets.cfg` | Réglages d'export (Web, Windows, macOS) |
+| `.github/workflows/build.yml` | Test et publication automatiques |
