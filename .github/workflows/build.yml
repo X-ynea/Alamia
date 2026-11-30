@@ -55,7 +55,7 @@ jobs:
       - name: Jouer le prototype de bout en bout (test automatique)
         run: |
           set -o pipefail
-          timeout 300 ~/godot/godot --headless --path . --script res://tests/walkthrough.gd 2>&1 | tee test.log
+          timeout 300 ~/godot/godot --headless --path . --verbose --script res://tests/walkthrough.gd 2>&1 | tee test.log
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" test.log; then
             echo "::error::Erreurs détectées pendant le test (voir ci-dessus)"
             exit 1

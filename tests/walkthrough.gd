@@ -63,9 +63,12 @@ func _run() -> void:
 	for i in 30:
 		await process_frame
 
+	# Fermeture propre : on coupe le son et on laisse le moteur audio le relâcher.
+	main.wind.stop()
+	main.wind.stream = null
+	await create_timer(0.3, true, false, true).timeout
 	main.queue_free()
-	await process_frame
-	await process_frame
+	await create_timer(0.3, true, false, true).timeout
 
 	if failed:
 		printerr("[test] ÉCHEC")
