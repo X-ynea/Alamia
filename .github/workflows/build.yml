@@ -61,6 +61,24 @@ jobs:
             exit 1
           fi
 
+      - name: Captures d'écran (rendu de la version Web)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          mkdir -p shots
+          SHOTS_DIR="$PWD/shots" timeout 240 xvfb-run -a -s "-screen 0 1600x900x24" \
+            ~/godot/godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility \
+            --resolution 1600x900 --script res://tests/screenshots.gd 2>&1 | tee shots.log
+          ls -l shots
+
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: shots/
+
       - name: Exporter Web, Windows et macOS
         run: |
           mkdir -p builds/web builds/windows builds/macos
