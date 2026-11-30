@@ -34,11 +34,13 @@ Installer **Godot 4.4** (version standard), récupérer ce dépôt, puis dans Go
 
 ## Contrôles
 
-| Action | Clavier | Manette |
-| --- | --- | --- |
-| Se déplacer | ZQSD (AZERTY), WASD (QWERTY) ou flèches | Stick gauche |
-| Interagir / passer une réplique | E, Espace ou Entrée | A |
-| Quitter | Échap | |
+| Action | Clavier | Manette | Écran tactile |
+| --- | --- | --- | --- |
+| Se déplacer | ZQSD (AZERTY), WASD (QWERTY) ou flèches | Stick gauche | Joystick : glisser le doigt sur la moitié gauche |
+| Interagir / passer une réplique | E, Espace ou Entrée | A | Bouton « E » en bas à droite |
+| Quitter | Échap | | |
+
+Sur téléphone, tenir l'écran à l'horizontale. Le jeu reste pensé pour ordinateur.
 
 ## Organisation
 
@@ -48,6 +50,7 @@ Installer **Godot 4.4** (version standard), récupérer ce dépôt, puis dans Go
 | `scripts/main.gd` | Construit le Rivage (présent et passé) et déroule la scène |
 | `scripts/player.gd` | Aël : déplacement, interaction, puissance absorbée |
 | `scripts/ui.gd` | Répliques, indications, titres, fondus |
+| `scripts/touch_controls.gd` | Joystick et bouton tactiles (téléphone, tablette) |
 | `scripts/interactable.gd` | Point d'interaction (statue, cloche, barque…) |
 | `tests/walkthrough.gd` | Test automatique qui joue tout le prototype |
 | `export_presets.cfg` | Réglages d'export (Web, Windows, macOS) |

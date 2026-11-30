@@ -56,6 +56,8 @@ func _run() -> void:
 	_check(main.node_broken, "Nœud brisé")
 	_check(main.player.power == 1, "Puissance absorbée")
 
+	await _test_touch()
+
 	# Quelques images de plus pour laisser finir les animations.
 	for i in 30:
 		await process_frame
@@ -66,6 +68,48 @@ func _run() -> void:
 	else:
 		print("[test] OK : prototype joué de bout en bout")
 		quit(0)
+
+
+## Commandes tactiles : on simule des doigts sur l'écran.
+func _test_touch() -> void:
+	print("[test] Commandes tactiles…")
+	var tc := TouchControls.new()
+	root.add_child(tc)
+	await process_frame
+	var size: Vector2 = tc._screen_size()
+
+	# Joystick : un doigt posé à gauche, glissé vers la droite.
+	var down := InputEventScreenTouch.new()
+	down.index = 0
+	down.pressed = true
+	down.position = Vector2(size.x * 0.2, size.y * 0.7)
+	tc._input(down)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 0
+	drag.position = down.position + Vector2(200, 0)
+	tc._input(drag)
+	_check(Input.get_action_strength("move_right") > 0.9, "Joystick vers la droite = aller à droite")
+	_check(Input.get_vector("move_left", "move_right", "move_up", "move_down").x > 0.9, "Aël reçoit la direction")
+	var up := InputEventScreenTouch.new()
+	up.index = 0
+	up.pressed = false
+	up.position = drag.position
+	tc._input(up)
+	_check(Input.get_vector("move_left", "move_right", "move_up", "move_down") == Vector2.ZERO, "Doigt levé = Aël s'arrête")
+
+	# Bouton E : un deuxième doigt sur le bouton.
+	var press := InputEventScreenTouch.new()
+	press.index = 1
+	press.pressed = true
+	press.position = tc._button_center()
+	tc._input(press)
+	await process_frame
+	_check(Input.is_action_pressed("interact"), "Bouton tactile = interagir")
+	press.pressed = false
+	tc._input(press)
+	await process_frame
+	_check(not Input.is_action_pressed("interact"), "Bouton relâché")
+	tc.queue_free()
 
 
 func _spot(id: String) -> Node:

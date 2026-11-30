@@ -29,6 +29,7 @@ var sun: DirectionalLight3D
 var camera: Camera3D
 var player: Player
 var ui: GameUI
+var touch: TouchControls      # commandes tactiles, seulement sur écran tactile
 var shared_root: Node3D
 var present_root: Node3D
 var past_root: Node3D
@@ -75,6 +76,9 @@ func _ready() -> void:
 	_build_camera()
 	ui = GameUI.new()
 	add_child(ui)
+	if TouchControls.is_wanted():
+		touch = TouchControls.new()
+		add_child(touch)
 	player.target_changed.connect(ui.show_prompt)
 	_apply_era(false)
 	_intro()
@@ -508,7 +512,10 @@ func _intro() -> void:
 	await ui.say("Voix", "N'aie pas peur. Le froid ne peut plus te faire de mal.", TAV_VOICE)
 	await ui.say("Voix", "Alamia dort depuis si longtemps… Il n'y a que toi pour la réveiller.", TAV_VOICE)
 	await ui.say("Voix", "Va vers le nord. Brise ce qui me retient… ce qui la retient.", TAV_VOICE)
-	ui.toast("ZQSD / flèches pour se déplacer — E pour interagir")
+	if touch:
+		ui.toast("Joystick à gauche pour se déplacer — bouton E pour interagir")
+	else:
+		ui.toast("ZQSD / flèches pour se déplacer — E pour interagir")
 	busy = false
 	player.can_move = true
 
