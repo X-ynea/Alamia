@@ -74,6 +74,9 @@ p = shift(dot, round(40 - dx0), round(105 - dy0))
 add_glyph('period', build([p]), 150)
 cmap_new[ord('.')] = 'period'
 
+# Espaces un peu plus larges entre les mots
+hm['space'] = (470, 0)
+
 f.setGlyphOrder(order)
 for t in f['cmap'].tables:
     if t.isUnicode():
@@ -89,6 +92,7 @@ KERN = {
     ('v', 'o'): -250,   # « votan », « iévo » : le o sous le v
     ('o', 'a'): -250,   # « oavoi » : le o sous le a qui suit
     ('o', 'r'): -250,   # « oranéi » : le o sous le r
+    ('v', 'O'): -140,   # « oavoi » : le oi collé au v, pour ne pas lire un espace
 }
 kern_io = KERN[('i', 'o')]
 kern = newTable('kern'); kern.version = 0
