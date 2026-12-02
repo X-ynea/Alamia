@@ -43,24 +43,15 @@ def add_glyph(name, g, adv):
         order.append(name)
     hm[name] = (adv, g.xMin if g.numberOfContours else 0)
 
-# 1. Le a sans barre : on retire la barre et on rouvre le creux (minuscule et majuscule pointée)
-def open_a(name):
-    cons = contours(name)
-    hole = [c for c in cons if len(c[0]) == 9][0][0]
-    others = [c for c in cons if len(c[0]) != 9]
-    outer = max(others, key=lambda c: len(c[0]))
-    pts, fl = outer
-    i0 = next(i for i, p in enumerate(pts) if p[0] == 115 and i > 3 and fl[i] & 1 and pts[i-1][0] == 115)
-    i1 = next(i for i, p in enumerate(pts) if i > i0 and p[0] >= 270 and fl[i] & 1)
-    bar_y = pts[i1][1]
-    lower = hole[4:8]  # bord bas du creux : (115,ymin) … (208,…)
-    hy = hole[7][1]
-    new_pts = pts[:i0] + lower + [(240, hy + 32), (262, bar_y - 27)] + pts[i1+1:]
-    new_fl = fl[:i0] + [1, 1, 0, 1] + [0, 1] + fl[i1+1:]
-    rest = [c for c in others if c is not outer]
-    glyf[name] = build(rest + [(new_pts, new_fl)])
-    hm[name] = (hm[name][0], glyf[name].xMin)
-open_a('a'); open_a('A')
+# 1. Le a : le v retourné horizontalement (minuscule, et majuscule pointée avec le point du A)
+def mirror(con, axis):
+    pts, fl = con
+    return ([(axis - x, y) for x, y in reversed(pts)], list(reversed(fl)))
+v = glyf['v']; axis = v.xMin + v.xMax
+va = [mirror(c, axis) for c in contours('v')]
+dotA = [c for c in contours('A') if min(p[1] for p in c[0]) > 500]
+glyf['a'] = build(va); hm['a'] = (hm['v'][0], glyf['a'].xMin)
+glyf['A'] = build(va + dotA); hm['A'] = (hm['v'][0], glyf['A'].xMin)
 
 # Le point du i : pris sur le E pointé
 E = contours('E'); dot = [c for c in E if min(p[1] for p in c[0]) > 500][0]
@@ -91,14 +82,20 @@ f['maxp'].numGlyphs = len(order)
 if 'post' in f and f['post'].formatType == 2.0:
     f['post'].extraNames = []; f['post'].mapping = {}
 
-# 4. Le o qui passe sous le i précédent (« io »)
-i_g = glyf['i']; o_g = glyf['o']
-i_center = (i_g.xMin + i_g.xMax) / 2
-o_center = (o_g.xMin + o_g.xMax) / 2
-kern_io = round(i_center - o_center - hm['i'][0])
+# 4. Le o (trait sous la ligne) se glisse en partie sous ses voisines
+KERN = {
+    ('i', 'o'): -176,   # « io » : le o un peu à droite du i, pour qu'on lise le i d'abord
+    ('a', 'o'): -250,   # « idrao » : le o sous le a
+    ('v', 'o'): -250,   # « votan », « iévo » : le o sous le v
+    ('o', 'a'): -250,   # « oavoi » : le o sous le a qui suit
+    ('o', 'r'): -250,   # « oranéi » : le o sous le r
+}
+kern_io = KERN[('i', 'o')]
 kern = newTable('kern'); kern.version = 0
 kt = KernTable_format_0(); kt.coverage = 1; kt.format = 0; kt.tupleIndex = None
-kt.kernTable = {('i', 'o'): kern_io, ('i', 'ocircumflex'): kern_io, ('i', 'otilde'): kern_io, ('i', 'O'): kern_io}
+kt.kernTable = dict(KERN)
+for alt in ('ocircumflex', 'otilde', 'O'):
+    kt.kernTable[('i', alt)] = kern_io
 kern.kernTables = [kt]
 f['kern'] = kern
 print('kern io', kern_io)
