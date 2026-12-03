@@ -112,6 +112,7 @@ KERN = {
     ('o', 'a'): -250,   # « oavoi » : le o sous le a qui suit
     ('o', 'r'): -250,   # « oranéi » : le o sous le r
     ('v', 'O'): -140,   # « oavoi » : le oi collé au v, pour ne pas lire un espace
+    ('u', 'R'): -250,   # « uri » : le ri presque au-dessus du u
 }
 kern_io = KERN[('i', 'o')]
 kern = newTable('kern'); kern.version = 0
