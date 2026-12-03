@@ -145,14 +145,14 @@ func refresh() -> void:
 		return
 	var w := ""
 	for word in known_words:
-		w += "%s    %s\n" % [_glyph(word, 40), Inscriptions.word_fr(word)]
+		w += "%s    %s\n" % [_glyph(word, 64), Inscriptions.word_fr(word)]
 	_words_text.text = w if w != "" else "[i][color=#8896a8]Aucun mot pour l'instant.[/color][/i]"
 
 	var t := ""
 	for id in read:
 		var e := Inscriptions.entry(id)
 		t += "[color=#a9bcd6]%s[/color]\n" % e.get("nom", id)
-		t += _glyph(str(e.get("glyphes", "")), 36) + "\n"
+		t += _glyph(str(e.get("glyphes", "")), 56) + "\n"
 		var g := Inscriptions.gloss(str(e.get("glyphes", "")), known_words)
 		if g != "":
 			t += "[color=#9fb0c6]%s[/color]\n" % g
