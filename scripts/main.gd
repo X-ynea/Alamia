@@ -515,7 +515,7 @@ func _build_shared() -> void:
 		_cyl(pivot, 0.15 * s, 0.45 * s, 0.75 * s, Vector3(0, -0.375 * s, 0), bm, false, 10)
 		bells.append({"pivot": pivot, "mat": bm})
 		# Glyphe gravé sur le cadre de la cloche.
-		_glyph_label(r, Inscriptions.bell_word(i), Vector3(x, 3.18, 0.0), 0.0, 0.004, 72)
+		_glyph_label(r, Inscriptions.bell_word(i), Vector3(x, 3.22, 0.16), 0.0, 0.006, 72)
 
 	# Mer : gelée (on marche dessus) dans le présent, de l'eau dans le passé
 	_box(r, Vector3(44, 1, 14), Vector3(0, -0.52, 17), _pmat(Color(0.5, 0.66, 0.84), Color(0.25, 0.5, 0.7)), true)
@@ -555,14 +555,14 @@ func _build_present() -> void:
 	# Stèle gravée du port
 	var stone := _mat(Color(0.5, 0.55, 0.62))
 	_box(r, Vector3(1.4, 1.8, 0.35), Vector3(3, 0.9, -5.5), stone, true)
-	_box(r, Vector3(1.2, 0.7, 0.05), Vector3(3, 1.1, -5.3), _mat(Color(0.42, 0.47, 0.55)))
-	_glyph_label(r, Inscriptions.entry("stele").get("glyphes", ""), Vector3(3, 1.12, -5.26), 0.0, 0.0022, 72)
+	_box(r, Vector3(1.3, 0.7, 0.05), Vector3(3, 1.1, -5.3), _mat(Color(0.42, 0.47, 0.55)))
+	_glyph_label(r, Inscriptions.entry("stele").get("glyphes", ""), Vector3(3, 1.12, -5.26), 0.0, 0.003, 72)
 	_interactable(r, Vector3(3, 0, -4.6), "lire:stele", "Lire l'inscription")
 
 	# Registre de la Vertu, devant la maison du Gardien (emplacement provisoire)
 	_box(r, Vector3(0.8, 1.0, 0.5), Vector3(-6.9, 0.5, 0.5), stone, true, 0.2)
 	_box(r, Vector3(0.9, 0.5, 0.06), Vector3(-6.9, 1.2, 0.5), _mat(Color(0.55, 0.5, 0.45)), false, 0.2)
-	_glyph_label(r, Inscriptions.entry("registre").get("glyphes", ""), Vector3(-6.88, 1.22, 0.56), 0.2, 0.0018, 72)
+	_glyph_label(r, Inscriptions.entry("registre").get("glyphes", ""), Vector3(-6.88, 1.22, 0.56), 0.2, 0.0022, 72)
 	_interactable(r, Vector3(-6.6, 0, 1.4), "lire:registre", "Lire le registre")
 
 	# Inscription sur le flanc de la barque d'Ilo
@@ -596,7 +596,7 @@ func _build_present() -> void:
 
 	# Inscription du socle du Nœud
 	_box(r, Vector3(1.0, 0.5, 0.08), Vector3(1.35, 0.3, -12.0), stone, false, PI / 4.0)
-	_glyph_label(r, Inscriptions.entry("socle").get("glyphes", ""), Vector3(1.38, 0.32, -11.96), PI / 4.0, 0.0016, 72)
+	_glyph_label(r, Inscriptions.entry("socle").get("glyphes", ""), Vector3(1.38, 0.32, -11.96), PI / 4.0, 0.0018, 72)
 	_interactable(r, Vector3(2.2, 0, -11.2), "lire:socle", "Lire le socle")
 
 	var vein_mat := _mat(VEIN, VEIN, 1.5)

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Carnet d'Aël : les mots appris (glyphe + français) et les inscriptions lues
 ## (glyphes, version de Tav — barrée si elle est démentie —, vraie traduction).
 
-const GLYPH_TAG := "[font=%s][font_size=%d]%s[/font_size][/font]"
+const GLYPH_TAG := "[font name=%s size=%d]%s[/font]"
 
 var known_words: Array = []      # mots appris, dans l'ordre
 var read: Array = []             # inscriptions notées, dans l'ordre
