@@ -88,6 +88,11 @@ if (area(tail) > 0) != (area(cdot[0]) > 0):
 add_glyph('comma', build([cdot, (tail, [1] * 4)]), 190)
 cmap_new[ord(',')] = 'comma'
 
+# 3c. Deux o à la suite (« Loota ») : superposés comme un =, au niveau d'un o normal
+ob = contours('o')
+oh = glyf['o'].yMax - glyf['o'].yMin
+add_glyph('o_o', build(ob + [shift(c, 0, oh + 60) for c in ob]), hm['o'][0])
+
 # Espaces un peu plus larges entre les mots
 hm['space'] = (470, 0)
 
@@ -117,5 +122,8 @@ for alt in ('ocircumflex', 'otilde', 'O'):
 kern.kernTables = [kt]
 f['kern'] = kern
 print('kern io', kern_io)
+# Ligature : on tape « oo », la police affiche le =
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+addOpenTypeFeaturesFromString(f, 'languagesystem DFLT dflt; languagesystem latn dflt; feature liga { sub o o by o_o; } liga; feature rlig { sub o o by o_o; } rlig;')
 f.save(dst)
 print('ok', len(order), 'glyphs')

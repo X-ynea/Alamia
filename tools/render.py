@@ -13,5 +13,5 @@ im=Image.new('RGB',(1700,140*len(rows)+40),(250,248,242)); d=ImageDraw.Draw(im)
 for i,(lab,t) in enumerate(rows):
     y=30+i*140
     d.text((30,y+10),lab,font=lf,fill=(90,90,90)); d.text((30,y+50),t,font=lf,fill=(140,140,140))
-    d.text((420,y),t,font=gf,fill=(20,30,60),features=['kern'])
+    d.text((420,y),t,font=gf,fill=(20,30,60),features=['kern','liga'])
 im.save(out)
