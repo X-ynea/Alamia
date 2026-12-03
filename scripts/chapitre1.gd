@@ -47,6 +47,8 @@ func _ready() -> void:
 	carnet.read = GameState.read
 	carnet.heard_tav = GameState.heard_tav
 	carnet.flags = GameState.flags
+	carnet.map.zones = zones
+	carnet.map.visited = GameState.visited
 	view = InscriptionView.new()
 	add_child(view)
 	if TouchControls.is_wanted():
@@ -125,6 +127,8 @@ func toggle_carnet() -> void:
 	elif not busy and not ui.busy and not view.is_open:
 		_carnet_prev_move = player.can_move
 		player.can_move = false
+		carnet.map.visited = GameState.visited
+		carnet.map.set_state(zone_id, player.global_position)
 		carnet.open()
 
 
@@ -219,7 +223,7 @@ func _rect_center(r: Array) -> Vector3:
 
 func _build_greybox() -> void:
 	# Sol général (mer gelée), puis une dalle par sous-zone, un peu surélevée.
-	_box(Vector3(220, 1, 220), Vector3(10, -0.6, 10), _mat(Color(0.5, 0.62, 0.78)), true)
+	_box(Vector3(220, 1, 220), Vector3(10, -0.6, 10), _mat(Color(0.16, 0.3, 0.46)), true)
 	var height := 0.0
 	for z in zones:
 		var r: Array = z["rect"]
@@ -227,55 +231,64 @@ func _build_greybox() -> void:
 		height += 0.002  # évite le scintillement entre dalles qui se chevauchent
 		var size := Vector3(r[2] - r[0], 0.2, r[3] - r[1])
 		_box(size, _rect_center(r) + Vector3(0, -0.1 + height, 0), _mat(Color(c[0], c[1], c[2]) * 0.72), false)
-		var l := Label3D.new()
-		l.text = "%d. %s" % [int(z["etape"]), z["nom"]]
-		l.font_size = 64
-		l.pixel_size = 0.012
-		l.outline_size = 16
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.position = _rect_center(r) + Vector3(0, 3.0, 0)
-		l.modulate = Color(1, 1, 1, 0.85)
-		world.add_child(l)
-	# Murs des intérieurs (maison du Gardien).
+	# Murs des intérieurs (maison du Gardien), avec une ouverture pour la porte.
 	for z in zones:
-		if not z.get("interieur", false):
-			continue
-		var r: Array = z["rect"]
-		var wall := _mat(Color(0.45, 0.4, 0.36))
-		var w: float = r[2] - r[0]
-		var d: float = r[3] - r[1]
-		var c := _rect_center(r)
-		_box(Vector3(w, 3, 0.4), c + Vector3(0, 1.5, -d * 0.5), wall, true)
-		_box(Vector3(w, 3, 0.4), c + Vector3(0, 1.5, d * 0.5), wall, true)
-		_box(Vector3(0.4, 3, d), c + Vector3(-w * 0.5, 1.5, 0), wall, true)
-		_box(Vector3(0.4, 3, d), c + Vector3(w * 0.5, 1.5, 0), wall, true)
+		if z.get("interieur", false):
+			_build_walls(z)
 	# Dangers provisoires (glace fine) en bleu sombre.
 	for d in Textes.rivage().get("dangers", []):
 		var r: Array = d["rect"]
 		_box(Vector3(r[2] - r[0], 0.05, r[3] - r[1]), _rect_center(r) + Vector3(0, 0.03, 0), _mat(Color(0.2, 0.32, 0.5)))
-	# Murs de la maison du Gardien (intérieur à part, relié par une porte).
-	for p in Textes.rivage().get("passages", []):
-		_door(Vector3(p["a"][0], 0, p["a"][1]), "Entrer dans la maison", Vector3(p["b"][0], 0.1, p["b"][1]))
-		_door(Vector3(p["b"][0] - 2.5, 0, p["b"][1]), "Sortir", Vector3(p["a"][0] + 2.0, 0.1, p["a"][1]))
 	# Bords du monde.
 	for b in [[Vector3(220, 6, 1), Vector3(10, 3, 110)], [Vector3(220, 6, 1), Vector3(10, 3, -90)],
 			[Vector3(1, 6, 220), Vector3(-90, 3, 10)], [Vector3(1, 6, 220), Vector3(110, 3, 10)]]:
 		_box(b[0], b[1], _mat(Color(0.6, 0.66, 0.75)), true)
 
 
-func _door(pos: Vector3, prompt: String, dest: Vector3) -> void:
-	var it := Interactable.new()
-	it.id = "porte"
-	it.prompt = prompt
-	it.position = pos
-	it.set_meta("dest", dest)
-	world.add_child(it)
-	it.activated.connect(_on_activated)
-	_box(Vector3(1.2, 2.2, 0.3), pos + Vector3(0, 1.1, 0), _mat(Color(0.42, 0.3, 0.2)))
+## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.
+func _build_walls(z: Dictionary) -> void:
+	var r: Array = z["rect"]
+	var wall := _mat(Color(0.45, 0.4, 0.36))
+	var door: Dictionary = z.get("porte", {})
+	var sides := {
+		"nord": [Vector2(r[0], r[1]), Vector2(r[2], r[1])],
+		"sud": [Vector2(r[0], r[3]), Vector2(r[2], r[3])],
+		"ouest": [Vector2(r[0], r[1]), Vector2(r[0], r[3])],
+		"est": [Vector2(r[2], r[1]), Vector2(r[2], r[3])],
+	}
+	for side in sides:
+		var a: Vector2 = sides[side][0]
+		var b: Vector2 = sides[side][1]
+		if door.get("cote", "") == side:
+			var dir := (b - a).normalized()
+			var along := float(door["centre"]) - (a.x if side in ["nord", "sud"] else a.y)
+			var half := float(door.get("largeur", 2.4)) * 0.5
+			_wall_segment(a, a + dir * (along - half), wall)
+			_wall_segment(a + dir * (along + half), b, wall)
+			# Linteau au-dessus de la porte.
+			var m := a + dir * along
+			var lintel := Vector3(0.4, 0.8, 0.4)
+			if side in ["nord", "sud"]:
+				lintel.x = half * 2.0
+			else:
+				lintel.z = half * 2.0
+			_box(lintel, Vector3(m.x, 2.6, m.y), wall)
+		else:
+			_wall_segment(a, b, wall)
+
+
+func _wall_segment(a: Vector2, b: Vector2, m: Material) -> void:
+	var length := a.distance_to(b)
+	if length < 0.05:
+		return
+	var mid := (a + b) * 0.5
+	var size := Vector3(length + 0.4, 3, 0.4) if absf(b.x - a.x) > absf(b.y - a.y) else Vector3(0.4, 3, length + 0.4)
+	_box(size, Vector3(mid.x, 1.5, mid.y), m, true)
 
 
 func _spawn_player() -> void:
 	player = Player.new()
+	player.walkable = is_walkable
 	add_child(player)
 
 
@@ -332,6 +345,15 @@ func zone_at(pos: Vector3) -> String:
 	return best
 
 
+## On ne marche que sur les sous-zones (pas sur l'eau autour).
+func is_walkable(pos: Vector3) -> bool:
+	for z in zones:
+		var r: Array = z["rect"]
+		if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
+			return true
+	return false
+
+
 func in_danger(pos: Vector3) -> bool:
 	for d in Textes.rivage().get("dangers", []):
 		var r: Array = d["rect"]
@@ -353,6 +375,8 @@ func _place_at_zone(id: String) -> void:
 func _enter_zone(id: String, announce: bool) -> void:
 	zone_id = id
 	GameState.zone = id
+	if not (id in GameState.visited):
+		GameState.visited.append(id)
 	GameState.save()
 	if announce:
 		ui.toast(zone_data(id).get("nom", id))
@@ -368,16 +392,16 @@ func fail() -> void:
 	busy = true
 	failures += 1
 	player.can_move = false
+	await player.play_death()
+	# Un seul reproche à chaque fois, en faisant tourner la liste.
 	var lines: Array = Textes.tav("echec")
-	# Deux reproches à la suite, en faisant tourner la liste.
-	for i in 2:
-		if lines.is_empty():
-			break
+	if not lines.is_empty():
 		var line: String = lines[_fail_lines_used % lines.size()]
 		_fail_lines_used += 1
 		await ui.say("Voix", line, Color(1.0, 0.6, 0.6))
 	await ui.fade(1.0, 0.8)
 	_place_at_zone(zone_id)
+	player.revive()
 	await get_tree().create_timer(0.4).timeout
 	await ui.fade(0.0, 1.0)
 	busy = false
@@ -395,7 +419,6 @@ func _intro() -> void:
 	for line in Textes.tav("reveil"):
 		await ui.say("Voix", line, TAV_VOICE)
 	await ui.say("Voix", Textes.tav("premier_ordre"), TAV_VOICE)
-	ui.toast("Maquette du Rivage : chaque dalle de couleur est une sous-zone")
 	GameState.flags["reveil_vu"] = true
 	GameState.save()
 	busy = false
@@ -411,15 +434,6 @@ func _resume() -> void:
 	player.can_move = true
 
 
-func _on_activated(node: Interactable) -> void:
+func _on_activated(_node: Interactable) -> void:
 	if busy or ui.busy:
 		return
-	if node.id == "porte":
-		busy = true
-		player.can_move = false
-		await ui.fade(1.0, 0.4, Color.BLACK)
-		player.global_position = node.get_meta("dest")
-		_snap_camera()
-		await ui.fade(0.0, 0.4, Color.BLACK)
-		busy = false
-		player.can_move = true

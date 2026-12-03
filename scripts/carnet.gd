@@ -11,6 +11,8 @@ var heard_tav: Array = []        # inscriptions dont Tav a donné sa version
 var flags: Dictionary = {}       # événements du jeu (ex. « flash_ilo »)
 
 var _words_text: RichTextLabel
+var tabs: TabContainer
+var map: CarnetMap
 var _ins_text: RichTextLabel
 
 
@@ -47,15 +49,23 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
 	vbox.add_child(title)
 
+	# Deux onglets : les mots et inscriptions, puis la carte.
+	tabs = TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_theme_font_size_override("font_size", 22)
+	vbox.add_child(tabs)
 	var cols := HBoxContainer.new()
-	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.name = "Mots et inscriptions"
 	cols.add_theme_constant_override("separation", 40)
-	vbox.add_child(cols)
+	tabs.add_child(cols)
+	map = CarnetMap.new()
+	map.name = "Carte"
+	tabs.add_child(map)
 	_words_text = _column(cols, "Mots", 0.8)
 	_ins_text = _column(cols, "Inscriptions", 1.6)
 
 	var hint := Label.new()
-	hint.text = "C / Tab : fermer"
+	hint.text = "C / Tab : fermer     ← → : changer d'onglet"
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
 	vbox.add_child(hint)
@@ -173,6 +183,17 @@ func refresh() -> void:
 ## Texte brut du carnet (pour les tests).
 func plain_text() -> String:
 	return _words_text.get_parsed_text() + "\n" + _ins_text.get_parsed_text()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or tabs == null:
+		return
+	if event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
+		tabs.current_tab = max(0, tabs.current_tab - 1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
+		tabs.current_tab = min(tabs.get_tab_count() - 1, tabs.current_tab + 1)
+		get_viewport().set_input_as_handled()
 
 
 func open() -> void:

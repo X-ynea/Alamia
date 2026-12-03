@@ -116,7 +116,10 @@ func say(speaker: String, text: String, color := Color(0.75, 0.85, 1.0)) -> void
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _dialog.visible and event.is_action_pressed("interact"):
+	# Passer une réplique : touche d'interaction, clic ou toucher de l'écran.
+	var click: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+			or (event is InputEventScreenTouch and event.pressed)
+	if _dialog.visible and (click or event.is_action_pressed("interact")):
 		_skip = true
 		get_viewport().set_input_as_handled()
 

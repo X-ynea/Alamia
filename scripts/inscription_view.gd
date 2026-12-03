@@ -128,6 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Petit délai : la touche qui a ouvert la vue ne doit pas la refermer.
 	if Time.get_ticks_msec() - _opened_at < 250:
 		return
-	if event.is_action_pressed("interact"):
+	var click: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+			or (event is InputEventScreenTouch and event.pressed)
+	if click or event.is_action_pressed("interact"):
 		close()
 		get_viewport().set_input_as_handled()

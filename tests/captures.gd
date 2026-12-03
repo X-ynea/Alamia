@@ -36,6 +36,11 @@ func _run() -> void:
 		ch._place_at_zone(id)
 		await _wait(1.2)
 		await _shot("3-" + id)
+	ch.toggle_carnet()
+	ch.carnet.tabs.current_tab = 1
+	await _wait(0.5)
+	await _shot("4-carte")
+	ch.toggle_carnet()
 	GameState.delete_save()
 	get_tree().quit(0)
 

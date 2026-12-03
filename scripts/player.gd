@@ -17,6 +17,9 @@ var power := 0
 var current_target: Interactable = null
 
 var _visual: Node3D
+## Optionnel : fonction (Vector3) -> bool qui dit si l'on peut marcher à cet endroit
+## (sinon Aël s'arrête au bord, par exemple au bord de l'eau).
+var walkable: Callable
 var _heart_mat: StandardMaterial3D
 var _light: OmniLight3D
 var _halo: MeshInstance3D
@@ -130,6 +133,7 @@ func _physics_process(delta: float) -> void:
 
 	velocity.x = dir.x * SPEED
 	velocity.z = dir.z * SPEED
+	_limit_to_walkable(delta)
 	if is_on_floor():
 		velocity.y = 0.0
 	else:
@@ -143,6 +147,40 @@ func _physics_process(delta: float) -> void:
 	_visual.position.y = 0.05 + sin(Time.get_ticks_msec() / 400.0) * 0.04
 
 	_update_target()
+
+
+## Empêche de sortir des zones praticables, en glissant le long du bord.
+func _limit_to_walkable(delta: float) -> void:
+	if not walkable.is_valid() or (velocity.x == 0.0 and velocity.z == 0.0):
+		return
+	var look := maxf(delta * 3.0, 0.08)
+	if walkable.call(global_position + Vector3(velocity.x, 0, velocity.z) * look):
+		return
+	if walkable.call(global_position + Vector3(velocity.x, 0, 0) * look):
+		velocity.z = 0.0
+	elif walkable.call(global_position + Vector3(0, 0, velocity.z) * look):
+		velocity.x = 0.0
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
+## Animation d'échec : l'Âme s'effondre et s'éteint.
+func play_death() -> void:
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_visual, "scale", Vector3(1.5, 0.05, 1.5), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t.tween_property(_visual, "rotation:y", _visual.rotation.y + TAU, 0.9)
+	t.tween_property(_heart_mat, "emission_energy_multiplier", 8.0, 0.25)
+	t.tween_property(_light, "light_energy", 0.0, 0.9)
+	t.chain().tween_property(_heart_mat, "emission_energy_multiplier", 0.0, 0.3)
+	await t.finished
+
+
+## L'Âme réapparaît, intacte.
+func revive() -> void:
+	_visual.scale = Vector3.ONE
+	_light.light_energy = 0.6 + power * 0.6
+	_heart_mat.emission_energy_multiplier = 1.0 + power * 1.5
 
 
 func _update_target() -> void:

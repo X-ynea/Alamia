@@ -58,24 +58,28 @@ func _run() -> void:
 	var back: Vector3 = ch.player.global_position
 	_check(Vector2(back.x, back.z).distance_to(Vector2(b[0], b[1])) < 0.5, "Retour au départ de la banquise")
 	_check(ch.player.can_move, "L'Âme peut rebouger après l'échec")
+	_check(ch.player._visual.scale.is_equal_approx(Vector3.ONE), "L'Âme réapparaît intacte")
 
-	print("[test] Porte de la maison du Gardien…")
-	var door: Node = null
-	for n in get_tree().get_nodes_in_group("interactable"):
-		if n.prompt.begins_with("Entrer"):
-			door = n
-	_check(door != null, "Porte trouvée")
-	if door:
-		ch._on_activated(door)
-		await _wait_idle()
-		await get_tree().process_frame
-		await get_tree().process_frame
-		_check(ch.zone_id == "gardien", "Entrée dans la maison du Gardien")
+	print("[test] Eau et maison du Gardien…")
+	_check(not ch.is_walkable(Vector3(-60, 0, 0)), "On ne marche pas sur l'eau")
+	_check(ch.is_walkable(Vector3(-30, 0, 20)), "Seuil de la maison praticable")
+	ch.player.global_position = Vector3(-28.0, 0.1, 20.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(ch.zone_id == "village", "Devant la porte, dans le village")
+	ch.player.global_position = Vector3(-31.5, 0.1, 20.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(ch.zone_id == "gardien", "Entrée dans la maison du Gardien par la porte")
 
 	print("[test] Carnet…")
 	ch.toggle_carnet()
 	await get_tree().process_frame
 	_check(ch.carnet.visible and not ch.player.can_move, "Carnet ouvert")
+	_check(ch.carnet.map.visited.size() == Textes.rivage()["sous_zones"].size(), "Carte : tous les lieux visités")
+	ch.carnet.tabs.current_tab = 1
+	await get_tree().process_frame
+	_check(ch.carnet.map.visible, "Onglet de la carte")
 	ch.toggle_carnet()
 	await get_tree().process_frame
 	_check(not ch.carnet.visible and ch.player.can_move, "Carnet fermé")

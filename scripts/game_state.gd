@@ -11,6 +11,7 @@ var words: Array = []             # mots appris (carnet)
 var read: Array = []              # inscriptions notées (carnet)
 var heard_tav: Array = []         # inscriptions lues par Tav (carnet)
 var items: Array = []             # objets trouvés (ex. « piece_alkka »)
+var visited: Array = []           # lieux découverts (carte du carnet)
 
 
 func reset() -> void:
@@ -20,6 +21,7 @@ func reset() -> void:
 	read = []
 	heard_tav = []
 	items = []
+	visited = []
 
 
 func has_save() -> bool:
@@ -33,6 +35,7 @@ func to_dict() -> Dictionary:
 		"flags": flags,
 		"carnet": {"mots": words, "lues": read, "tav": heard_tav},
 		"objets": items,
+		"lieux": visited,
 	}
 
 
@@ -62,6 +65,7 @@ func load_save() -> bool:
 	read = c.get("lues", [])
 	heard_tav = c.get("tav", [])
 	items = d.get("objets", [])
+	visited = d.get("lieux", [])
 	return true
 
 
