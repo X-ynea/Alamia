@@ -74,6 +74,20 @@ p = shift(dot, round(40 - dx0), round(105 - dy0))
 add_glyph('period', build([p]), 150)
 cmap_new[ord('.')] = 'period'
 
+# 3b. La virgule : le point, prolongé d'une petite queue vers le bas à gauche
+def area(pts):
+    return sum(x0*y1 - x1*y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+cdot = shift(dot, round(60 - dx0), round(105 - dy0))
+cx0 = min(x for x, y in cdot[0]); cx1 = max(x for x, y in cdot[0])
+cy0 = min(y for x, y in cdot[0]); cy1 = max(y for x, y in cdot[0])
+w = (cx1 - cx0) * 0.55
+tail = [(cx1, (cy0 + cy1) / 2), (cx1 - w, (cy0 + cy1) / 2), (cx0 - 40, cy0 - 170), (cx0 - 40 + w * 0.6, cy0 - 170)]
+tail = [(round(x), round(y)) for x, y in tail]
+if (area(tail) > 0) != (area(cdot[0]) > 0):
+    tail.reverse()
+add_glyph('comma', build([cdot, (tail, [1] * 4)]), 190)
+cmap_new[ord(',')] = 'comma'
+
 # Espaces un peu plus larges entre les mots
 hm['space'] = (470, 0)
 

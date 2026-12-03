@@ -1,14 +1,149 @@
 {
-  "_aide": "Données des inscriptions et des mots d'Alamia. La session scénario peut ajouter des entrées ici sans toucher au code. Les glyphes s'écrivent avec la police Originel (règles de saisie : voir le README des polices). Champs d'une inscription : nom, glyphes, vraie (traduction réelle), tav (version de Tav, vide = elle ne dit rien), carnet (true = notée dans le carnet), vraie_debloquee_par (nom d'un drapeau du jeu ; vide = jamais), usure (0 = nette, 1 = très abîmée), cache (true = jamais traduite).",
+  "_aide": "Données des inscriptions et des mots d'Alamia. La session scénario peut ajouter des entrées ici sans toucher au code. Les glyphes s'écrivent avec la police Originel (règles de saisie : voir le README des polices). Champs d'une inscription : nom, glyphes, vraie (traduction réelle), tav (version de Tav, vide = elle ne dit rien), carnet (true = notée dans le carnet), vraie_debloquee_par (nom d'un drapeau du jeu ; vide = jamais), usure (0 = nette, 1 = très abîmée), cache (true = jamais traduite). « mots » est le lexique complet (traduction littérale de l'autrice) ; un mot n'est traduit à l'écran que s'il est appris (mots_appris / carnet).",
   "mots": {
-    "tal": { "fr": "soleil" },
-    "aR":  { "fr": "mer" },
-    "mau": { "fr": "Vertu" }
+    "mau": {
+      "fr": "Vertu"
+    },
+    "RÉa": {
+      "fr": "veiller"
+    },
+    "io": {
+      "fr": "sur"
+    },
+    "idora": {
+      "fr": "chacun"
+    },
+    "tal": {
+      "fr": "soleil"
+    },
+    "aR": {
+      "fr": "mer"
+    },
+    "oavO": {
+      "fr": "pêcheur"
+    },
+    "ilo": {
+      "fr": "Ilo"
+    },
+    "mu": {
+      "fr": "parler"
+    },
+    "oranÉ": {
+      "fr": "étranger"
+    },
+    "ra": {
+      "fr": "humain"
+    },
+    "uo": {
+      "fr": "dans"
+    },
+    "votan": {
+      "fr": "glace"
+    },
+    "do": {
+      "fr": "incapable"
+    },
+    "Lo": {
+      "fr": "faire"
+    },
+    "in": {
+      "fr": "mauvais"
+    },
+    "atu": {
+      "fr": "appartenir"
+    },
+    "iévo": {
+      "fr": "plage"
+    },
+    "am": {
+      "fr": "elle"
+    },
+    "No": {
+      "fr": "pas"
+    },
+    "Na": {
+      "fr": "pas"
+    },
+    "uVLo": {
+      "fr": "compter"
+    },
+    "muM": {
+      "fr": "douter"
+    },
+    "sa": {
+      "fr": "être"
+    },
+    "ô": {
+      "fr": "écrire"
+    },
+    "saNl": {
+      "fr": "disparaître"
+    },
+    "muTo": {
+      "fr": "dire"
+    },
+    "ukaro": {
+      "fr": "là-bas"
+    },
+    "Loota": {
+      "fr": "choisir"
+    },
+    "tav": {
+      "fr": "Tav"
+    },
+    "MRsé": {
+      "fr": "dormir"
+    },
+    "Ral": {
+      "fr": "attendre"
+    },
+    "azra": {
+      "fr": "tous"
+    },
+    "il": {
+      "fr": "je"
+    },
+    "zamél": {
+      "fr": "reprendre"
+    },
+    "uR": {
+      "fr": "recevoir"
+    },
+    "imU": {
+      "fr": "chose"
+    },
+    "munélNa": {
+      "fr": "nécessaire"
+    },
+    "aroK": {
+      "fr": "ici"
+    },
+    "az": {
+      "fr": "tout"
+    },
+    "Rn": {
+      "fr": "donner"
+    },
+    "Naazra": {
+      "fr": "que (seul)"
+    },
+    "natLé": {
+      "fr": "visage"
+    },
+    "karan": {
+      "fr": "sculpture"
+    },
+    "iré": {
+      "fr": "protéger"
+    },
+    "alaMa": {
+      "fr": "Alamia"
+    }
   },
   "inscriptions": {
     "stele": {
       "nom": "Stèle du port",
-      "glyphes": "mau Éa io idrao",
+      "glyphes": "mau RÉa io idora",
       "vraie": "La Vertu veille sur chacun.",
       "tav": "La Vertu veille sur chacun.",
       "carnet": true,
@@ -26,7 +161,7 @@
     },
     "socle": {
       "nom": "Socle du Nœud",
-      "glyphes": "imU sa votan do it in",
+      "glyphes": "ra uo votan do Lo in",
       "vraie": "Ce qui est gelé ne peut fauter.",
       "tav": "Ici repose la paix.",
       "carnet": true,
@@ -50,7 +185,11 @@
       "carnet": false,
       "vraie_debloquee_par": "",
       "usure": 0.0,
-      "mots_appris": ["tal", "aR", "mau"]
+      "mots_appris": [
+        "tal",
+        "aR",
+        "mau"
+      ]
     }
   },
   "cloches": {
@@ -60,7 +199,40 @@
     "2": "tal"
   },
   "textes_caches": {
-    "_aide": "Textes A à E : jamais traduits (ni par le carnet, ni par Tav). À écrire par l'utilisatrice ; non affichés pour l'instant.",
-    "A": "", "B": "", "C": "", "D": "", "E": ""
+    "_aide": "Textes A à E : jamais traduits (ni par le carnet, ni par Tav). Glyphes à taper avec la police Originel ; « fr » = sens, pour référence seulement.",
+    "A": {
+      "glyphes": "am RÉa No. am uVLo",
+      "lieu": "Pied de la stèle, sous le givre",
+      "fr": "Elle ne veille pas. Elle compte."
+    },
+    "B": {
+      "glyphes": "ra muM sa ô. ra sa ô, saNl",
+      "lieu": "Marge du registre de la Vertu",
+      "fr": "Ceux qui doutent sont notés. Ceux qui sont notés disparaissent."
+    },
+    "C": {
+      "glyphes": "oranÉ muTo ukaro, ra Loota",
+      "lieu": "Intérieur de la barque d'Ilo, près de la pièce d'Alkka",
+      "fr": "L'étranger dit qu'ailleurs, on choisit."
+    },
+    "D": {
+      "glyphes": "tav Na MRsé. am Ral.",
+      "lieu": "Partie gelée de la fresque des rites (présent seulement)",
+      "fr": "Tav ne dort pas. Elle attend."
+    },
+    "E": {
+      "glyphes": "azra MRsé. il zamél azra",
+      "lieu": "Dos du socle du Nœud, écriture plus fine (Tav)",
+      "fr": "Qu'ils dorment. Je les reprendrai tous."
+    }
+  },
+  "plus_tard": {
+    "_aide": "Inscriptions des autres zones, déjà traduites ; à placer quand les zones seront construites.",
+    "grange": "idora uR imU munélNa",
+    "foret_muette": "aroK, Na mu",
+    "cite_cloches": "ra Na Loota. az sa Rn",
+    "hauteurs": "Naazra natLé tav sa karan",
+    "sanctuaire": "tav iré alaMa",
+    "archives_orm_aleph": "alef"
   }
 }
