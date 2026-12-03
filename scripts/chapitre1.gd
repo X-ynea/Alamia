@@ -226,11 +226,11 @@ func _build_greybox() -> void:
 		var c: Array = z["sol"]
 		height += 0.002  # évite le scintillement entre dalles qui se chevauchent
 		var size := Vector3(r[2] - r[0], 0.2, r[3] - r[1])
-		_box(size, _rect_center(r) + Vector3(0, -0.1 + height, 0), _mat(Color(c[0], c[1], c[2])), false)
+		_box(size, _rect_center(r) + Vector3(0, -0.1 + height, 0), _mat(Color(c[0], c[1], c[2]) * 0.72), false)
 		var l := Label3D.new()
 		l.text = "%d. %s" % [int(z["etape"]), z["nom"]]
-		l.font_size = 96
-		l.pixel_size = 0.02
+		l.font_size = 64
+		l.pixel_size = 0.012
 		l.outline_size = 16
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.position = _rect_center(r) + Vector3(0, 3.0, 0)
