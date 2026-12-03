@@ -15,12 +15,14 @@ Une petite tranche jouable pour valider le style et les mécaniques :
 
 Le décor est fait de formes simples générées par le code, en attendant de vrais modèles.
 
-## Tester le jeu
+## Tester la démo
 
-**Dans le navigateur (le plus simple)** : <https://x-ynea.github.io/Alamia/>
+Cette branche contient la **démo** (prototype du Rivage), publiée à part du vrai jeu.
+
+**Dans le navigateur (le plus simple)** : <https://x-ynea.github.io/Alamia/demo/>
 Cliquer dans la page pour lui donner le clavier. Chrome, Edge ou Firefox récents.
 
-**À télécharger** : <https://github.com/X-ynea/Alamia/releases/tag/prototype>
+**À télécharger** : <https://github.com/X-ynea/Alamia/releases/tag/demo>
 - Windows : `Alamia-Windows.zip` → dézipper → double-cliquer sur `Alamia.exe` (si Windows avertit : « Informations complémentaires » → « Exécuter quand même »).
 - macOS : `Alamia-macOS.zip` → dézipper → **clic droit** sur Alamia → **Ouvrir** (la première fois seulement).
 

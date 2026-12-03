@@ -1,11 +1,13 @@
-# Vérifie le prototype, puis fabrique les versions jouables :
-#   - Web     → publiée sur GitHub Pages (branche gh-pages)
-#   - Windows → et macOS : téléchargeables dans la release « prototype »
-name: Tester et publier le prototype
+# Vérifie le jeu, puis fabrique les versions jouables, pour chaque branche :
+#   - prototype-rivage → la démo (release « demo », page Web /demo/)
+#   - beta-zoneN, fix-zoneN → la zone en cours (release et page Web au nom de la branche)
+# Web : publiée sur GitHub Pages (branche gh-pages), un dossier par version,
+#       avec une page d'accueil qui liste toutes les versions.
+name: Tester et publier
 
 on:
   push:
-    branches: [prototype-rivage]
+    branches: [prototype-rivage, "beta-zone*", "fix-zone*"]
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write   # pousser gh-pages et mettre à jour la release
+  contents: write   # pousser gh-pages et mettre à jour les releases
 
 env:
   GODOT_VERSION: 4.4.1
@@ -24,6 +26,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Nom de la version
+        run: |
+          if [ "$GITHUB_REF_NAME" = "prototype-rivage" ]; then v=demo; t=demo; else v="$GITHUB_REF_NAME"; t="telecharger-$GITHUB_REF_NAME"; fi
+          # Le tag de la release ne doit pas porter le même nom que la branche.
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$t" >> "$GITHUB_ENV"
 
       - name: Cache de Godot
         id: cache
@@ -52,10 +61,14 @@ jobs:
           ~/godot/godot --headless --path . --import 2>&1 | tee import.log
           ! grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log
 
-      - name: Jouer le prototype de bout en bout (test automatique)
+      - name: Jouer de bout en bout (test automatique)
         run: |
           set -o pipefail
-          timeout 300 ~/godot/godot --headless --path . --verbose --script res://tests/walkthrough.gd 2>&1 | tee test.log
+          if [ -f tests/chapitre1_test.tscn ]; then
+            timeout 300 ~/godot/godot --headless --path . res://tests/chapitre1_test.tscn 2>&1 | tee test.log
+          else
+            timeout 300 ~/godot/godot --headless --path . --verbose --script res://tests/walkthrough.gd 2>&1 | tee test.log
+          fi
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" test.log; then
             echo "::error::Erreurs détectées pendant le test (voir ci-dessus)"
             exit 1
@@ -69,7 +82,7 @@ jobs:
           mkdir -p shots
           SHOTS_DIR="$PWD/shots" timeout 240 xvfb-run -a -s "-screen 0 1600x900x24" \
             ~/godot/godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility \
-            --resolution 1600x900 --script res://tests/screenshots.gd 2>&1 | tee shots.log
+            --resolution 1600x900 $( [ -f tests/captures.tscn ] && echo res://tests/captures.tscn || echo --script res://tests/screenshots.gd ) 2>&1 | tee shots.log
           ls -l shots
 
       - name: Garder les captures
@@ -79,16 +92,16 @@ jobs:
           name: captures
           path: shots/
 
-      - name: Publier les captures (release « captures »)
+      - name: Publier les captures (release « captures-<version> »)
         if: always()
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls shots/*.png
-          gh release delete captures --cleanup-tag --yes || true
-          gh release create captures shots/*.png --target "$GITHUB_SHA" --prerelease \
-            --title "Captures d'écran automatiques" \
+          gh release delete "captures-$VERSION" --cleanup-tag --yes || true
+          gh release create "captures-$VERSION" shots/*.png --target "$GITHUB_SHA" --prerelease \
+            --title "Captures d'écran automatiques ($VERSION)" \
             --notes "Images prises par la vérification automatique (commit ${GITHUB_SHA::7}). Pas une version à jouer."
 
       - name: Exporter Web, Windows et macOS
@@ -105,39 +118,73 @@ jobs:
       - name: Préparer les fichiers à télécharger
         run: |
           mkdir -p dist
-          (cd builds/windows && zip -q -r ../../dist/Alamia-Windows.zip .)
-          cp builds/macos/Alamia.zip dist/Alamia-macOS.zip
-          (cd builds/web && zip -q -r ../../dist/Alamia-Web.zip .)
+          (cd builds/windows && zip -q -r "../../dist/Alamia-$VERSION-Windows.zip" .)
+          cp builds/macos/Alamia.zip "dist/Alamia-$VERSION-macOS.zip"
+          (cd builds/web && zip -q -r "../../dist/Alamia-$VERSION-Web.zip" .)
 
-      - name: Publier la version Web (branche gh-pages)
+      - name: Publier la version Web (gh-pages, dossier de la version)
         run: |
-          cd builds/web
-          touch .nojekyll
-          git init -q -b gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Version Web du prototype (${GITHUB_SHA::7})"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+          url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            rm -rf site
+            if ! git clone -q --depth 1 --branch gh-pages "$url" site; then
+              mkdir site && (cd site && git init -q -b gh-pages && git remote add origin "$url")
+            fi
+            cd site
+            # L'ancienne démo était à la racine : on ne garde à la racine que la page d'accueil.
+            find . -maxdepth 1 -type f ! -name .nojekyll -delete
+            rm -rf "$VERSION" && mkdir "$VERSION" && cp -r ../builds/web/. "$VERSION"/
+            touch .nojekyll
+            {
+              echo '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
+              echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
+              echo '<title>Alamia</title><style>body{font-family:sans-serif;background:#141a26;color:#e6eefa;'
+              echo 'max-width:640px;margin:48px auto;padding:0 16px}a{color:#9cc8ff;font-size:1.3em}li{margin:14px 0}</style></head>'
+              echo '<body><h1>Alamia</h1><p>Choisis la version à jouer :</p><ul>'
+              for d in $(ls -d */ | tr -d / | sort); do
+                case "$d" in
+                  demo) label="Démo (prototype du Rivage)";;
+                  beta-zone*) label="Zone ${d#beta-zone} — version bêta";;
+                  fix-zone*) label="Zone ${d#fix-zone} — corrections";;
+                  *) label="$d";;
+                esac
+                echo "<li><a href=\"$d/\">$label</a></li>"
+              done
+              echo '</ul></body></html>'
+            } > index.html
+            git add -A
+            git commit -q -m "Web : $VERSION (${GITHUB_SHA::7})" || { echo "Rien à publier"; break; }
+            if git push -q origin gh-pages; then break; fi
+            cd ..
+            sleep $((attempt * 5))
+          done
 
-      - name: Mettre à jour la release « prototype » (Windows, macOS)
+      - name: Mettre à jour la release de la version (Windows, macOS, Web)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete prototype --cleanup-tag --yes || true
-          gh release create prototype dist/*.zip \
+          if [ "$VERSION" = "demo" ]; then
+            title="Démo — prototype du Rivage"
+            gh release delete prototype --cleanup-tag --yes || true
+          else
+            title="$VERSION"
+          fi
+          gh release delete "$RELEASE_TAG" --cleanup-tag --yes || true
+          gh release create "$RELEASE_TAG" dist/*.zip \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Prototype — le Rivage gelé" \
-            --notes "Dernière version automatique (commit ${GITHUB_SHA::7}). Windows : dézipper puis lancer Alamia.exe. macOS : dézipper, puis clic droit sur Alamia → Ouvrir."
+            --title "$title" \
+            --notes "Dernière version automatique de la branche $GITHUB_REF_NAME (commit ${GITHUB_SHA::7}). Windows : dézipper puis lancer Alamia.exe. macOS : dézipper, puis clic droit sur Alamia → Ouvrir."
 
       - name: Résumé
         run: |
           owner=$(echo "${GITHUB_REPOSITORY%%/*}" | tr '[:upper:]' '[:lower:]')
           repo=${GITHUB_REPOSITORY#*/}
           {
-            echo "## Alamia : prototype prêt"
-            echo "- Jouer dans le navigateur : https://${owner}.github.io/${repo}/"
-            echo "- Windows / macOS : https://github.com/${GITHUB_REPOSITORY}/releases/tag/prototype"
+            echo "## Alamia : $VERSION prête"
+            echo "- Jouer dans le navigateur : https://${owner}.github.io/${repo}/${VERSION}/"
+            echo "- Windows / macOS : https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Garder les journaux
