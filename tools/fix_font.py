@@ -74,6 +74,25 @@ p = shift(dot, round(40 - dx0), round(105 - dy0))
 add_glyph('period', build([p]), 150)
 cmap_new[ord('.')] = 'period'
 
+# 3b. La virgule : le point, prolongé d'une petite queue vers le bas à gauche
+def area(pts):
+    return sum(x0*y1 - x1*y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]))
+cdot = shift(dot, round(60 - dx0), round(105 - dy0))
+cx0 = min(x for x, y in cdot[0]); cx1 = max(x for x, y in cdot[0])
+cy0 = min(y for x, y in cdot[0]); cy1 = max(y for x, y in cdot[0])
+w = (cx1 - cx0) * 0.55
+tail = [(cx1, (cy0 + cy1) / 2), (cx1 - w, (cy0 + cy1) / 2), (cx0 - 40, cy0 - 170), (cx0 - 40 + w * 0.6, cy0 - 170)]
+tail = [(round(x), round(y)) for x, y in tail]
+if (area(tail) > 0) != (area(cdot[0]) > 0):
+    tail.reverse()
+add_glyph('comma', build([cdot, (tail, [1] * 4)]), 190)
+cmap_new[ord(',')] = 'comma'
+
+# 3c. Deux o à la suite (« Loota ») : superposés comme un =, au niveau d'un o normal
+ob = contours('o')
+oh = glyf['o'].yMax - glyf['o'].yMin
+add_glyph('o_o', build(ob + [shift(c, 0, oh + 60) for c in ob]), hm['o'][0])
+
 # Espaces un peu plus larges entre les mots
 hm['space'] = (470, 0)
 
@@ -93,6 +112,7 @@ KERN = {
     ('o', 'a'): -250,   # « oavoi » : le o sous le a qui suit
     ('o', 'r'): -250,   # « oranéi » : le o sous le r
     ('v', 'O'): -140,   # « oavoi » : le oi collé au v, pour ne pas lire un espace
+    ('u', 'R'): -250,   # « uri » : le ri presque au-dessus du u
 }
 kern_io = KERN[('i', 'o')]
 kern = newTable('kern'); kern.version = 0
@@ -103,5 +123,8 @@ for alt in ('ocircumflex', 'otilde', 'O'):
 kern.kernTables = [kt]
 f['kern'] = kern
 print('kern io', kern_io)
+# Ligature : on tape « oo », la police affiche le =
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+addOpenTypeFeaturesFromString(f, 'languagesystem DFLT dflt; languagesystem latn dflt; feature liga { sub o o by o_o; } liga; feature rlig { sub o o by o_o; } rlig;')
 f.save(dst)
 print('ok', len(order), 'glyphs')
