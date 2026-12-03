@@ -29,6 +29,11 @@ var sun: DirectionalLight3D
 var camera: Camera3D
 var player: Player
 var ui: GameUI
+var carnet: Carnet               # mots appris et inscriptions lues
+var view: InscriptionView        # vue rapprochée des inscriptions
+var glyph_font: Font
+var glyph_labels: Array = []     # {"label": Label3D, "gloss": Label3D, "glyphs": String}
+var _carnet_prev_move := false
 var touch: TouchControls      # commandes tactiles, seulement sur écran tactile
 var shared_root: Node3D
 var present_root: Node3D
@@ -70,6 +75,11 @@ var node_broken := false
 func _ready() -> void:
 	_setup_input()
 	_build_environment()
+	glyph_font = load(Inscriptions.FONT_PATH)
+	carnet = Carnet.new()
+	add_child(carnet)
+	view = InscriptionView.new()
+	add_child(view)
 	shared_root = Node3D.new()
 	add_child(shared_root)
 	present_root = Node3D.new()
@@ -111,6 +121,7 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT],
 		"move_right": [KEY_D, KEY_RIGHT],
 		"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
+		"carnet": [KEY_C, KEY_TAB],
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -135,11 +146,33 @@ func _setup_input() -> void:
 	var jb := InputEventJoypadButton.new()
 	jb.button_index = JOY_BUTTON_A
 	InputMap.action_add_event("interact", jb)
+	var jy := InputEventJoypadButton.new()
+	jy.button_index = JOY_BUTTON_Y
+	InputMap.action_add_event("carnet", jy)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("carnet"):
+		toggle_carnet()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		if carnet.visible:
+			toggle_carnet()
+			get_viewport().set_input_as_handled()
+			return
 		get_tree().quit()
+
+
+## Ouvre ou ferme le carnet (pas pendant une réplique ou une lecture).
+func toggle_carnet() -> void:
+	if carnet.visible:
+		carnet.close()
+		player.can_move = _carnet_prev_move
+	elif not busy and not ui.busy and not view.is_open:
+		_carnet_prev_move = player.can_move
+		player.can_move = false
+		carnet.open()
 
 
 # ---------------------------------------------------------------- Ambiance
@@ -208,6 +241,7 @@ func _apply_era(past: bool) -> void:
 			remove_child(past_root)
 		if not present_root.get_parent():
 			add_child(present_root)
+	_refresh_glyphs()
 
 
 ## Fond sonore, en boucle :
@@ -402,6 +436,44 @@ func _figure(parent: Node3D, pos: Vector3, rot_y: float, body: Material, arm_out
 	return root
 
 
+## Glyphes gravés dans le décor (police Originel). Sous les glyphes,
+## la traduction des mots déjà appris. `fixed` : pas de traduction (fresque).
+func _glyph_label(parent: Node3D, glyphs: String, pos: Vector3, rot_y: float,
+		pixel: float, size: int, fixed := false) -> void:
+	var l := Label3D.new()
+	l.font = glyph_font
+	l.text = glyphs
+	l.font_size = size
+	l.pixel_size = pixel
+	l.outline_size = 6
+	l.position = pos
+	l.rotation.y = rot_y
+	parent.add_child(l)
+	var g := Label3D.new()
+	g.font_size = int(size * 0.45)
+	g.pixel_size = pixel
+	g.outline_size = 6
+	g.position = Vector3(0, -size * pixel * 0.85, 0)
+	l.add_child(g)
+	glyph_labels.append({"label": l, "gloss": g, "glyphs": glyphs, "fixed": fixed})
+
+
+## Couleur des glyphes selon l'époque, et traduction des mots appris.
+func _refresh_glyphs() -> void:
+	for e in glyph_labels:
+		var l: Label3D = e["label"]
+		var g: Label3D = e["gloss"]
+		if in_past:
+			l.modulate = Color(0.2, 0.14, 0.1)
+			l.outline_modulate = Color(0.95, 0.88, 0.75, 0.6)
+		else:
+			l.modulate = Color(0.88, 0.93, 0.98)
+			l.outline_modulate = Color(0.15, 0.2, 0.3, 0.8)
+		g.modulate = l.modulate
+		g.outline_modulate = l.outline_modulate
+		g.text = "" if e["fixed"] or carnet == null else Inscriptions.gloss(e["glyphs"], carnet.known_words)
+
+
 # ---------------------------------------------------------------- Le monde
 
 func _build_shared() -> void:
@@ -442,6 +514,8 @@ func _build_shared() -> void:
 		var bm := _pmat(FROST, bell_colors[i])
 		_cyl(pivot, 0.15 * s, 0.45 * s, 0.75 * s, Vector3(0, -0.375 * s, 0), bm, false, 10)
 		bells.append({"pivot": pivot, "mat": bm})
+		# Glyphe gravé sur le cadre de la cloche.
+		_glyph_label(r, Inscriptions.bell_word(i), Vector3(x, 3.18, 0.0), 0.0, 0.004, 72)
 
 	# Mer : gelée (on marche dessus) dans le présent, de l'eau dans le passé
 	_box(r, Vector3(44, 1, 14), Vector3(0, -0.52, 17), _pmat(Color(0.5, 0.66, 0.84), Color(0.25, 0.5, 0.7)), true)
@@ -478,11 +552,22 @@ func _build_present() -> void:
 	barque_spot = _interactable(r, Vector3(1.0, 0, 10.0), "barque", "Fouiller la barque")
 	barque_spot.enabled = false
 
-	# Stèle gravée (les glyphes viendront de la langue d'Alamia)
+	# Stèle gravée du port
 	var stone := _mat(Color(0.5, 0.55, 0.62))
-	_box(r, Vector3(1.2, 1.8, 0.35), Vector3(3, 0.9, -5.5), stone, true)
-	_box(r, Vector3(0.9, 1.1, 0.05), Vector3(3, 1.0, -5.3), _mat(VEIN, VEIN, 0.6))
-	_interactable(r, Vector3(3, 0, -4.6), "stele", "Lire l'inscription")
+	_box(r, Vector3(1.4, 1.8, 0.35), Vector3(3, 0.9, -5.5), stone, true)
+	_box(r, Vector3(1.2, 0.7, 0.05), Vector3(3, 1.1, -5.3), _mat(Color(0.42, 0.47, 0.55)))
+	_glyph_label(r, Inscriptions.entry("stele").get("glyphes", ""), Vector3(3, 1.12, -5.26), 0.0, 0.0022, 72)
+	_interactable(r, Vector3(3, 0, -4.6), "lire:stele", "Lire l'inscription")
+
+	# Registre de la Vertu, devant la maison du Gardien (emplacement provisoire)
+	_box(r, Vector3(0.8, 1.0, 0.5), Vector3(-6.9, 0.5, 0.5), stone, true, 0.2)
+	_box(r, Vector3(0.9, 0.5, 0.06), Vector3(-6.9, 1.2, 0.5), _mat(Color(0.55, 0.5, 0.45)), false, 0.2)
+	_glyph_label(r, Inscriptions.entry("registre").get("glyphes", ""), Vector3(-6.88, 1.22, 0.56), 0.2, 0.0018, 72)
+	_interactable(r, Vector3(-6.6, 0, 1.4), "lire:registre", "Lire le registre")
+
+	# Inscription sur le flanc de la barque d'Ilo
+	_glyph_label(r, Inscriptions.entry("barque").get("glyphes", ""), Vector3(2.2, 0.32, 11.3), 0.3 + PI / 2.0, 0.002, 72)
+	_interactable(r, Vector3(2.9, 0, 11.7), "lire:barque", "Lire l'inscription")
 
 	# Mur de glace qui ferme le passage vers le nord
 	ice_wall_mat = _mat(Color(0.55, 0.78, 1.0, 0.7), VEIN, 0.25)
@@ -508,6 +593,11 @@ func _build_present() -> void:
 	crystal_light.position = Vector3(0, 2.2, -13)
 	r.add_child(crystal_light)
 	nexus_spot = _interactable(r, Vector3(0, 0, -11.3), "nexus", "Briser le Nœud")
+
+	# Inscription du socle du Nœud
+	_box(r, Vector3(1.0, 0.5, 0.08), Vector3(1.35, 0.3, -12.0), stone, false, PI / 4.0)
+	_glyph_label(r, Inscriptions.entry("socle").get("glyphes", ""), Vector3(1.38, 0.32, -11.96), PI / 4.0, 0.0016, 72)
+	_interactable(r, Vector3(2.2, 0, -11.2), "lire:socle", "Lire le socle")
 
 	var vein_mat := _mat(VEIN, VEIN, 1.5)
 	for v in [[Vector3(-3, 0.03, -12), 1.2], [Vector3(3, 0.03, -12.5), -1.3], [Vector3(-2, 0.03, -15.5), 0.5], [Vector3(2.5, 0.03, -15), -0.6], [Vector3(0, 0.03, -5), 0.0]]:
@@ -550,6 +640,18 @@ func _build_past() -> void:
 	ilo_npc = _figure(r, Vector3(5.5, 0, 2.2), PI, _mat(Color(0.35, 0.5, 0.65)))
 	stranger = _figure(r, Vector3(2.0, 0, 7.5), PI * 0.8, _mat(Color(0.55, 0.12, 0.15)))
 	_box(r, Vector3(1.4, 0.6, 3.2), Vector3(1.5, 0.15, 11.5), _mat(Color(0.5, 0.33, 0.2)), false, 0.3)
+
+	# Fresque des rites, intacte : soleil, vague, emblème de Tav, chacun avec son glyphe
+	var fx := Vector3(11.0, 0, -1.0)
+	_box(r, Vector3(4.2, 2.2, 0.2), fx + Vector3(0, 1.4, 0), _mat(Color(0.85, 0.76, 0.6)), true, PI / 4.0)
+	var fresco_words := ["tal", "aR", "mau"]
+	var fresco_cols := [Color(0.95, 0.75, 0.2), Color(0.2, 0.45, 0.75), Color(0.92, 0.95, 1.0)]
+	var side := Vector3(cos(PI / 4.0), 0, -sin(PI / 4.0))
+	var front := Vector3(sin(PI / 4.0), 0, cos(PI / 4.0)) * 0.12
+	for k in 3:
+		var c: Vector3 = fx + side * (k - 1) * 1.3 + front
+		_box(r, Vector3(0.7, 0.7, 0.05), c + Vector3(0, 1.85, 0), _mat(fresco_cols[k]), false, PI / 4.0 + (PI / 4.0 if k == 2 else 0.0))
+		_glyph_label(r, fresco_words[k], c + Vector3(0, 1.05, 0), PI / 4.0, 0.004, 72, true)
 
 	# Porte en bois qui ferme le passage nord (pas de mur de glace dans le passé)
 	_box(r, Vector3(5, 2.5, 0.4), Vector3(0, 1.25, -8), _mat(Color(0.45, 0.3, 0.2)), true)
@@ -626,13 +728,14 @@ func _on_activated(node: Interactable) -> void:
 	if node.id.begins_with("bell"):
 		_ring(node.id.substr(4).to_int())
 		return
+	if node.id.begins_with("lire:"):
+		_read_inscription(node.id.substr(5))
+		return
 	match node.id:
 		"ilo":
 			_flash_ilo()
 		"barque":
 			_find_coin()
-		"stele":
-			_read_stele()
 		"nexus":
 			_break_nexus()
 
@@ -654,6 +757,7 @@ func _flash_ilo() -> void:
 	for id in BELL_ORDER:
 		await _ring(id, true)
 		await get_tree().create_timer(0.35).timeout
+	await _show_fresco()
 	await _say_as(stranger, "L'étranger", "Chez moi, personne ne sonne les cloches à ta place.", STRANGER_VOICE)
 	await _say_as(ilo_npc, "Ilo", "Chez toi ?", ILO_VOICE)
 	await _say_as(stranger, "L'étranger", "Au sud. D'autres îles, d'autres gens. Ils choisissent eux-mêmes ce qu'ils font de leurs journées.", STRANGER_VOICE)
@@ -670,6 +774,10 @@ func _flash_ilo() -> void:
 	await ui.say("Voix", "Ce n'était qu'un souvenir. Ne t'attarde pas sur eux… Avance.", TAV_VOICE)
 
 	flash_seen = true
+	carnet.set_flag("flash_ilo")
+	_refresh_glyphs()
+	if carnet.tav_contradicted("registre"):
+		ui.toast("Carnet : le registre ne dit pas ce que Tav a lu.")
 	ilo_spot.enabled = false
 	barque_spot.enabled = true
 	busy = false
@@ -760,11 +868,44 @@ func _find_coin() -> void:
 	busy = false
 
 
-func _read_stele() -> void:
+## Lire une inscription : vue rapprochée des glyphes, puis, selon ce qu'Aël
+## sait, la vraie traduction, ou la version de Tav (notée dans le carnet).
+func _read_inscription(id: String) -> void:
+	var e := Inscriptions.entry(id)
+	if e.is_empty():
+		return
 	busy = true
-	# Texte provisoire : sera écrit dans la langue d'Alamia, avec sa police.
-	await ui.say("Inscription", "« La Vertu veille sur chacun. »", STONE_VOICE)
+	var could_move := player.can_move
+	player.can_move = false
+	var real := carnet.real_known(id)
+	var translation := ("« %s »" % e.get("vraie", "")) if real else ""
+	carnet.note_read(id)
+	var glyphs := str(e.get("glyphes", ""))
+	await view.show_text(str(e.get("nom", "")), glyphs, Inscriptions.gloss(glyphs, carnet.known_words),
+			translation, in_past, float(e.get("usure", 0.5)))
+	var tav := str(e.get("tav", ""))
+	if not real and tav != "" and not e.get("cache", false):
+		# Réplique provisoire, à valider par la session scénario.
+		await ui.say("Voix", "Laisse-moi te la lire… « %s »" % tav, TAV_VOICE)
+		if carnet.note_tav(id) and e.get("carnet", false):
+			ui.toast("Noté dans le carnet.")
 	busy = false
+	player.can_move = could_move
+
+
+## Pendant le flash : la fresque intacte relie chaque glyphe à son image.
+func _show_fresco() -> void:
+	var e := Inscriptions.entry("fresque")
+	var fresh := carnet.learn_words(e.get("mots_appris", []))
+	_refresh_glyphs()
+	var glyphs := str(e.get("glyphes", ""))
+	await view.show_text(str(e.get("nom", "")), glyphs, Inscriptions.gloss(glyphs, carnet.known_words),
+			"", true, 0.0, 4.0)
+	if not fresh.is_empty():
+		var fr := PackedStringArray()
+		for w in fresh:
+			fr.append(Inscriptions.word_fr(w))
+		ui.toast("Nouveaux mots dans le carnet : " + ", ".join(fr))
 
 
 func _break_nexus() -> void:

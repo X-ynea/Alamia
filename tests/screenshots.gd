@@ -29,6 +29,15 @@ func _run() -> void:
 	await _wait(0.5)
 	await _shot("2-depart")
 
+	_teleport(Vector3(3.0, 0.1, -4.2))
+	main._on_activated(_spot("lire:stele"))
+	while not main.view.is_open:
+		await process_frame
+	await _wait(0.4)
+	await _shot("6-stele-presente")
+	main.view.close()
+	await _wait_idle()
+
 	_teleport(Vector3(-1.2, 0.1, 7.7))
 	await _wait(0.5)
 	await _shot("3-statue")
@@ -38,12 +47,27 @@ func _run() -> void:
 		await process_frame
 	await _wait(3.0)
 	await _shot("4-passe")
+	while not main.view.is_open:
+		await process_frame
+	await _wait(0.3)
+	await _shot("7-fresque-passe")
 	await _wait_idle()
+	main.toggle_carnet()
+	await _wait(0.3)
+	await _shot("8-carnet")
+	main.toggle_carnet()
 
 	_teleport(Vector3(1.5, 0.1, -4.0))
 	await _wait(0.5)
 	await _shot("5-nord")
 	quit(0)
+
+
+func _spot(id: String) -> Node:
+	for n in get_nodes_in_group("interactable"):
+		if n.id == id:
+			return n
+	return null
 
 
 func _teleport(pos: Vector3) -> void:

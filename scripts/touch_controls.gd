@@ -21,6 +21,9 @@ var _stick_finger := -1
 var _stick_center := Vector2.ZERO
 var _stick_pos := Vector2.ZERO
 var _button_finger := -1
+var _carnet_finger := -1
+
+const CARNET_RADIUS := 48.0
 
 
 ## Vrai sur un appareil tactile (le test automatique peut le forcer).
@@ -46,6 +49,11 @@ func _button_center() -> Vector2:
 	return Vector2(s.x - BUTTON_MARGIN - BUTTON_RADIUS, s.y - BUTTON_MARGIN - BUTTON_RADIUS)
 
 
+func _carnet_center() -> Vector2:
+	var s := _screen_size()
+	return Vector2(s.x - BUTTON_MARGIN - CARNET_RADIUS, BUTTON_MARGIN + CARNET_RADIUS)
+
+
 func _stick_rest() -> Vector2:
 	var s := _screen_size()
 	return Vector2(BUTTON_MARGIN + STICK_RADIUS, s.y - BUTTON_MARGIN - STICK_RADIUS)
@@ -55,7 +63,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			if _button_finger == -1 and touch.position.distance_to(_button_center()) < BUTTON_RADIUS * 1.4:
+			if _carnet_finger == -1 and touch.position.distance_to(_carnet_center()) < CARNET_RADIUS * 1.4:
+				_carnet_finger = touch.index
+				_send_action("carnet", true)
+			elif _button_finger == -1 and touch.position.distance_to(_button_center()) < BUTTON_RADIUS * 1.4:
 				_button_finger = touch.index
 				_send_interact(true)
 			elif _stick_finger == -1 and touch.position.x < _screen_size().x * 0.5:
@@ -65,7 +76,10 @@ func _input(event: InputEvent) -> void:
 			else:
 				return
 		else:
-			if touch.index == _button_finger:
+			if touch.index == _carnet_finger:
+				_carnet_finger = -1
+				_send_action("carnet", false)
+			elif touch.index == _button_finger:
 				_button_finger = -1
 				_send_interact(false)
 			elif touch.index == _stick_finger:
@@ -102,8 +116,12 @@ func _set_action(action: String, strength: float) -> void:
 
 
 func _send_interact(pressed: bool) -> void:
+	_send_action("interact", pressed)
+
+
+func _send_action(action: String, pressed: bool) -> void:
 	var ev := InputEventAction.new()
-	ev.action = "interact"
+	ev.action = action
 	ev.pressed = pressed
 	Input.parse_input_event(ev)
 	_pad.queue_redraw()
@@ -119,7 +137,12 @@ func _draw_controls() -> void:
 	var b := _button_center()
 	_pad.draw_circle(b, BUTTON_RADIUS, COLOR_BUTTON_DOWN if _button_finger != -1 else COLOR_BUTTON)
 	_pad.draw_arc(b, BUTTON_RADIUS, 0.0, TAU, 48, COLOR_KNOB, 3.0, true)
+	var c := _carnet_center()
+	_pad.draw_circle(c, CARNET_RADIUS, COLOR_BUTTON_DOWN if _carnet_finger != -1 else COLOR_BUTTON)
+	_pad.draw_arc(c, CARNET_RADIUS, 0.0, TAU, 40, COLOR_KNOB, 3.0, true)
 	var font := ThemeDB.fallback_font
+	var cw := font.get_string_size("Carnet", HORIZONTAL_ALIGNMENT_CENTER, -1, 20).x
+	_pad.draw_string(font, c + Vector2(-cw * 0.5, 7), "Carnet", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 	var label := "E"
 	var size := 44
 	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x

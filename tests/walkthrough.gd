@@ -23,6 +23,15 @@ func _run() -> void:
 	_check(main.music != null and main.music.playing, "Le thème principal joue")
 	_check(main.wind != null and main.wind.playing, "Le vent glacé joue par-dessus")
 
+	print("[test] Inscriptions avant le flash…")
+	await _read("stele")
+	_check(main.carnet.read.has("stele"), "Stèle notée dans le carnet")
+	_check(main.carnet.heard_tav.has("stele"), "Tav a lu la stèle")
+	await _read("registre")
+	_check(main.carnet.heard_tav.has("registre"), "Tav a lu le registre")
+	_check(not main.carnet.real_known("registre"), "Vraie traduction du registre encore inconnue")
+	_check(main.carnet.knows("tal") == false, "Aucun mot connu avant le flash")
+
 	print("[test] Flash d'Ilo…")
 	_check(not main.barque_spot.can_interact(), "Barque inactive avant le flash")
 	main._on_activated(main.ilo_spot)
@@ -32,15 +41,33 @@ func _run() -> void:
 	_check(main.barque_spot.can_interact(), "Barque active après le flash")
 	_check(main.current_theme == main.music and main.aleph_theme.stream_paused, "Retour au thème principal après le flash")
 	_check(not main.waves.playing, "Les vagues du passé se sont tues")
+	_check(main.carnet.knows("tal") and main.carnet.knows("aR") and main.carnet.knows("mau"), "Fresque : soleil, mer, Vertu appris")
+	_check(main.carnet.tav_contradicted("registre"), "Registre : version de Tav démentie")
+	_check(main.carnet.real_known("registre"), "Registre : vraie traduction connue")
+	_check(not main.carnet.real_known("socle"), "Socle : vraie traduction pas encore connue")
+	_check(not main.carnet.tav_contradicted("stele"), "Stèle : Tav n'a pas menti")
+
+	print("[test] Carnet…")
+	main.toggle_carnet()
+	await process_frame
+	_check(main.carnet.visible and not main.player.can_move, "Carnet ouvert, Aël immobile")
+	var txt: String = main.carnet.plain_text()
+	_check(txt.contains("Fidèle") and txt.contains("A parlé à l'étranger"), "Carnet : registre, version de Tav et vraie traduction")
+	_check(txt.contains("soleil") and txt.contains("Vertu"), "Carnet : mots appris")
+	_check(main.carnet._ins_text.text.contains("[s]"), "Carnet : version de Tav barrée")
+	main.toggle_carnet()
+	await process_frame
+	_check(not main.carnet.visible and main.player.can_move, "Carnet fermé, Aël peut bouger")
+	await _read("barque")
+	_check(not main.carnet.read.has("barque"), "Barque : glyphes seuls, pas dans le carnet")
 
 	print("[test] Barque…")
 	main._on_activated(main.barque_spot)
 	await _wait_idle()
 	_check(main.coin_found, "Pièce d'Alkka trouvée")
 
-	print("[test] Stèle…")
-	main._on_activated(_spot("stele"))
-	await _wait_idle()
+	print("[test] Stèle relue (mot « Vertu » connu)…")
+	await _read("stele")
 
 	print("[test] Cloches : mauvais ordre…")
 	await main._ring(0)
@@ -53,6 +80,9 @@ func _run() -> void:
 	await _wait_idle()
 	_check(main.puzzle_solved, "Énigme des cloches résolue")
 	_check(not is_instance_valid(main.ice_wall), "Mur de glace ouvert")
+
+	await _read("socle")
+	_check(main.carnet.heard_tav.has("socle"), "Tav a lu le socle")
 
 	print("[test] Nœud…")
 	main._on_activated(main.nexus_spot)
@@ -120,6 +150,21 @@ func _test_touch() -> void:
 	await process_frame
 	_check(not Input.is_action_pressed("interact"), "Bouton relâché")
 	tc.queue_free()
+
+
+## Lit une inscription : ouvre la vue rapprochée, la ferme, attend la fin.
+func _read(id: String) -> void:
+	main._on_activated(_spot("lire:" + id))
+	var start := Time.get_ticks_msec()
+	while not main.view.is_open:
+		if Time.get_ticks_msec() - start > 5000:
+			_check(false, "Vue de l'inscription « %s » jamais ouverte" % id)
+			return
+		await process_frame
+	_check(main.view._glyphs.text == str(Inscriptions.entry(id).get("glyphes", "x")), "Glyphes affichés : " + id)
+	await process_frame
+	main.view.close()
+	await _wait_idle()
 
 
 func _spot(id: String) -> Node:

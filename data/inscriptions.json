@@ -1,0 +1,66 @@
+{
+  "_aide": "Données des inscriptions et des mots d'Alamia. La session scénario peut ajouter des entrées ici sans toucher au code. Les glyphes s'écrivent avec la police Originel (règles de saisie : voir le README des polices). Champs d'une inscription : nom, glyphes, vraie (traduction réelle), tav (version de Tav, vide = elle ne dit rien), carnet (true = notée dans le carnet), vraie_debloquee_par (nom d'un drapeau du jeu ; vide = jamais), usure (0 = nette, 1 = très abîmée), cache (true = jamais traduite).",
+  "mots": {
+    "tal": { "fr": "soleil" },
+    "aR":  { "fr": "mer" },
+    "mau": { "fr": "Vertu" }
+  },
+  "inscriptions": {
+    "stele": {
+      "nom": "Stèle du port",
+      "glyphes": "mau Éa io idrao",
+      "vraie": "La Vertu veille sur chacun.",
+      "tav": "La Vertu veille sur chacun.",
+      "carnet": true,
+      "vraie_debloquee_par": "",
+      "usure": 0.45
+    },
+    "registre": {
+      "nom": "Registre de la Vertu",
+      "glyphes": "oavO ilo. mu oranÉ",
+      "vraie": "Ilo, pêcheur. A parlé à l'étranger.",
+      "tav": "Ilo, pêcheur. Fidèle.",
+      "carnet": true,
+      "vraie_debloquee_par": "flash_ilo",
+      "usure": 0.3
+    },
+    "socle": {
+      "nom": "Socle du Nœud",
+      "glyphes": "imU sa votan do it in",
+      "vraie": "Ce qui est gelé ne peut fauter.",
+      "tav": "Ici repose la paix.",
+      "carnet": true,
+      "vraie_debloquee_par": "socle_verite",
+      "usure": 0.5
+    },
+    "barque": {
+      "nom": "Barque d'Ilo",
+      "glyphes": "ilo atu iévo",
+      "vraie": "Ilo, du Rivage.",
+      "tav": "",
+      "carnet": false,
+      "vraie_debloquee_par": "",
+      "usure": 0.8
+    },
+    "fresque": {
+      "nom": "Fresque des rites",
+      "glyphes": "tal aR mau",
+      "vraie": "",
+      "tav": "",
+      "carnet": false,
+      "vraie_debloquee_par": "",
+      "usure": 0.0,
+      "mots_appris": ["tal", "aR", "mau"]
+    }
+  },
+  "cloches": {
+    "_aide": "Glyphe gravé sur le cadre de chaque cloche (0 = petite, 1 = moyenne, 2 = grande).",
+    "0": "aR",
+    "1": "mau",
+    "2": "tal"
+  },
+  "textes_caches": {
+    "_aide": "Textes A à E : jamais traduits (ni par le carnet, ni par Tav). À écrire par l'utilisatrice ; non affichés pour l'instant.",
+    "A": "", "B": "", "C": "", "D": "", "E": ""
+  }
+}
