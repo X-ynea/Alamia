@@ -1,0 +1,23 @@
+{
+  "_aide": "Textes du chapitre 1 hors inscriptions. La session scénario peut les modifier sans toucher au code. Aël n'a jamais de pronom genré.",
+  "noms": {
+    "_aide": "Comment on nomme Aël selon qui parle. Son vrai nom n'apparaît qu'au dernier flash.",
+    "interface": "l'Âme",
+    "tav": "petite âme",
+    "peuple": "la Lueur",
+    "vrai_nom": "Aël"
+  },
+  "tav": {
+    "reveil": [
+      "… Tu m'entends ?",
+      "N'aie pas peur. Le froid ne peut plus te faire de mal."
+    ],
+    "premier_ordre": "Va vers le nord. Brise ce qui me retient… ce qui la retient.",
+    "echec": [
+      "Tu devais me sauver !",
+      "J'avais mis tous mes espoirs en toi !",
+      "Quelle déception…",
+      "Comment ai-je pu faire confiance à une âme humaine…"
+    ]
+  }
+}

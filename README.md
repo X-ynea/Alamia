@@ -1,36 +1,35 @@
 # Alamia
 
 Jeu d'exploration et d'énigmes en 3D isométrique, sur ordinateur, réalisé avec [Godot 4](https://godotengine.org).
-L'univers, l'histoire et les personnages sont décrits dans la bible du monde (document partagé à part).
+L'univers, l'histoire et les personnages sont décrits dans la bible du monde et les scénarios par zone (Notion).
 
-## Prototype actuel : le Rivage gelé
+## Branches
 
-Une petite tranche jouable pour valider le style et les mécaniques :
+| Branche | Contenu | Version jouable |
+| --- | --- | --- |
+| `prototype-rivage` | La démo (prototype du Rivage), à faire tourner entre amis | Web : `…/Alamia/demo/` · Téléchargement : release « demo » |
+| `beta-zone1` | Chapitre 1, le Rivage, en construction | Web : `…/Alamia/beta-zone1/` · Téléchargement : release « telecharger-beta-zone1 » |
+| `fix-zoneN` | Corrections d'une zone déjà validée | Même principe, au nom de la branche |
+| `Main` | Les zones validées | |
 
-- Aël se réveille sur le Rivage gelé ; la voix de Tav guide ses pas.
-- Toucher la statue d'Ilo déclenche un **flash** dans l'Alamia d'avant la Léthargie.
-- Le flash montre l'ordre des cloches du soir : il ouvre le mur de glace au nord.
-- Après le flash, la barque d'Ilo cache la **pièce d'Alkka** (1re clé de la fin cachée).
-- Le **premier Nœud** se brise, et Aël en absorbe la puissance.
+Chaque modification d'une de ces branches relance la vérification automatique (le jeu est joué de bout en bout
+sans écran) puis, si tout va bien, publie la version Web et les versions Windows / macOS.
 
-Le décor est fait de formes simples générées par le code, en attendant de vrais modèles.
+- **Jouer dans le navigateur** : <https://x-ynea.github.io/Alamia/> (une page liste toutes les versions).
+- **Télécharger** : <https://github.com/X-ynea/Alamia/releases>
+  - Windows : dézipper, double-cliquer sur `Alamia.exe` (si Windows avertit : « Informations complémentaires » → « Exécuter quand même »).
+  - macOS : dézipper, **clic droit** sur Alamia → **Ouvrir** (la première fois seulement).
 
-## Tester le jeu
+## Chapitre 1 : où on en est
 
-**Dans le navigateur (le plus simple)** : <https://x-ynea.github.io/Alamia/>
-Cliquer dans la page pour lui donner le clavier. Chrome, Edge ou Firefox récents.
+Étape 0, les fondations :
 
-**À télécharger** : <https://github.com/X-ynea/Alamia/releases/tag/prototype>
-- Windows : `Alamia-Windows.zip` → dézipper → double-cliquer sur `Alamia.exe` (si Windows avertit : « Informations complémentaires » → « Exécuter quand même »).
-- macOS : `Alamia-macOS.zip` → dézipper → **clic droit** sur Alamia → **Ouvrir** (la première fois seulement).
-
-Ces versions sont refaites automatiquement à chaque modification de la branche `prototype-rivage` (quelques minutes).
-Avant de les fabriquer, un test automatique joue tout le prototype de bout en bout ; si quelque chose casse, rien n'est publié.
-Suivi : onglet [Actions](https://github.com/X-ynea/Alamia/actions) du dépôt (rond vert = tout va bien).
-
-### Pour modifier le jeu dans Godot (facultatif)
-
-Installer **Godot 4.4** (version standard), récupérer ce dépôt, puis dans Godot : **Importer** → `project.godot` → **F5**.
+- Écran titre : Continuer / Nouvelle partie / Quitter.
+- Sauvegarde automatique à chaque entrée dans une sous-zone (sur le Web, elle reste dans le navigateur).
+- Échec : Tav crie sa déception, fondu au blanc, retour au début de la sous-zone.
+- Le Rivage en maquette : une dalle de couleur par sous-zone, avec son nom. Plan : `docs/plan-rivage.png`.
+- Textes et plan dans des fichiers modifiables sans toucher au code : `data/textes.json`, `data/rivage.json`,
+  `data/inscriptions.json`. Après une modification du plan : `python3 tools/plan_rivage.py` redessine l'image.
 
 ## Contrôles
 
@@ -38,27 +37,20 @@ Installer **Godot 4.4** (version standard), récupérer ce dépôt, puis dans Go
 | --- | --- | --- | --- |
 | Se déplacer | ZQSD (AZERTY), WASD (QWERTY) ou flèches | Stick gauche | Joystick : glisser le doigt sur la moitié gauche |
 | Interagir / passer une réplique | E, Espace ou Entrée | A | Bouton « E » en bas à droite |
-| Quitter | Échap | | |
-
-Sur téléphone, tenir l'écran à l'horizontale. Le jeu reste pensé pour ordinateur.
+| Carnet | C ou Tab | Y | Bouton « Carnet » en haut à droite |
+| Revenir à l'écran titre | Échap | | |
 
 ## Organisation
 
 | Fichier | Rôle |
 | --- | --- |
-| `scenes/main.tscn` | Scène de départ |
-| `scripts/main.gd` | Construit le Rivage (présent et passé) et déroule la scène |
-| `scripts/player.gd` | Aël : déplacement, interaction, puissance absorbée |
+| `scenes/title.tscn`, `scripts/title.gd` | Écran titre |
+| `scenes/chapitre1.tscn`, `scripts/chapitre1.gd` | Chapitre 1 : sous-zones, sauvegarde, échec |
+| `scripts/game_state.gd` | État de la partie et sauvegarde (chargé partout : « GameState ») |
+| `scripts/player.gd` | L'Âme : déplacement, interaction, halo |
 | `scripts/ui.gd` | Répliques, indications, titres, fondus |
-| `scripts/touch_controls.gd` | Joystick et bouton tactiles (téléphone, tablette) |
-| `scripts/interactable.gd` | Point d'interaction (statue, cloche, barque…) |
-| `assets/audio/theme_principal.ogg` | Thème principal, par nojisuma |
-| `assets/audio/theme_aleph.ogg` | Thème d'Aleph (premier flash), par nojisuma |
-| `assets/audio/cloche_*.ogg` | Les trois cloches (l'aiguë est dérivée de la moyenne) |
-| `assets/audio/vagues.ogg` | Vagues, par-dessus le thème d'Aleph pendant le flash |
-| `assets/audio/` (autres) | Bruitages : transition du flash (aller, et à l'envers pour le retour), glace brisée, objet trouvé, sceau brisé, absorption |
-| `assets/audio/vent_glace.ogg` | Fond sonore : « Freezing Winter Wind », Dragon Studio (libre de droits) |
-| `assets/audio/reserve/` | Musiques de nojisuma gardées pour plus tard (non incluses dans le jeu) |
-| `tests/walkthrough.gd` | Test automatique qui joue tout le prototype |
-| `export_presets.cfg` | Réglages d'export (Web, Windows, macOS) |
-| `.github/workflows/build.yml` | Test et publication automatiques |
+| `scripts/carnet.gd`, `scripts/inscriptions.gd`, `scripts/inscription_view.gd` | Carnet et inscriptions en glyphes |
+| `scripts/textes.gd` | Lecture des textes et du plan |
+| `scripts/touch_controls.gd` | Commandes tactiles |
+| `tests/` | Tests automatiques et captures d'écran (non inclus dans le jeu) |
+| `assets/` | Sons, musiques, police Originel |

@@ -1,0 +1,24 @@
+{
+  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone.",
+  "titre": "Chapitre 1 — Le Rivage",
+  "depart": "banquise",
+  "sous_zones": [
+    { "id": "banquise",  "etape": 1,  "nom": "La banquise",            "rect": [-20, 60, 20, 95],   "depart": [0, 88],    "sol": [0.66, 0.78, 0.9] },
+    { "id": "epaves",    "etape": 2,  "nom": "Le cimetière d'épaves",  "rect": [-25, 38, 15, 60],   "depart": [-2, 57],   "sol": [0.6, 0.68, 0.78] },
+    { "id": "village",   "etape": 3,  "nom": "Le village figé",        "rect": [-30, 5, 15, 38],    "depart": [-6, 35],   "sol": [0.64, 0.69, 0.79] },
+    { "id": "gardien",   "etape": 4,  "nom": "La maison du Gardien",   "rect": [-44, 12, -32, 26],  "depart": [-34, 19],  "sol": [0.5, 0.46, 0.42], "interieur": true },
+    { "id": "port",      "etape": 5,  "nom": "Le port et ses cloches", "rect": [15, 5, 38, 30],     "depart": [17, 20],   "sol": [0.58, 0.64, 0.74] },
+    { "id": "jetee",     "etape": 6,  "nom": "La jetée d'Ilo",         "rect": [38, 16, 66, 24],    "depart": [40, 20],   "sol": [0.52, 0.5, 0.48] },
+    { "id": "porte",     "etape": 8,  "nom": "La porte de glace",      "rect": [18, -6, 34, 5],     "depart": [26, 3],    "sol": [0.62, 0.76, 0.92] },
+    { "id": "greve",     "etape": 9,  "nom": "La grève collante",      "rect": [28, -40, 62, -6],   "depart": [30, -8],   "sol": [0.7, 0.66, 0.56] },
+    { "id": "phare",     "etape": 9,  "nom": "Le phare",               "rect": [52, -56, 68, -40],  "depart": [58, -42],  "sol": [0.55, 0.58, 0.64] },
+    { "id": "baie",      "etape": 10, "nom": "La baie gelée",          "rect": [-20, -70, 28, -6],  "depart": [18, -10],  "sol": [0.6, 0.76, 0.92] },
+    { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
+  ],
+  "passages": [
+    { "_aide": "Porte d'entrée de la maison du Gardien (intérieur à part).", "de": "village", "vers": "gardien", "a": [-26, 20], "b": [-34, 19] }
+  ],
+  "dangers": [
+    { "_aide": "Glace fine provisoire, pour tester les échecs. Sera remplacée par la vraie glace qui craque (étape 1).", "type": "glace_fine", "rect": [6, 70, 14, 78] }
+  ]
+}

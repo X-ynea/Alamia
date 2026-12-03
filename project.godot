@@ -6,10 +6,14 @@ config_version=5
 [application]
 
 config/name="Alamia"
-config/description="Prototype : le Rivage gelé"
-run/main_scene="res://scenes/main.tscn"
+config/description="Chapitre 1 : le Rivage"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
 
 [display]
 
