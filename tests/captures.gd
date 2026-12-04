@@ -30,6 +30,10 @@ func _run() -> void:
 	add_child(ch)
 	await _wait(2.0)
 	await _shot("2-reveil")
+	while ch.cam_focus == null:
+		await get_tree().process_frame
+	await _wait(1.6)
+	await _shot("2-rencontre")
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
 	# Le rongeur et ses traces, puis l'Âme hors des traces (fissures).

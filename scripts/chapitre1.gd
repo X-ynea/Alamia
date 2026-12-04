@@ -24,6 +24,8 @@ var epaves: Epaves
 var snow_fx: CPUParticles3D
 
 var cam_offset := Vector3(14, 16, 14)
+var cam_focus: Node3D = null      # la caméra suit ce nœud au lieu de l'Âme (petites scènes)
+var cam_zoom := 14.0
 var zones: Array = []            # sous-zones de data/rivage.json
 var zone_id := ""                # sous-zone où se trouve Aël
 var busy := false
@@ -398,7 +400,9 @@ func _snap_camera() -> void:
 
 func _process(delta: float) -> void:
 	if camera and player:
-		camera.global_position = camera.global_position.lerp(player.global_position + cam_offset, 1.0 - exp(-delta * 5.0))
+		var focus: Vector3 = cam_focus.global_position if cam_focus else player.global_position
+		camera.global_position = camera.global_position.lerp(focus + cam_offset, 1.0 - exp(-delta * 3.0 if cam_focus else -delta * 5.0))
+		camera.size = lerpf(camera.size, cam_zoom, 1.0 - exp(-delta * 3.0))
 	if snow_fx and player:
 		snow_fx.global_position = player.global_position + Vector3(0, 5, 6)
 	if busy or player == null:
@@ -517,6 +521,7 @@ func fail(kind := "mort") -> void:
 
 func _intro() -> void:
 	busy = true
+	banquise.rongeur.active = false     # il attend la fin de la rencontre
 	ui.set_fade_instant(1.0)
 	await get_tree().create_timer(0.5).timeout
 	await ui.fade(0.0, 2.5)
@@ -524,11 +529,26 @@ func _intro() -> void:
 	for line in Textes.tav("reveil"):
 		await ui.say("Voix", line, TAV_VOICE)
 	await ui.say("Voix", Textes.tav("premier_ordre"), TAV_VOICE)
+	await _meet_rongeur()
 	ui.toast(str(Textes.data().get("aide", {}).get("banquise", "")))
 	GameState.flags["reveil_vu"] = true
 	GameState.save()
 	busy = false
 	player.can_move = true
+
+
+## Première rencontre avec le rongeur : la caméra s'approche, il pousse un
+## petit cri, sautille, regarde vers le nord puis vers l'Âme : « suis-moi ».
+func _meet_rongeur() -> void:
+	var r: Rongeur = banquise.rongeur
+	cam_focus = r
+	cam_zoom = 6.5
+	await get_tree().create_timer(1.2).timeout
+	await r.greet()
+	cam_focus = null
+	cam_zoom = 14.0
+	await get_tree().create_timer(0.8).timeout
+	r.active = true
 
 
 func _resume() -> void:

@@ -15,6 +15,7 @@ var active := false             # suit le joueur ?
 var target_node: Node3D         # l'Âme
 
 var _body: Node3D
+var _acting := false            # petite scène en cours : _process ne touche à rien
 var _moving := false
 var _hop := 0.0
 
@@ -68,6 +69,8 @@ func at_end() -> bool:
 
 func _process(delta: float) -> void:
 	_hop += delta
+	if _acting:
+		return
 	if not active or path.is_empty():
 		return
 	if not _moving and index < path.size() - 1 and target_node:
@@ -109,3 +112,39 @@ func trot_to(goal: Vector3, delta: float) -> void:
 	position += to.normalized() * step
 	_body.rotation.y = lerp_angle(_body.rotation.y, atan2(to.x, to.z), 10.0 * delta)
 	_body.position.y = absf(sin(_hop * 14.0)) * 0.08
+
+
+## Rencontre : il se tourne vers l'Âme, pousse un petit cri (deux sauts sur
+## place, oreilles dressées), regarde vers le nord, sautille dans cette
+## direction, puis se retourne vers l'Âme : il l'invite à le suivre.
+func greet() -> void:
+	_acting = true
+	_moving = false
+	var to_player := 0.0
+	if target_node:
+		var v := target_node.global_position - global_position
+		to_player = atan2(v.x, v.z)
+	var north := to_player
+	if path.size() > index + 1:
+		var w: Vector3 = path[index + 1] - position
+		north = atan2(w.x, w.z)
+	var t := create_tween()
+	t.tween_property(_body, "rotation:y", to_player, 0.4)
+	t.tween_interval(0.3)
+	for k in 2:   # le petit cri : deux sauts vifs
+		t.tween_property(_body, "scale", Vector3(1.15, 0.8, 1.15), 0.08)
+		t.tween_property(_body, "position:y", 0.35, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.parallel().tween_property(_body, "scale", Vector3(0.9, 1.2, 0.9), 0.14)
+		t.tween_property(_body, "position:y", 0.0, 0.14).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.parallel().tween_property(_body, "scale", Vector3.ONE, 0.14)
+	t.tween_interval(0.35)
+	t.tween_property(_body, "rotation:y", north, 0.35)
+	for k in 2:   # quelques bonds vers le nord…
+		t.tween_property(_body, "position", Vector3(sin(north), 0.25, cos(north)) * Vector3(0.25 * (k + 1), 1, 0.25 * (k + 1)), 0.16)
+		t.tween_property(_body, "position:y", 0.0, 0.14)
+	t.tween_interval(0.25)
+	t.tween_property(_body, "rotation:y", to_player, 0.3)   # … et il se retourne : « viens »
+	t.tween_interval(0.7)
+	t.tween_property(_body, "position", Vector3.ZERO, 0.3)
+	await t.finished
+	_acting = false
