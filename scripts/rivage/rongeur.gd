@@ -96,3 +96,16 @@ func _process(delta: float) -> void:
 			_body.rotation.y = lerp_angle(_body.rotation.y, atan2(look.x, look.z), 3.0 * delta)
 		_body.position.y = 0.0
 		_body.scale = Vector3.ONE * (1.0 + sin(_hop * 9.0) * 0.015)
+
+
+## Compagnon : il trottine vers un point (la trace de l'Âme), sans chemin fixe.
+func trot_to(goal: Vector3, delta: float) -> void:
+	var to := goal - position
+	to.y = 0
+	if to.length() < 0.15:
+		_body.position.y = 0.0
+		return
+	var step := minf(SPEED * 1.3 * delta, to.length())
+	position += to.normalized() * step
+	_body.rotation.y = lerp_angle(_body.rotation.y, atan2(to.x, to.z), 10.0 * delta)
+	_body.position.y = absf(sin(_hop * 14.0)) * 0.08

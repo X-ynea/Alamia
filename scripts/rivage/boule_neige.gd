@@ -1,0 +1,72 @@
+class_name BouleNeige
+extends Node3D
+## Boule de neige (A3) : elle roule d'un point à un autre en grossissant,
+## puis s'effrite et se reforme au départ. Elle écrase l'Âme si elle la touche.
+
+var from := Vector3.ZERO
+var to := Vector3.ZERO
+var speed := 3.0
+var pause := 1.0
+var radius := 0.35
+
+var _t := 0.0                    # progression 0 → 1
+var _wait := 0.0
+var _ball: MeshInstance3D
+
+
+func _ready() -> void:
+	_ball = Decor.mesh(self, Decor.sphere_mesh(1.0, 16, 10), Vector3.ZERO, Decor.snow(Color(0.8, 0.85, 0.93), 0.0, 0.18, 0.4))
+	reset()
+
+
+func reset() -> void:
+	_t = 0.0
+	_wait = pause
+	_ball.visible = false
+	position = from
+
+
+func active() -> bool:
+	return _ball.visible
+
+
+func _process(delta: float) -> void:
+	if _wait > 0.0:
+		_wait -= delta
+		if _wait <= 0.0:
+			_ball.visible = true
+		return
+	var length := from.distance_to(to)
+	_t += speed * delta / maxf(length, 0.1)
+	if _t >= 1.0:
+		reset()
+		return
+	radius = lerpf(0.35, 1.0, _t)
+	position = from.lerp(to, _t)
+	_ball.scale = Vector3.ONE * radius
+	_ball.position.y = radius
+	# Elle roule : rotation autour de l'axe perpendiculaire au mouvement.
+	var dir := (to - from).normalized()
+	var axis := Vector3(dir.z, 0, -dir.x)
+	_ball.rotate(axis, speed * delta / radius)
+
+
+## Éclate (frappée par le bloc à griffes) : un nuage de neige, puis elle se reforme.
+func burst() -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = 30
+	p.lifetime = 0.9
+	p.explosiveness = 0.9
+	p.spread = 180.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 3.5
+	p.gravity = Vector3(0, -6, 0)
+	var flake := Decor.sphere_mesh(0.08, 4, 2)
+	flake.material = Decor.flat(Color(0.9, 0.94, 1.0))
+	p.mesh = flake
+	p.position = global_position + Vector3(0, radius, 0)
+	get_parent().add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.5).timeout.connect(p.queue_free)
+	reset()

@@ -21,5 +21,16 @@
     "chemin": [[0, 86], [3, 82], [5, 78], [2, 74], [-3, 72], [-5, 67], [-2, 63], [-2, 57]],
     "largeur": 2.2,
     "temps_rupture": 2.4
+  },
+  "epaves": {
+    "_aide": "Étape 2. Une barrière d'épaves traverse la zone d'ouest en est (à z = barriere_z), avec un seul passage, gardé par le bloc à griffes (A2). Il frappe tout ce qui entre dans sa « detection » : après un temps de préparation, ses pieux jaillissent jusqu'à « portee » ; puis il lui faut « recuperation » secondes avant de pouvoir refrapper. Les boules de neige (A3) roulent de « de » à « a » en grossissant, puis se reforment au départ.",
+    "barriere_z": 46,
+    "passage": [-7.4, -2.6],
+    "bloc": { "pos": [-5, 46], "detection": 3.4, "portee": 2.7, "preparation": 0.7, "recuperation": 2.4 },
+    "boules": [
+      { "de": [-17, 48.6], "a": [7, 48.6], "vitesse": 3.0, "pause": 1.6 },
+      { "de": [11, 54], "a": [-21, 54], "vitesse": 2.6, "pause": 1.0 }
+    ],
+    "echo": { "id": "pecheuse", "pos": [4, 51], "rot": 3.3 }
   }
 }

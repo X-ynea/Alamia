@@ -47,6 +47,27 @@ func _run() -> void:
 	await _shot("2-fissures")
 	while ch.busy or ch.ui.busy or bq.crack > 0.0:
 		await get_tree().process_frame
+	# Cimetière d'épaves : le bloc qui se prépare, puis la statue de la pêcheuse.
+	var ep = ch.epaves
+	ch._place_at_zone("epaves")
+	await _wait(1.5)
+	await _shot("2-epaves")
+	ch.player.global_position = Vector3(-4.2, 0.1, 49.2)
+	var guard := 0
+	while ep.bloc.state != BlocGriffes.State.STRIKE and ep.bloc.state != BlocGriffes.State.RECOVER and guard < 600:
+		guard += 1
+		await get_tree().process_frame
+	ch.player.global_position = Vector3(-4.2, 0.1, 50.5)
+	await _shot("2-bloc")
+	while ch.busy or ch.ui.busy:
+		await get_tree().process_frame
+	ch.player.global_position = ep.echo.global_position + Vector3(1.0, 0.1, 0.4)
+	await _wait(0.4)
+	ep.echo.interact()
+	await _wait(0.6)
+	await _shot("2-echo")
+	while ch.busy or ch.ui.busy:
+		await get_tree().process_frame
 	for id in ["banquise", "epaves", "village", "gardien", "port", "baie"]:
 		ch._place_at_zone(id)
 		await _wait(1.2)

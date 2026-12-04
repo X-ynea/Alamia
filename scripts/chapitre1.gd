@@ -1,8 +1,8 @@
 extends Node3D
 ## Chapitre 1, le Rivage.
-## Étape 0 : les fondations. Le Rivage est posé en « maquette grise » à partir
-## de data/rivage.json : chaque sous-zone est une dalle de couleur avec son nom.
-## Le contenu (créatures, énigmes, échos…) arrive étape par étape.
+## Le Rivage est construit à partir de data/rivage.json : chaque sous-zone est
+## une dalle de neige ou de glace. Le contenu arrive étape par étape :
+## étape 1, la banquise (banquise.gd) ; étape 2, le cimetière d'épaves (epaves.gd).
 
 const TAV_VOICE := Color(0.7, 0.85, 1.0)
 const MUSIC_DB := -6.0
@@ -20,6 +20,7 @@ var music: AudioStreamPlayer
 var wind: AudioStreamPlayer
 var world: Node3D
 var banquise: Banquise
+var epaves: Epaves
 var snow_fx: CPUParticles3D
 
 var cam_offset := Vector3(14, 16, 14)
@@ -44,6 +45,9 @@ func _ready() -> void:
 	banquise = Banquise.new()
 	world.add_child(banquise)
 	banquise.setup(self)
+	epaves = Epaves.new()
+	world.add_child(epaves)
+	epaves.setup(self, banquise.rongeur)
 	_build_audio()
 	ui = GameUI.new()
 	add_child(ui)
@@ -465,6 +469,18 @@ func _enter_zone(id: String, announce: bool) -> void:
 	GameState.save()
 	if announce:
 		ui.toast(zone_data(id).get("nom", id))
+		_first_help(id, 3.2)
+
+
+## Petite aide (tutoriel) affichée une seule fois par partie.
+func _first_help(key: String, delay := 0.0) -> void:
+	var text := str(Textes.data().get("aide", {}).get(key, ""))
+	if text == "" or GameState.flags.get("aide_vue_" + key, false):
+		return
+	GameState.flags["aide_vue_" + key] = true
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	ui.toast(text)
 
 
 # ---------------------------------------------------------------- Échec

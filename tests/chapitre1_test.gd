@@ -80,6 +80,74 @@ func _run() -> void:
 	_check(ch.player.can_move, "L'Âme peut rebouger après l'échec")
 	_check(ch.player._visual.scale.is_equal_approx(Vector3.ONE), "L'Âme réapparaît intacte")
 
+	print("[test] Cimetière d'épaves…")
+	var ep: Epaves = ch.epaves
+	_check(ep.bloc != null and ep.boules.size() == 2 and ep.echo != null, "Bloc, boules et statue en place")
+	var e: Array = Textes.rivage()["sous_zones"][1]["depart"]
+	await _go(Vector3(e[0], 0.1, e[1]))
+	_check(ch.zone_id == "epaves", "Arrivée au cimetière d'épaves")
+	_check(GameState.flags.get("aide_vue_epaves", false), "Aide du cimetière affichée")
+	var space: PhysicsDirectSpaceState3D = (ch as Node3D).get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(8, 0.8, 49), Vector3(8, 0.8, 43))
+	_check(not space.intersect_ray(ray).is_empty(), "La barrière d'épaves bloque le passage")
+	ray = PhysicsRayQueryParameters3D.create(Vector3(-3.0, 0.8, 49), Vector3(-3.0, 0.8, 43))
+	_check(space.intersect_ray(ray).is_empty(), "Le passage est libre à côté du bloc")
+
+	# Une boule de neige écrase l'Âme.
+	var boule: BouleNeige = ep.boules[1]
+	var f0: int = ch.failures
+	waited = 0
+	while not ch.busy and waited < 1200:
+		waited += 1
+		if boule.active():
+			ch.player.global_position = Vector3(boule.global_position.x, 0.1, boule.global_position.z)
+		await get_tree().physics_frame
+	_check(ch.failures == f0 + 1, "Une boule de neige écrase l'Âme")
+	await _wait_idle()
+	_check(ch.zone_id == "epaves" and ch.player.can_move, "Retour au début du cimetière")
+
+	# Le bloc frappe l'Âme qui reste à sa portée.
+	for b in ep.boules:
+		b.set_process(false)
+		b.reset()
+	f0 = ch.failures
+	waited = 0
+	while not ch.busy and waited < 600:
+		waited += 1
+		ch.player.global_position = Vector3(-5, 0.1, 48.2)
+		await get_tree().physics_frame
+	_check(ch.failures == f0 + 1, "Le bloc à griffes frappe l'Âme à sa portée")
+	await _wait_idle()
+	_check(ep.bloc.state == BlocGriffes.State.IDLE, "Le bloc se calme après l'échec")
+
+	# On passe pendant que le bloc se reprend.
+	f0 = ch.failures
+	await _go(Vector3(-3.4, 0.1, 48.9))
+	waited = 0
+	while not ep.bloc.is_recovering() and waited < 600:
+		waited += 1
+		ch.player.global_position = Vector3(-3.4, 0.1, 48.9)
+		await get_tree().physics_frame
+	_check(ep.bloc.is_recovering(), "Le bloc a frappé dans le vide")
+	for k in 12:
+		ch.player.global_position = Vector3(-3.4, 0.1, 48.9 - 0.6 * (k + 1))
+		await get_tree().physics_frame
+	for k in 20:
+		await get_tree().physics_frame
+	_check(ch.failures == f0 and not ch.busy, "Passage réussi pendant que le bloc se reprend")
+	_check(ch.player.global_position.z < 43.0, "L'Âme est de l'autre côté de la barrière")
+	for b in ep.boules:
+		b.set_process(true)
+
+	# L'écho de la pêcheuse.
+	await _go(ep.echo.global_position + Vector3(0.9, 0.1, 0.0))
+	_check(ch.player.current_target == ep.echo, "La statue de la pêcheuse est à portée")
+	ep.echo.interact()
+	await _wait_idle()
+	_check(GameState.flags.get("echo_pecheuse", false), "Écho de la pêcheuse entendu (sauvegardé)")
+	_check(GameState.flags.get("aide_vue_echo", false), "Aide des échos affichée")
+	_check(ep.rongeur.position.distance_to(ch.player.global_position) < 13.0, "Le rongeur suit l'Âme")
+
 	print("[test] Eau et maison du Gardien…")
 	_check(not ch.is_walkable(Vector3(-60, 0, 0)), "On ne marche pas sur l'eau")
 	_check(ch.is_walkable(Vector3(-30, 0, 20)), "Seuil de la maison praticable")
@@ -130,6 +198,13 @@ func _run() -> void:
 	else:
 		print("[test] OK : fondations du chapitre 1")
 		get_tree().quit(0)
+
+
+func _go(pos: Vector3) -> void:
+	ch.player.global_position = pos
+	for k in 3:
+		await get_tree().physics_frame
+		await get_tree().process_frame
 
 
 func _wait_idle() -> void:
