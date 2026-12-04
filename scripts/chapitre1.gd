@@ -267,7 +267,7 @@ func _build_greybox() -> void:
 func _build_shorelines() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
-	var snow := Decor.snow(Color(0.82, 0.87, 0.94), 0.0, 0.08)
+	var snow := Decor.snow(Color(0.64, 0.71, 0.82), 0.0, 0.12)
 	var ice := Decor.snow(Color(0.58, 0.74, 0.9), 1.0, 0.08)
 	for z in zones:
 		if z.get("interieur", false):

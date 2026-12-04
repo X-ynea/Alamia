@@ -131,7 +131,7 @@ func _draw_tracks(a: Vector3, b: Vector3) -> void:
 func _footprint(pos: Vector3, dir: Vector3) -> void:
 	var side := Vector3(-dir.z, 0, dir.x) * 0.09 * _print_side
 	_print_side = -_print_side
-	Decor.mesh(self, Decor.sphere_mesh(1.0, 6, 3), pos + side + Vector3(0, 0.1, 0), _print_mat,
+	Decor.mesh(self, Decor.sphere_mesh(1.0, 6, 3), pos + side + Vector3(0, 0.14, 0), _print_mat,
 			Vector3(0, atan2(dir.x, dir.z), 0), Vector3(0.08, 0.015, 0.12), false)
 
 
@@ -140,7 +140,7 @@ func _footprint(pos: Vector3, dir: Vector3) -> void:
 func _build_decor() -> void:
 	var zone: Dictionary = ch.zone_data(ZONE)
 	var r: Array = zone["rect"]
-	var snow := Decor.snow(Color(0.8, 0.86, 0.94), 0.0, 0.1)
+	var snow := Decor.snow(Color(0.62, 0.7, 0.82), 0.0, 0.14)
 	var ice := Decor.snow(Color(0.55, 0.72, 0.88), 1.0, 0.08)
 	var dark_ice := Decor.flat(Color(0.5, 0.66, 0.82, 0.9), 0.3)
 
