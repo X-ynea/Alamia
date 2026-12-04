@@ -31,14 +31,15 @@ func setup(chapter: Node) -> void:
 	width = float(data.get("largeur", width))
 	break_time = float(data.get("temps_rupture", break_time))
 	_rng.seed = 1701
-	_print_mat = Decor.flat(Color(0.28, 0.34, 0.45))
+	# Traces du rongeur : sombres, avec une faible lueur bleue pour bien les suivre.
+	_print_mat = Decor.glow(Color(0.3, 0.5, 0.8), 0.7)
 	_build_decor()
 
 	# Fissures sous les pas : un disque plat avec un shader.
 	_crack_mat = ShaderMaterial.new()
 	_crack_mat.shader = load("res://shaders/crack.gdshader")
 	var q := QuadMesh.new()
-	q.size = Vector2(3.2, 3.2)
+	q.size = Vector2(4.5, 4.5)
 	_crack_mesh = Decor.mesh(self, q, Vector3.ZERO, _crack_mat, Vector3(-PI / 2.0, 0, 0), Vector3.ONE, false)
 	_crack_mesh.visible = false
 
@@ -131,7 +132,7 @@ func _footprint(pos: Vector3, dir: Vector3) -> void:
 	var side := Vector3(-dir.z, 0, dir.x) * 0.09 * _print_side
 	_print_side = -_print_side
 	Decor.mesh(self, Decor.sphere_mesh(1.0, 6, 3), pos + side + Vector3(0, 0.1, 0), _print_mat,
-			Vector3(0, atan2(dir.x, dir.z), 0), Vector3(0.05, 0.01, 0.08), false)
+			Vector3(0, atan2(dir.x, dir.z), 0), Vector3(0.08, 0.015, 0.12), false)
 
 
 # ---------------------------------------------------------------- Décor

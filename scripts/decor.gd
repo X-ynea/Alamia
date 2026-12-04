@@ -77,5 +77,9 @@ static func chunk(parent: Node3D, pos: Vector3, size: float, mat: Material, rng:
 
 ## Une congère : demi-sphère aplatie.
 static func drift(parent: Node3D, pos: Vector3, size: float, mat: Material, rng: RandomNumberGenerator) -> MeshInstance3D:
-	var s := Vector3(rng.randf_range(1.0, 2.2), rng.randf_range(0.25, 0.5), rng.randf_range(0.8, 1.6)) * size
-	return mesh(parent, sphere_mesh(1.0, 10, 5), pos, mat, Vector3(0, rng.randf_range(0, TAU), 0), s)
+	var s := Vector3(rng.randf_range(1.0, 2.0), rng.randf_range(0.5, 0.85), rng.randf_range(0.8, 1.5)) * size
+	var root := mesh(parent, sphere_mesh(1.0, 16, 8), pos + Vector3(0, -0.2 * size, 0), mat, Vector3(0, rng.randf_range(0, TAU), 0), s)
+	# Une petite bosse à côté, pour casser la forme trop ronde.
+	mesh(root, sphere_mesh(1.0, 12, 6), Vector3(rng.randf_range(-0.6, 0.6), 0.1, rng.randf_range(-0.5, 0.5)), mat,
+			Vector3.ZERO, Vector3(0.55, 0.7, 0.55))
+	return root

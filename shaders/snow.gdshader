@@ -29,9 +29,9 @@ void fragment() {
 	float small = fbm(p * 0.6);
 	vec3 col = base_color.rgb * (1.0 - variation + variation * 2.0 * mix(big, small, 0.35));
 	// Glace : teinte plus bleue et fines veines claires.
-	float vein = 1.0 - smoothstep(0.0, 0.035, abs(fbm(p * 0.35) - 0.5));
+	float vein = 1.0 - smoothstep(0.0, 0.018, abs(fbm(p * 0.22) - 0.5));
 	col = mix(col, col * vec3(0.82, 0.92, 1.08) + vec3(0.0, 0.02, 0.05), ice);
-	col = mix(col, vec3(0.92, 0.96, 1.0), vein * ice * 0.55);
+	col = mix(col, vec3(0.85, 0.92, 1.0), vein * ice * 0.18);
 	// Paillettes de neige.
 	float sparkle = step(0.985, hash(floor(p * 9.0)));
 	ALBEDO = col;

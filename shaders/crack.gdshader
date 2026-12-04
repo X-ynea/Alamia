@@ -18,10 +18,12 @@ void fragment() {
 		float wob = (vnoise1(r * 6.0 + float(k) * 3.1 + seed) - 0.5) * 0.5;
 		float da = abs(mod(a - ang - wob + 3.14159, 6.28318) - 3.14159);
 		float len = 0.35 + 0.65 * hash(float(k) * 7.7 + seed);
-		lines = max(lines, (1.0 - smoothstep(0.01, 0.035, da * r)) * step(r, len * amount));
+		lines = max(lines, (1.0 - smoothstep(0.015, 0.05, da * r)) * step(r, len * amount));
 	}
 	float ring = smoothstep(0.02, 0.0, abs(r - amount * 0.55)) * step(0.5, amount) * 0.6;
-	float alpha = clamp(max(lines, ring), 0.0, 1.0) * smoothstep(0.0, 0.15, amount);
-	ALBEDO = mix(vec3(0.85, 0.95, 1.0), vec3(0.1, 0.2, 0.35), amount);
-	ALPHA = alpha * 0.9;
+	// Une ombre sombre qui s'élargit (la glace qui s'enfonce), puis les fissures.
+	float shade = (1.0 - smoothstep(amount * 0.35, amount * 0.6, r)) * 0.35 * amount;
+	float alpha = clamp(max(max(lines, ring), shade), 0.0, 1.0) * smoothstep(0.0, 0.1, amount);
+	ALBEDO = mix(vec3(0.08, 0.16, 0.3), vec3(0.02, 0.05, 0.12), amount);
+	ALPHA = alpha;
 }

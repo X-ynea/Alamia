@@ -26,6 +26,7 @@ func _ready() -> void:
 func _build() -> void:
 	_body = Node3D.new()
 	add_child(_body)
+	scale = Vector3.ONE * 1.6
 	var fur := Decor.flat(Color(0.42, 0.43, 0.46), 1.0)
 	var light_fur := Decor.flat(Color(0.62, 0.62, 0.64), 1.0)
 	var dark := Decor.flat(Color(0.05, 0.05, 0.07), 0.4)

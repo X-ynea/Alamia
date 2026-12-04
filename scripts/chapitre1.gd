@@ -246,7 +246,7 @@ func _build_greybox() -> void:
 		height += 0.002  # évite le scintillement entre dalles qui se chevauchent
 		var size := Vector3(r[2] - r[0], 1.2, r[3] - r[1])
 		var ice := 1.0 if z["id"] in ["banquise", "baie", "porte"] else 0.0
-		_box(size, _rect_center(r) + Vector3(0, -0.5 + height, 0), Decor.snow(Color(c[0], c[1], c[2]) * 0.9, ice), true)
+		_box(size, _rect_center(r) + Vector3(0, -0.5 + height, 0), Decor.snow(Color(c[0], c[1], c[2]) * (0.72 if ice > 0.0 else 0.8), ice, 0.16), true)
 	_build_shorelines()
 	# Murs des intérieurs (maison du Gardien), avec une ouverture pour la porte.
 	for z in zones:
