@@ -195,7 +195,7 @@ func _build_barrier() -> void:
 		while x > a and x < b:
 			Decor.boat(self, Vector3(x, 0.0, z + _rng.randf_range(-0.25, 0.25)),
 					PI / 2.0 + _rng.randf_range(-0.12, 0.12), _rng.randf() < 0.5, false,
-					_rng.randf_range(-0.35, 0.35))
+					(1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(0.35, 0.8))
 			x += step
 	# Poteaux d'amarrage de part et d'autre du passage.
 	var post := Decor.flat(Color(0.33, 0.33, 0.38), 0.95)

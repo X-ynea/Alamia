@@ -134,36 +134,81 @@ static func frozen_figure(parent: Node3D, pos: Vector3, rot_y: float, mat: Mater
 	return root
 
 
-## Une barque prise dans la glace (ou retournée), avec de la neige dessus.
-## `solid` : on ne peut pas la traverser.
+## Une barque de pêcheur : coque en bois effilée aux deux bouts, bancs,
+## plat-bord plus clair ; prise dans la glace (ou retournée), un peu de neige.
+## `tilt` : roulis (la barque penche sur le côté). `solid` : on ne la traverse pas.
+static var _hull_mesh: ArrayMesh
+
+static func _hull() -> ArrayMesh:
+	if _hull_mesh:
+		return _hull_mesh
+	const L := 3.8
+	const W := 1.45
+	const D := 0.62
+	const N := 14
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows: Array = []
+	for i in N + 1:
+		var t := float(i) / N
+		var e := 2.0 * t - 1.0                    # -1 (poupe) … 1 (proue)
+		var hw := W * 0.5 * pow(maxf(0.0, 1.0 - e * e), 0.55)
+		var z := e * L * 0.5
+		var keel := 0.22 * pow(absf(e), 3.0)      # la quille remonte aux bouts
+		var gun := D + 0.16 * e * e               # le plat-bord aussi
+		rows.append([
+			Vector3(-hw, gun, z), Vector3(-hw * 0.72, keel + 0.18, z), Vector3(0, keel, z),
+			Vector3(hw * 0.72, keel + 0.18, z), Vector3(hw, gun, z)])
+	for i in N:
+		var a: Array = rows[i]
+		var b: Array = rows[i + 1]
+		for k in 4:
+			st.add_vertex(a[k]); st.add_vertex(b[k]); st.add_vertex(b[k + 1])
+			st.add_vertex(a[k]); st.add_vertex(b[k + 1]); st.add_vertex(a[k + 1])
+	st.generate_normals()
+	_hull_mesh = st.commit()
+	return _hull_mesh
+
+
 static func boat(parent: Node3D, pos: Vector3, rot_y: float, overturned: bool, solid := true, tilt := 0.0) -> Node3D:
-	var wood := flat(Color(0.4, 0.42, 0.48), 0.95)
-	var snow_mat := snow(Color(0.7, 0.76, 0.86), 0.0, 0.1, 0.6)
+	var wood := flat(Color(0.33, 0.24, 0.18), 0.95)
+	wood.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var trim := flat(Color(0.5, 0.42, 0.34), 0.9)
+	var snow_mat := snow(Color(0.74, 0.8, 0.9), 0.0, 0.1, 0.4)
 	var root := Node3D.new()
 	root.position = pos
 	root.rotation = Vector3(0, rot_y, tilt)
 	parent.add_child(root)
 	var hull := Node3D.new()
-	hull.rotation.z = PI if overturned else 0.0
-	hull.position.y = 0.45 if overturned else 0.25
+	if overturned:
+		hull.rotation.z = PI
+		hull.position.y = 0.72
+	else:
+		hull.position.y = -0.12                  # enfoncée dans la glace
 	root.add_child(hull)
-	mesh(hull, box_mesh(Vector3(1.5, 0.12, 3.6)), Vector3(0, -0.25, 0), wood)
-	mesh(hull, box_mesh(Vector3(0.12, 0.55, 3.6)), Vector3(-0.72, 0.0, 0), wood, Vector3(0, 0, 0.18))
-	mesh(hull, box_mesh(Vector3(0.12, 0.55, 3.6)), Vector3(0.72, 0.0, 0), wood, Vector3(0, 0, -0.18))
-	var bow := PrismMesh.new()
-	bow.size = Vector3(1.5, 0.9, 0.6)
-	mesh(hull, bow, Vector3(0, 0.0, 2.05), wood, Vector3(-PI / 2.0, 0, 0))
-	mesh(hull, box_mesh(Vector3(1.4, 0.08, 0.3)), Vector3(0, 0.05, 0.3), wood)
-	# Neige accumulée dessus.
-	var cap := sphere_mesh(1.0, 12, 6)
-	mesh(root, cap, Vector3(0, 0.75 if overturned else 0.25, 0), snow_mat, Vector3.ZERO, Vector3(0.7, 0.18, 1.6))
+	var m := MeshInstance3D.new()
+	m.mesh = _hull()
+	m.material_override = wood
+	hull.add_child(m)
+	# Plat-bord (liseré clair) et bancs.
+	for side in [-1.0, 1.0]:
+		mesh(hull, box_mesh(Vector3(0.06, 0.06, 2.6)), Vector3(0.69 * side, 0.64, 0), trim, Vector3(0, -0.09 * side, 0))
+	for z in [-0.7, 0.5]:
+		mesh(hull, box_mesh(Vector3(1.3, 0.06, 0.24)), Vector3(0, 0.46, z), trim)
+	# Neige : au fond de la barque, ou sur la coque retournée.
+	if overturned:
+		mesh(root, sphere_mesh(1.0, 12, 6), Vector3(0, 0.74, 0), snow_mat, Vector3.ZERO, Vector3(0.38, 0.09, 1.3))
+	else:
+		mesh(root, sphere_mesh(1.0, 12, 6), Vector3(0, 0.18, 0), snow_mat, Vector3.ZERO, Vector3(0.5, 0.12, 1.2))
+	# Glace prise contre la coque.
+	mesh(root, sphere_mesh(1.0, 12, 4), Vector3(0, 0.1, 0), snow(Color(0.6, 0.74, 0.88), 1.0, 0.08), Vector3.ZERO, Vector3(1.0, 0.08, 2.1))
 	if solid:
 		var body := StaticBody3D.new()
 		var col := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
-		shape.size = Vector3(1.6, 1.4, 4.4)
+		shape.size = Vector3(1.5, 1.2, 3.8)
 		col.shape = shape
-		col.position = Vector3(0, 0.7, 0.2)
+		col.position = Vector3(0, 0.6, 0)
 		body.add_child(col)
 		root.add_child(body)
 	return root
