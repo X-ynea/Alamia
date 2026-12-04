@@ -7,6 +7,13 @@ uniform float ice : hint_range(0.0, 1.0) = 0.0;
 uniform float variation = 0.12;
 // `ripples` > 0 : rides creusées par le vent (congères), et bas plus sombre.
 uniform float ripples : hint_range(0.0, 1.0) = 0.0;
+// `cliff` > 0 : les faces verticales deviennent une falaise (roche en couches,
+// ou glace si `ice`), avec un rebord de neige en haut et le bas mouillé.
+uniform float cliff : hint_range(0.0, 1.0) = 0.0;
+// `veins` > 0 : veines de givre au sol qui pulsent doucement vers le Nœud.
+uniform float veins : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 node_pos = vec2(1.0, -52.0);
+uniform float sea_y = -1.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -21,9 +28,11 @@ float fbm(vec2 p) {
 
 varying vec3 world_pos;
 varying float local_y;
+varying vec3 world_normal;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	local_y = VERTEX.y;
 }
 
@@ -48,8 +57,44 @@ void fragment() {
 	}
 	// Paillettes de neige.
 	float sparkle = step(0.985, hash(floor(p * 9.0)));
+	float rough = mix(0.92, 0.35, ice);
+	vec3 emit = vec3(sparkle * 0.35);
+
+	// Falaise : faces verticales.
+	float side = cliff * (1.0 - smoothstep(0.35, 0.65, abs(world_normal.y)));
+	if (side > 0.001) {
+		float along = world_pos.x + world_pos.z;
+		float y = world_pos.y;
+		float n = fbm(vec2(along * 0.7, y * 2.5));
+		float band = fract(y * 2.4 + n * 0.9);
+		vec3 rock = mix(vec3(0.24, 0.26, 0.32), vec3(0.41, 0.42, 0.47), smoothstep(0.15, 0.85, band));
+		rock *= 0.82 + 0.36 * fbm(vec2(along * 1.8, y * 1.2));
+		// Fissures verticales sombres.
+		rock *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.04, abs(fbm(vec2(along * 1.1, 0.0)) - 0.5)));
+		vec3 ice_cliff = mix(vec3(0.3, 0.5, 0.7), vec3(0.62, 0.8, 0.94), smoothstep(0.1, 0.9, band));
+		rock = mix(rock, ice_cliff, ice);
+		// Bas mouillé et sombre, au ras de l'eau.
+		rock *= 1.0 - 0.4 * (1.0 - smoothstep(sea_y - 0.05, sea_y + 0.3, y));
+		// Rebord de neige irrégulier en haut.
+		float lip = smoothstep(-0.28, -0.12, y + (fbm(vec2(along * 1.3, 4.0)) - 0.5) * 0.35);
+		vec3 cliff_col = mix(rock, col, lip);
+		col = mix(col, cliff_col, side);
+		rough = mix(rough, mix(0.95, 0.4, ice), side * (1.0 - lip));
+		emit *= 1.0 - side;
+	}
+	// Veines de givre (sur le dessus seulement) : elles pulsent vers le Nœud.
+	if (veins > 0.0) {
+		float top = smoothstep(0.7, 0.9, world_normal.y);
+		float line = 1.0 - smoothstep(0.0, 0.02, abs(fbm(p * 0.16 + vec2(3.1, 7.7)) - 0.5));
+		line *= smoothstep(0.35, 0.6, fbm(p * 0.05));
+		float d = length(p - node_pos);
+		float pulse = pow(0.5 + 0.5 * sin(d * 0.35 + TIME * 1.6), 6.0);
+		vec3 frost = vec3(0.35, 0.72, 1.0) * line * (0.12 + 0.8 * pulse);
+		col = mix(col, col + vec3(0.06, 0.1, 0.14), line * 0.6 * veins * top);
+		emit += frost * veins * top;
+	}
 	ALBEDO = col;
-	ROUGHNESS = mix(0.92, 0.35, ice);
+	ROUGHNESS = rough;
 	SPECULAR = mix(0.2, 0.6, ice);
-	EMISSION = vec3(sparkle * 0.35);
+	EMISSION = emit;
 }

@@ -1,5 +1,5 @@
 {
-  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone. Une sous-zone « intérieur » a des murs, avec une ouverture (« porte ») sur un côté : nord, sud, est ou ouest. « clotures » : des filets de pêche tendus qu'on ne traverse pas, en segments [x1, z1, x2, z2]. On ne peut pas marcher en dehors des sous-zones (la mer n'est pas gelée partout).",
+  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone. Une sous-zone « intérieur » a des murs, avec une ouverture (« porte ») sur un côté : nord, sud, est ou ouest. « chemin » : des rectangles en plus qui font partie de la sous-zone (pour un chemin qui tourne). « clotures » : des filets de pêche tendus qu'on ne traverse pas, en segments [x1, z1, x2, z2]. On ne peut pas marcher en dehors des sous-zones (la mer n'est pas gelée partout).",
   "titre": "Chapitre 1 — Le Rivage",
   "depart": "banquise",
   "sous_zones": [
@@ -13,16 +13,17 @@
     { "id": "greve",     "etape": 9,  "nom": "La grève collante",      "rect": [28, -40, 62, -6],   "depart": [30, -8],   "sol": [0.7, 0.66, 0.56] },
     { "id": "phare",     "etape": 9,  "nom": "Le phare",               "rect": [52, -56, 68, -40],  "depart": [58, -42],  "sol": [0.55, 0.58, 0.64] },
     { "id": "baie",      "etape": 10, "nom": "La baie gelée",          "rect": [-20, -70, 28, -6],  "depart": [18, -10],  "sol": [0.6, 0.76, 0.92] },
-    { "id": "sentier",   "etape": 8,  "nom": "Le sentier des filets",  "rect": [8, -1, 19, 3],      "depart": [17, 1],    "sol": [0.62, 0.68, 0.78], "galets": true },
-    { "id": "filets",    "etape": 8,  "nom": "Le coin des filets",     "rect": [9, 3, 14.5, 10],    "depart": [11.5, 4],  "sol": [0.6, 0.62, 0.7],
-      "clotures": [[9, 3.5, 9, 10], [9, 10, 14.5, 10], [14.5, 10, 14.5, 3.5]] },
+    { "id": "sentier",   "etape": 8,  "nom": "Le sentier des filets",  "rect": [6, -4.5, 19, -3],   "depart": [17, -3.7], "sol": [0.62, 0.68, 0.78], "galets": true,
+      "chemin": [[4.5, -4.5, 6, 1.8], [4.5, 0.4, 9.5, 1.8], [8.2, 0.4, 9.6, 4.6], [9.6, 3.6, 10.6, 4.6]] },
+    { "id": "filets",    "etape": 8,  "nom": "La cachette des filets", "rect": [10.6, 3.4, 13.4, 6.4], "depart": [11.4, 4.1], "sol": [0.6, 0.62, 0.7],
+      "clotures": [[10.6, 3.4, 13.4, 3.4], [13.4, 3.4, 13.4, 6.4], [13.4, 6.4, 10.6, 6.4], [10.6, 6.4, 10.6, 4.7]] },
     { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
   ],
   "dangers": [],
   "echos": {
     "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. « cache » : la statue est invisible tant que l'Âme n'est pas entrée dans cette sous-zone ; de plus près que « portee_murmure » mètres, on entend son murmure et un halo pulse à sa place. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",
     "liste": [
-      { "id": "enfant", "pos": [11.8, 6.6], "rot": 3.1, "accroupi": true, "cache": "filets", "portee_murmure": 5.5 }
+      { "id": "enfant", "pos": [12.4, 5.4], "rot": 3.1, "accroupi": true, "cache": "filets", "portee_murmure": 5.5 }
     ]
   },
   "banquise": {

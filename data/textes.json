@@ -27,7 +27,7 @@
     "pecheuse": { "qui": "Une pêcheuse, harpon à la main", "texte": "L'étranger a raison. Ce soir, on ira au sanctuaire." },
     "vieil_homme": { "qui": "Un vieil homme, sur son seuil", "texte": "Si Tav le savait… Mais elle sait tout, non ?" },
     "gardien": { "qui": "Un Gardien de la Vertu, main levée", "texte": "Rentrez chez vous. La Vertu vous protège." },
-    "enfant": { "qui": "Un enfant, caché derrière des filets", "texte": "Maman nous a dit de pas regarder le monsieur.", "murmure": "Maman… pas… regarder…", "carnet": "pas regarder", "carnet_qui": "un enfant, derrière les filets" },
+    "enfant": { "qui": "Un enfant, caché derrière des filets", "texte": "Maman nous a dit de pas regarder le monsieur.", "murmure": "Maman… pas… regarder…", "murmure_qui": "Une petite voix", "carnet": "pas regarder", "carnet_qui": "un enfant, derrière les filets" },
     "rameuse": { "qui": "Une femme, une rame à la main", "texte": "Pour une fois, c'est moi qui choisis." }
   },
   "tav": {

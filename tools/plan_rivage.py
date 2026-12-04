@@ -22,7 +22,8 @@ zones = sorted(data["sous_zones"], key=lambda z: -(z["rect"][2] - z["rect"][0]) 
 for z in zones:
     r = z["rect"]
     c = tuple(int(v * 255) for v in z["sol"])
-    d.rectangle([px(r[0], r[1]), px(r[2], r[3])], fill=c, outline=(40, 50, 70), width=3)
+    for q in [r] + z.get("chemin", []):
+        d.rectangle([px(q[0], q[1]), px(q[2], q[3])], fill=c, outline=(40, 50, 70), width=3)
 for z in zones:
     r = z["rect"]
     cx, cy = px((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)

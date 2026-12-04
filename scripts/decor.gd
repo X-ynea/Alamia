@@ -17,6 +17,15 @@ static func snow(color: Color, ice := 0.0, variation := 0.12, ripples := 0.0) ->
 	return m
 
 
+## Sol d'une sous-zone : neige ou glace, avec falaises sur les côtés et
+## veines de givre qui pulsent vers le Nœud.
+static func ground(color: Color, ice := 0.0) -> ShaderMaterial:
+	var m := snow(color, ice, 0.16)
+	m.set_shader_parameter("cliff", 1.0)
+	m.set_shader_parameter("veins", 1.0)
+	return m
+
+
 static func water() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WATER_SHADER
@@ -200,6 +209,12 @@ static func boat(parent: Node3D, pos: Vector3, rot_y: float, overturned: bool, s
 		mesh(root, sphere_mesh(1.0, 12, 6), Vector3(0, 0.74, 0), snow_mat, Vector3.ZERO, Vector3(0.38, 0.09, 1.3))
 	else:
 		mesh(root, sphere_mesh(1.0, 12, 6), Vector3(0, 0.18, 0), snow_mat, Vector3.ZERO, Vector3(0.5, 0.12, 1.2))
+	# Stalactites le long du plat-bord.
+	if not overturned:
+		var irng := RandomNumberGenerator.new()
+		irng.seed = int(absf(pos.x) * 131.0 + absf(pos.z) * 17.0)
+		for side in [-1.0, 1.0]:
+			icicles(hull, Vector3(0.74 * side, 0.6, 0), 2.4, irng, PI / 2.0)
 	# Glace prise contre la coque.
 	mesh(root, sphere_mesh(1.0, 12, 4), Vector3(0, 0.1, 0), snow(Color(0.6, 0.74, 0.88), 1.0, 0.08), Vector3.ZERO, Vector3(1.0, 0.08, 2.1))
 	if solid:
@@ -211,4 +226,81 @@ static func boat(parent: Node3D, pos: Vector3, rot_y: float, overturned: bool, s
 		col.position = Vector3(0, 0.6, 0)
 		body.add_child(col)
 		root.add_child(body)
+	return root
+
+
+# ---------------------------------------------------------------- Petits objets
+
+static var _stone_mats: Array = []
+static var _tuft_mat: StandardMaterial3D
+static var _cap_mat: ShaderMaterial
+static var _icicle_mat: StandardMaterial3D
+
+
+static func _stones() -> Array:
+	if _stone_mats.is_empty():
+		for c in [Color(0.3, 0.31, 0.36), Color(0.38, 0.38, 0.42), Color(0.33, 0.3, 0.3)]:
+			_stone_mats.append(flat(c, 0.95))
+		_cap_mat = snow(Color(0.8, 0.85, 0.93), 0.0, 0.1)
+	return _stone_mats
+
+
+## Un rocher sombre coiffé de neige.
+static func rock(parent: Node3D, pos: Vector3, size: float, rng: RandomNumberGenerator) -> Node3D:
+	var mats := _stones()
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rng.randf() * TAU
+	parent.add_child(root)
+	var s := Vector3(rng.randf_range(0.8, 1.4), rng.randf_range(0.5, 0.9), rng.randf_range(0.7, 1.2)) * size
+	mesh(root, box_mesh(Vector3.ONE), Vector3(0, s.y * 0.35, 0), mats[rng.randi() % mats.size()],
+			Vector3(rng.randf_range(-0.2, 0.2), 0, rng.randf_range(-0.2, 0.2)), s)
+	if rng.randf() < 0.6:   # un petit caillou à côté
+		var s2 := s * rng.randf_range(0.35, 0.55)
+		mesh(root, box_mesh(Vector3.ONE), Vector3(s.x * 0.6, s2.y * 0.3, s.z * 0.3), mats[rng.randi() % mats.size()],
+				Vector3(0.2, rng.randf() * TAU, 0.15), s2)
+	mesh(root, sphere_mesh(1.0, 10, 5), Vector3(0, s.y * 0.82, 0), _cap_mat, Vector3.ZERO,
+			Vector3(s.x * 0.55, s.y * 0.18, s.z * 0.55))
+	return root
+
+
+## Une touffe d'herbe sèche prise dans le givre (une touche chaude).
+static func tuft(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator, scale_f := 1.0) -> Node3D:
+	if _tuft_mat == null:
+		_tuft_mat = flat(Color(0.62, 0.5, 0.32), 0.9)
+		_tuft_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var root := Node3D.new()
+	root.position = pos
+	parent.add_child(root)
+	for k in rng.randi_range(5, 9):
+		var blade := CylinderMesh.new()
+		blade.top_radius = 0.0
+		blade.bottom_radius = 0.035
+		blade.height = rng.randf_range(0.3, 0.6) * scale_f
+		blade.radial_segments = 3
+		var a := rng.randf() * TAU
+		var m := mesh(root, blade, Vector3(cos(a), 0, sin(a)) * 0.06 + Vector3(0, blade.height * 0.5, 0), _tuft_mat,
+				Vector3(rng.randf_range(-0.45, 0.45), a, rng.randf_range(-0.45, 0.45)), Vector3.ONE, false)
+		m.position.y = blade.height * 0.45
+	return root
+
+
+## Des stalactites de glace qui pendent sous un rebord (le long de l'axe x local).
+static func icicles(parent: Node3D, pos: Vector3, length: float, rng: RandomNumberGenerator, rot_y := 0.0) -> Node3D:
+	if _icicle_mat == null:
+		_icicle_mat = flat(Color(0.75, 0.88, 1.0, 0.85), 0.2)
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rot_y
+	parent.add_child(root)
+	var n := int(length / 0.18)
+	for k in n:
+		if rng.randf() < 0.3:
+			continue
+		var c := CylinderMesh.new()
+		c.top_radius = rng.randf_range(0.02, 0.045)
+		c.bottom_radius = 0.0
+		c.height = rng.randf_range(0.12, 0.4)
+		c.radial_segments = 4
+		mesh(root, c, Vector3(-length * 0.5 + k * 0.18, -c.height * 0.5, 0), _icicle_mat, Vector3.ZERO, Vector3.ONE, false)
 	return root

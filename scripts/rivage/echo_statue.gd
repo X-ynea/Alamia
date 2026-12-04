@@ -19,7 +19,6 @@ var whispers := 0                # nombre de murmures déjà entendus (tests)
 var _mat: StandardMaterial3D
 var _figure: Node3D
 var _armed := true               # le murmure se redéclenche après s'être éloigné
-var _label: Label3D
 var _halo: MeshInstance3D
 var _halo_mat: StandardMaterial3D
 var _light: OmniLight3D
@@ -89,16 +88,6 @@ func _reveal() -> void:
 # ---------------------------------------------------------------- Murmure
 
 func _build_whisper() -> void:
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.no_depth_test = true
-	_label.font_size = 54
-	_label.outline_size = 10
-	_label.modulate = Color(0.85, 0.92, 1.0, 0.0)
-	_label.outline_modulate = Color(0.05, 0.08, 0.15, 0.0)
-	_label.position = Vector3(0, 2.4, 0)
-	_label.pixel_size = 0.01
-	add_child(_label)
 	# Halo au sol + petite lumière, éteints au repos.
 	var disc := CylinderMesh.new()
 	disc.top_radius = 0.9
@@ -118,16 +107,13 @@ func _build_whisper() -> void:
 	add_child(_light)
 
 
+## Murmure : des bribes de la phrase dans l'encart de dialogue habituel
+## (sans bloquer l'Âme), et le halo qui pulse à l'endroit de la cachette.
 func _whisper() -> void:
 	whispers += 1
 	var line: Dictionary = Textes.data().get("echos", {}).get(id, {})
-	_label.text = str(line.get("murmure", "…"))
-	var t := create_tween()
-	t.tween_property(_label, "modulate:a", 0.9, 0.8)
-	t.parallel().tween_property(_label, "outline_modulate:a", 0.6, 0.8)
-	t.tween_interval(2.6)
-	t.tween_property(_label, "modulate:a", 0.0, 1.2)
-	t.parallel().tween_property(_label, "outline_modulate:a", 0.0, 1.2)
+	if not ch.ui.busy:
+		ch.ui.say(str(line.get("murmure_qui", "Une petite voix")), str(line.get("murmure", "…")), Color(0.78, 0.84, 0.95))
 	_pulse(4.0)
 
 

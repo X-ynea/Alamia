@@ -215,6 +215,16 @@ func _build_decor() -> void:
 					Vector3(0, _rng.randf() * TAU, _rng.randf_range(-0.2, 0.2)))
 			Decor.mesh(self, Decor.sphere_mesh(1.0, 10, 5), p + Vector3(0, s * 0.78, 0), snow, Vector3.ZERO,
 					Vector3(s * 0.55, 0.08, s * 0.55))
+	# Rochers enneigés et herbes sèches prises dans le givre.
+	for k in 22:
+		var p := _free_spot()
+		if p == Vector3.INF:
+			continue
+		if _rng.randf() < 0.4:
+			Decor.rock(self, p, _rng.randf_range(0.4, 0.9), _rng)
+		else:
+			for t in _rng.randi_range(1, 3):
+				Decor.tuft(self, p + Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5)), _rng)
 	# Congères et éclats de glace.
 	for k in 18:
 		var p := _free_spot()

@@ -75,6 +75,47 @@ func _build_body() -> void:
 	hood.position = Vector3(0, 1.12, 0)
 	_visual.add_child(hood)
 
+	# Sous la capuche : une ombre profonde et deux yeux qui luisent.
+	var shadow := StandardMaterial3D.new()
+	shadow.albedo_color = Color(0.08, 0.1, 0.16)
+	shadow.roughness = 1.0
+	var face := MeshInstance3D.new()
+	var face_mesh := SphereMesh.new()
+	face_mesh.radius = 0.15
+	face_mesh.height = 0.26
+	face_mesh.radial_segments = 10
+	face_mesh.rings = 5
+	face.mesh = face_mesh
+	face.material_override = shadow
+	face.position = Vector3(0, 1.1, 0.17)
+	face.scale = Vector3(1.0, 1.0, 0.55)
+	_visual.add_child(face)
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	eye_mat.albedo_color = Color(0.75, 0.92, 1.0)
+	for side in [-1.0, 1.0]:
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.028
+		eye_mesh.height = 0.05
+		eye_mesh.radial_segments = 6
+		eye_mesh.rings = 3
+		eye.mesh = eye_mesh
+		eye.material_override = eye_mat
+		eye.position = Vector3(0.055 * side, 1.11, 0.255)
+		_visual.add_child(eye)
+	# Ourlet de la cape : des pointes qui flottent un peu.
+	for k in 8:
+		var a := TAU * k / 8.0
+		var tip := MeshInstance3D.new()
+		var tip_mesh := PrismMesh.new()
+		tip_mesh.size = Vector3(0.24, 0.16, 0.04)
+		tip.mesh = tip_mesh
+		tip.material_override = ghost
+		tip.position = Vector3(sin(a) * 0.4, 0.02, cos(a) * 0.4)
+		tip.rotation = Vector3(PI, a, 0.0)
+		_visual.add_child(tip)
+
 	# Le cœur : une lueur bleue qui grandit avec la puissance absorbée.
 	_heart_mat = StandardMaterial3D.new()
 	_heart_mat.albedo_color = Color(0.4, 0.75, 1.0)

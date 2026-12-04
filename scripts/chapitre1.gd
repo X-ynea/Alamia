@@ -7,6 +7,7 @@ extends Node3D
 const TAV_VOICE := Color(0.7, 0.85, 1.0)
 const MUSIC_DB := -6.0
 const WIND_DB := -12.0
+const SEA_Y := -1.0              # niveau de la mer : le Rivage la domine d'une petite falaise
 
 var env: Environment
 var sun: DirectionalLight3D
@@ -158,26 +159,43 @@ func toggle_carnet() -> void:
 func _build_environment() -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.55, 0.62, 0.72)
+	env.background_color = Color(0.5, 0.58, 0.7)
+	# Ombres froides (ambiance bleutée) contre un soleil bas, doré.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.7, 0.78, 0.92)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_color = Color(0.6, 0.7, 0.92)
+	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.0
 	env.glow_enabled = true
-	env.glow_intensity = 0.3
-	env.glow_hdr_threshold = 1.2
+	env.glow_intensity = 0.35
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
 	env.fog_density = 0.004
-	env.fog_light_color = Color(0.8, 0.87, 0.95)
+	env.fog_light_color = Color(0.86, 0.84, 0.92)
+	# Version ordinateur (Forward+) : ombres de contact et couleurs un peu plus franches.
+	env.ssao_enabled = true
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.6
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.12
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
-	sun.rotation_degrees = Vector3(-50, 35, 0)
-	sun.light_color = Color(0.85, 0.9, 1.0)
-	sun.light_energy = 0.75
+	sun.shadow_blur = 1.5
+	sun.rotation_degrees = Vector3(-34, 38, 0)
+	sun.light_color = Color(1.0, 0.86, 0.72)
+	sun.light_energy = 0.95
 	add_child(sun)
+	# Lumière de rebond froide, venue du ciel de l'autre côté.
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-60, -140, 0)
+	fill.light_color = Color(0.55, 0.68, 1.0)
+	fill.light_energy = 0.18
+	add_child(fill)
 
 
 func _build_audio() -> void:
@@ -249,20 +267,25 @@ func _build_greybox() -> void:
 	plane.size = Vector2(260, 260)
 	sea.mesh = plane
 	sea.material_override = Decor.water()
-	sea.position = Vector3(10, -0.35, 10)
+	sea.position = Vector3(10, SEA_Y, 10)
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(sea)
-	_box(Vector3(260, 1, 260), Vector3(10, -1.2, 10), _mat(Color(0.05, 0.1, 0.18)), true)
-	# Chaque sous-zone : une dalle de neige ou de glace épaisse, au ras de l'eau.
+	_box(Vector3(260, 1, 260), Vector3(10, SEA_Y - 1.8, 10), _mat(Color(0.05, 0.1, 0.18)), true)
+	# Chaque sous-zone : un plateau de neige ou de glace qui domine la mer,
+	# bordé de falaises (roche en couches, ou glace) et parcouru de veines de givre.
 	var height := 0.0
+	var bottom := SEA_Y - 1.2
 	for z in zones:
-		var r: Array = z["rect"]
 		var c: Array = z["sol"]
-		height += 0.002  # évite le scintillement entre dalles qui se chevauchent
-		var size := Vector3(r[2] - r[0], 1.2, r[3] - r[1])
 		var ice := 1.0 if z["id"] in ["banquise", "baie", "porte"] else 0.0
-		_box(size, _rect_center(r) + Vector3(0, -0.5 + height, 0), Decor.snow(Color(c[0], c[1], c[2]) * (0.72 if ice > 0.0 else 0.8), ice, 0.16), true)
+		var mat := Decor.ground(Color(c[0], c[1], c[2]) * (0.72 if ice > 0.0 else 0.8), ice)
+		for r in zone_rects(z):
+			height += 0.002  # évite le scintillement entre dalles qui se chevauchent
+			var top := 0.1 + height
+			var size := Vector3(r[2] - r[0], top - bottom, r[3] - r[1])
+			_box(size, _rect_center(r) + Vector3(0, (top + bottom) * 0.5, 0), mat, true)
 	_build_shorelines()
+	_scatter_props()
 	# Murs des intérieurs (maison du Gardien), avec une ouverture pour la porte.
 	for z in zones:
 		if z.get("interieur", false):
@@ -288,29 +311,49 @@ func _build_shorelines() -> void:
 	rng.seed = 4242
 	var snow := Decor.snow(Color(0.64, 0.71, 0.82), 0.0, 0.12)
 	var ice := Decor.snow(Color(0.58, 0.74, 0.9), 1.0, 0.08)
+	var foam := ShaderMaterial.new()
+	foam.shader = load("res://shaders/foam.gdshader")
 	for z in zones:
 		if z.get("interieur", false):
 			continue
-		var r: Array = z["rect"]
-		var edges := [
-			[Vector2(r[0], r[1]), Vector2(r[2], r[1]), Vector2(0, -1)],
-			[Vector2(r[0], r[3]), Vector2(r[2], r[3]), Vector2(0, 1)],
-			[Vector2(r[0], r[1]), Vector2(r[0], r[3]), Vector2(-1, 0)],
-			[Vector2(r[2], r[1]), Vector2(r[2], r[3]), Vector2(1, 0)],
-		]
-		for e in edges:
-			var a: Vector2 = e[0]
-			var b: Vector2 = e[1]
-			var out: Vector2 = e[2]
-			var n := int(a.distance_to(b) / 2.2)
-			for k in n + 1:
-				var p := a.lerp(b, float(k) / max(n, 1))
-				var probe := p + out * 1.0
-				if is_walkable(Vector3(probe.x, 0, probe.y)):
-					continue  # bord partagé avec une autre sous-zone
-				var q := p + out * rng.randf_range(0.2, 0.9)
-				var c := Decor.chunk(world, Vector3(q.x, -0.1, q.y), rng.randf_range(0.6, 1.4), ice if rng.randf() < 0.45 else snow, rng)
+		for r in zone_rects(z):
+			_shore_rect(r, rng, snow, ice, foam)
+
+
+func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Material, foam: Material) -> void:
+	var edges := [
+		[Vector2(r[0], r[1]), Vector2(r[2], r[1]), Vector2(0, -1)],
+		[Vector2(r[0], r[3]), Vector2(r[2], r[3]), Vector2(0, 1)],
+		[Vector2(r[0], r[1]), Vector2(r[0], r[3]), Vector2(-1, 0)],
+		[Vector2(r[2], r[1]), Vector2(r[2], r[3]), Vector2(1, 0)],
+	]
+	for e in edges:
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		var out: Vector2 = e[2]
+		var n := int(a.distance_to(b) / 2.2)
+		for k in n + 1:
+			var p := a.lerp(b, float(k) / max(n, 1))
+			var probe := p + out * 1.0
+			if is_walkable(Vector3(probe.x, 0, probe.y)):
+				continue  # bord partagé avec une autre sous-zone
+			# Écume au pied de la falaise.
+			var fm := PlaneMesh.new()
+			fm.size = Vector2(2.4, 1.3)
+			var f := MeshInstance3D.new()
+			f.mesh = fm
+			f.material_override = foam
+			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			f.position = Vector3(p.x + out.x * 0.62, SEA_Y + 0.03, p.y + out.y * 0.62)
+			f.rotation.y = atan2(out.x, out.y)
+			world.add_child(f)
+			# Blocs de glace et rochers éboulés au pied (pas partout).
+			if rng.randf() < 0.55:
+				var q := p + out * rng.randf_range(0.3, 1.0)
+				var c := Decor.chunk(world, Vector3(q.x, SEA_Y - 0.3, q.y), rng.randf_range(0.7, 1.5), ice if rng.randf() < 0.5 else snow, rng)
 				c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif rng.randf() < 0.5:
+				Decor.rock(world, Vector3(p.x + out.x * 0.5, SEA_Y - 0.1, p.y + out.y * 0.5), rng.randf_range(0.5, 0.9), rng)
 
 
 func _build_atmosphere() -> void:
@@ -343,8 +386,38 @@ func _build_atmosphere() -> void:
 	var vm := ShaderMaterial.new()
 	vm.shader = load("res://shaders/vignette.gdshader")
 	vignette.material = vm
+	# Effet « maquette » : haut et bas de l'écran légèrement flous.
+	var tilt := ColorRect.new()
+	tilt.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tilt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tm := ShaderMaterial.new()
+	tm.shader = load("res://shaders/tiltshift.gdshader")
+	tilt.material = tm
+	layer.add_child(tilt)
 	layer.add_child(vignette)
 	add_child(layer)
+
+
+## Petits objets sur les sous-zones encore « vides » (rochers enneigés, herbes
+## sèches prises dans le givre). Les étapes construites ont leur propre décor.
+func _scatter_props() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5151
+	for z in zones:
+		if z["id"] in ["banquise", "epaves", "gardien", "filets", "sentier"] or z.get("interieur", false):
+			continue
+		var r: Array = z["rect"]
+		var area: float = (r[2] - r[0]) * (r[3] - r[1])
+		var d: Array = z["depart"]
+		for k in int(area / 22.0):
+			var p := Vector3(rng.randf_range(r[0] + 1.0, r[2] - 1.0), 0.1, rng.randf_range(r[1] + 1.0, r[3] - 1.0))
+			if Vector2(p.x - d[0], p.z - d[1]).length() < 3.0 or zone_at(p) != z["id"]:
+				continue
+			if rng.randf() < 0.35:
+				Decor.rock(world, p, rng.randf_range(0.4, 1.0), rng)
+			else:
+				for t in rng.randi_range(1, 3):
+					Decor.tuft(world, p + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6)), rng)
 
 
 ## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.
@@ -510,21 +583,28 @@ func zone_at(pos: Vector3) -> String:
 	var best := ""
 	var best_area := INF
 	for z in zones:
-		var r: Array = z["rect"]
-		if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
-			var area: float = (r[2] - r[0]) * (r[3] - r[1])
-			if area < best_area:
-				best = z["id"]
-				best_area = area
+		for r in zone_rects(z):
+			if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
+				var area: float = (r[2] - r[0]) * (r[3] - r[1])
+				if area < best_area:
+					best = z["id"]
+					best_area = area
 	return best
+
+
+## Tous les rectangles d'une sous-zone : le principal, plus son « chemin ».
+static func zone_rects(z: Dictionary) -> Array:
+	var list: Array = [z["rect"]]
+	list.append_array(z.get("chemin", []))
+	return list
 
 
 ## On ne marche que sur les sous-zones (pas sur l'eau autour).
 func is_walkable(pos: Vector3) -> bool:
 	for z in zones:
-		var r: Array = z["rect"]
-		if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
-			return true
+		for r in zone_rects(z):
+			if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
+				return true
 	return false
 
 

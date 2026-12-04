@@ -73,7 +73,7 @@ func _run() -> void:
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
 	# L'enfant caché : depuis le village, son murmure et le halo.
-	ch.player.global_position = Vector3(11.8, 0.1, 11.6)
+	ch.player.global_position = Vector3(12.4, 0.1, 8.5)
 	await _wait(1.6)
 	await _shot("3-murmure")
 	for id in ["banquise", "epaves", "village", "gardien", "port", "filets", "baie"]:

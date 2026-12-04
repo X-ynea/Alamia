@@ -211,6 +211,19 @@ func _build_decor() -> void:
 				continue
 			Decor.chunk(self, p, _rng.randf_range(0.5, 1.1), ice if _rng.randf() < 0.6 else dark_ice, _rng)
 
+	# Morceaux de glace bleue plantés de travers, comme poussés par la mer.
+	for k in 14:
+		var p := Vector3(_rng.randf_range(r[0], r[2]), 0.0, _rng.randf_range(r[1], r[3]))
+		if _near_path(p, width + 1.2) or not _inside(p, r, 1.0):
+			continue
+		var shard := CylinderMesh.new()
+		shard.top_radius = 0.0
+		shard.bottom_radius = _rng.randf_range(0.15, 0.35)
+		shard.height = _rng.randf_range(0.6, 1.4)
+		shard.radial_segments = 4
+		Decor.mesh(self, shard, p + Vector3(0, shard.height * 0.35, 0), dark_ice,
+				Vector3(_rng.randf_range(-0.5, 0.5), _rng.randf() * TAU, _rng.randf_range(-0.5, 0.5)))
+
 	# Congères et éclats de glace.
 	for k in 26:
 		var p := Vector3(_rng.randf_range(r[0], r[2]), 0.05, _rng.randf_range(r[1], r[3]))
@@ -224,7 +237,7 @@ func _build_decor() -> void:
 	# Icebergs dans la mer, autour de la banquise.
 	for k in 9:
 		var ang := _rng.randf_range(0.0, PI)
-		var p := Vector3(cos(ang) * _rng.randf_range(26, 40), -0.4, 78 + sin(ang) * _rng.randf_range(20, 30))
+		var p := Vector3(cos(ang) * _rng.randf_range(26, 40), -1.2, 78 + sin(ang) * _rng.randf_range(20, 30))
 		var size := _rng.randf_range(2.0, 4.5)
 		Decor.mesh(self, Decor.box_mesh(Vector3.ONE), p, ice,
 				Vector3(_rng.randf_range(-0.15, 0.15), _rng.randf() * TAU, _rng.randf_range(-0.15, 0.15)),

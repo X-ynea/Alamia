@@ -55,15 +55,17 @@ func _draw() -> void:
 		if not (z["id"] in visited):
 			continue
 		shown += 1
-		var q: Array = z["rect"]
-		var p0: Vector2 = to_px.call(q[0], q[1])
-		var p1: Vector2 = to_px.call(q[2], q[3])
 		var c: Array = z["sol"]
 		var col := Color(c[0], c[1], c[2]) * 0.8
 		col.a = 0.9
-		draw_rect(Rect2(p0, p1 - p0), col)
 		var border := Color(1, 0.86, 0.4) if z["id"] == current else Color(0.15, 0.2, 0.3)
-		draw_rect(Rect2(p0, p1 - p0), border, false, 3.0 if z["id"] == current else 1.5)
+		var rects: Array = [z["rect"]]
+		rects.append_array(z.get("chemin", []))
+		for q in rects:
+			var p0: Vector2 = to_px.call(q[0], q[1])
+			var p1: Vector2 = to_px.call(q[2], q[3])
+			draw_rect(Rect2(p0, p1 - p0), col)
+			draw_rect(Rect2(p0, p1 - p0), border, false, 3.0 if z["id"] == current else 1.5)
 	for z in ordered:
 		if not (z["id"] in visited):
 			continue

@@ -151,12 +151,12 @@ func _run() -> void:
 	print("[test] L'enfant caché, par le sentier des filets…")
 	_check(ch.echos.has("enfant") and ch.echos.has("pecheuse"), "Statues de l'enfant et de la pêcheuse en place")
 	var space2: PhysicsDirectSpaceState3D = (ch as Node3D).get_world_3d().direct_space_state
-	var ray2 := PhysicsRayQueryParameters3D.create(Vector3(12, 0.8, 13), Vector3(12, 0.8, 7))
+	var ray2 := PhysicsRayQueryParameters3D.create(Vector3(12, 0.8, 9), Vector3(12, 0.8, 5.5))
 	_check(not space2.intersect_ray(ray2).is_empty(), "Depuis le village, les filets cachent l'enfant")
-	ray2 = PhysicsRayQueryParameters3D.create(Vector3(6, 0.8, 7), Vector3(11, 0.8, 7))
+	ray2 = PhysicsRayQueryParameters3D.create(Vector3(8, 0.8, 5.5), Vector3(11.5, 0.8, 5.5))
 	_check(not space2.intersect_ray(ray2).is_empty(), "Les filets ferment aussi le côté ouest")
 	_check(not ch.is_walkable(Vector3(16.5, 0, 4)), "Pas de passage entre le port et le sentier")
-	_check(ch.is_walkable(Vector3(18.5, 0, 1)) and ch.is_walkable(Vector3(12, 0, 3.0)), "Le sentier relie la porte de glace au coin des filets")
+	_check(ch.is_walkable(Vector3(18.5, 0, -3.7)) and ch.is_walkable(Vector3(5, 0, 0)) and ch.is_walkable(Vector3(9, 0, 3.0)) and not ch.is_walkable(Vector3(9, 0, -1.5)), "Le sentier tordu relie la porte de glace à la cachette")
 	for k in ["pecheuse", "vieil_homme", "gardien", "rameuse"]:
 		GameState.flags["echo_" + k] = true
 	var enfant: EchoStatue = ch.echos["enfant"]
@@ -165,11 +165,13 @@ func _run() -> void:
 	enfant._figure.visible = false
 	var w0: int = enfant.whispers
 	_check(not enfant.is_found(), "L'enfant est invisible tant qu'on ne l'a pas trouvé")
-	await _go(Vector3(11.8, 0.1, 11.6))
+	await _go(Vector3(12.4, 0.1, 8.5))
 	for k in 5:
 		await get_tree().physics_frame
 	_check(ch.zone_id == "village" and enfant.whispers == w0 + 1, "Depuis le village, on entend son murmure")
 	_check(not enfant.is_found() and ch.player.current_target != enfant.interactable, "… sans pouvoir le voir ni le toucher")
+	_check(ch.ui.busy, "Le murmure s'affiche dans l'encart de dialogue")
+	await _wait_idle()
 	await _go(enfant.global_position + Vector3(0, 0.1, -1.0))
 	for k in 5:
 		await get_tree().physics_frame

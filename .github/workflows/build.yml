@@ -74,14 +74,14 @@ jobs:
             exit 1
           fi
 
-      - name: Captures d'écran (rendu de la version Web)
+      - name: Captures d'écran (rendu de la version ordinateur, Forward+)
         continue-on-error: true
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
           mkdir -p shots
-          SHOTS_DIR="$PWD/shots" timeout 240 xvfb-run -a -s "-screen 0 1600x900x24" \
-            ~/godot/godot --path . --rendering-driver opengl3 --rendering-method gl_compatibility \
+          SHOTS_DIR="$PWD/shots" timeout 900 xvfb-run -a -s "-screen 0 1600x900x24" \
+            ~/godot/godot --path . --rendering-driver vulkan --rendering-method forward_plus \
             --resolution 1600x900 $( [ -f tests/captures.tscn ] && echo res://tests/captures.tscn || echo --script res://tests/screenshots.gd ) 2>&1 | tee shots.log
           ls -l shots
 
