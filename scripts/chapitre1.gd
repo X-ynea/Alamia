@@ -21,6 +21,7 @@ var wind: AudioStreamPlayer
 var world: Node3D
 var banquise: Banquise
 var epaves: Epaves
+var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
 var snow_fx: CPUParticles3D
 
 var cam_offset := Vector3(14, 16, 14)
@@ -50,6 +51,13 @@ func _ready() -> void:
 	epaves = Epaves.new()
 	world.add_child(epaves)
 	epaves.setup(self, banquise.rongeur)
+	if epaves.echo:
+		echos[epaves.echo.id] = epaves.echo.get_parent()
+	for d in Textes.rivage().get("echos", {}).get("liste", []):
+		var statue := EchoStatue.new()
+		world.add_child(statue)
+		statue.setup(self, d)
+		echos[statue.id] = statue
 	_build_audio()
 	ui = GameUI.new()
 	add_child(ui)
@@ -258,6 +266,8 @@ func _build_greybox() -> void:
 	for z in zones:
 		if z.get("interieur", false):
 			_build_walls(z)
+		for c in z.get("clotures", []):
+			_build_net(Vector2(c[0], c[1]), Vector2(c[2], c[3]))
 	# Dangers provisoires (glace fine) en bleu sombre.
 	for d in Textes.rivage().get("dangers", []):
 		var r: Array = d["rect"]
@@ -364,6 +374,41 @@ func _build_walls(z: Dictionary) -> void:
 			_box(lintel, Vector3(m.x, 2.6, m.y), wall)
 		else:
 			_wall_segment(a, b, wall)
+
+
+## Filets de pêche gelés tendus entre des piquets : on ne les traverse pas.
+func _build_net(a: Vector2, b: Vector2) -> void:
+	var length := a.distance_to(b)
+	if length < 0.05:
+		return
+	var mid := (a + b) * 0.5
+	var along_x := absf(b.x - a.x) > absf(b.y - a.y)
+	var post := _mat(Color(0.33, 0.27, 0.22))
+	var net := Decor.flat(Color(0.3, 0.33, 0.38, 0.55), 0.9)
+	net.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var rope := _mat(Color(0.55, 0.5, 0.42))
+	# Collision invisible.
+	var body := StaticBody3D.new()
+	body.position = Vector3(mid.x, 0.8, mid.y)
+	var col := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(length + 0.2, 1.6, 0.3) if along_x else Vector3(0.3, 1.6, length + 0.2)
+	col.shape = bs
+	body.add_child(col)
+	world.add_child(body)
+	# Piquets.
+	var n := maxi(1, int(length / 1.5))
+	for k in n + 1:
+		var p := a.lerp(b, float(k) / n)
+		_box(Vector3(0.12, 1.7, 0.12), Vector3(p.x, 0.85, p.y), post)
+	# Le filet (un peu affaissé), deux cordes, du givre en haut.
+	var sz := Vector3(length, 1.2, 0.03) if along_x else Vector3(0.03, 1.2, length)
+	_box(sz, Vector3(mid.x, 0.75, mid.y), net)
+	for h in [1.4, 0.2]:
+		var rs := Vector3(length, 0.04, 0.04) if along_x else Vector3(0.04, 0.04, length)
+		_box(rs, Vector3(mid.x, h, mid.y), rope)
+	var frost := Vector3(length, 0.08, 0.12) if along_x else Vector3(0.12, 0.08, length)
+	_box(frost, Vector3(mid.x, 1.45, mid.y), Decor.snow(Color(0.8, 0.85, 0.93), 0.0, 0.1))
 
 
 func _wall_segment(a: Vector2, b: Vector2, m: Material) -> void:

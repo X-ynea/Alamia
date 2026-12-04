@@ -72,7 +72,7 @@ func _run() -> void:
 	await _shot("2-echo")
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
-	for id in ["banquise", "epaves", "village", "gardien", "port", "baie"]:
+	for id in ["banquise", "epaves", "village", "gardien", "port", "filets", "baie"]:
 		ch._place_at_zone(id)
 		await _wait(1.2)
 		await _shot("3-" + id)

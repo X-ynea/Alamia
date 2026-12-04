@@ -148,6 +148,26 @@ func _run() -> void:
 	_check(GameState.flags.get("aide_vue_echo", false), "Aide des échos affichée")
 	_check(ep.rongeur.position.distance_to(ch.player.global_position) < 13.0, "Le rongeur suit l'Âme")
 
+	print("[test] L'enfant caché, par le sentier des filets…")
+	_check(ch.echos.has("enfant") and ch.echos.has("pecheuse"), "Statues de l'enfant et de la pêcheuse en place")
+	var space2: PhysicsDirectSpaceState3D = (ch as Node3D).get_world_3d().direct_space_state
+	var ray2 := PhysicsRayQueryParameters3D.create(Vector3(12, 0.8, 13), Vector3(12, 0.8, 7))
+	_check(not space2.intersect_ray(ray2).is_empty(), "Depuis le village, les filets cachent l'enfant")
+	ray2 = PhysicsRayQueryParameters3D.create(Vector3(6, 0.8, 7), Vector3(11, 0.8, 7))
+	_check(not space2.intersect_ray(ray2).is_empty(), "Les filets ferment aussi le côté ouest")
+	_check(not ch.is_walkable(Vector3(16.5, 0, 4)), "Pas de passage entre le port et le sentier")
+	_check(ch.is_walkable(Vector3(18.5, 0, 1)) and ch.is_walkable(Vector3(12, 0, 3.0)), "Le sentier relie la porte de glace au coin des filets")
+	for k in ["pecheuse", "vieil_homme", "gardien", "rameuse"]:
+		GameState.flags["echo_" + k] = true
+	var enfant: EchoStatue = ch.echos["enfant"]
+	await _go(enfant.global_position + Vector3(0, 0.1, -1.0))
+	_check(ch.zone_id == "filets", "Dans le coin des filets")
+	_check(ch.player.current_target == enfant.interactable, "L'enfant est à portée")
+	enfant.interactable.interact()
+	await _wait_idle()
+	_check(GameState.flags.get("echo_enfant", false), "Écho de l'enfant entendu")
+	_check(GameState.flags.get("cinq_echos_vu", false), "Les cinq échos : Tav a réagi")
+
 	print("[test] Eau et maison du Gardien…")
 	_check(not ch.is_walkable(Vector3(-60, 0, 0)), "On ne marche pas sur l'eau")
 	_check(ch.is_walkable(Vector3(-30, 0, 20)), "Seuil de la maison praticable")

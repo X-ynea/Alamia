@@ -15,7 +15,6 @@ var echo: Interactable
 var rongeur: Rongeur            # le rongeur de la banquise, devenu compagnon
 
 var _trail: Array = []          # derniers pas de l'Âme (le rongeur la suit)
-var _echo_mat: StandardMaterial3D
 var _rng := RandomNumberGenerator.new()
 
 
@@ -88,8 +87,6 @@ func _physics_process(delta: float) -> void:
 	_follow(delta)
 	if not _player_here():
 		return
-	if ch.player.current_target == echo:
-		ch._first_help("echo")
 	var p: Vector3 = ch.player.global_position
 	for b in boules:
 		if b.active() and _flat(b.global_position, p) < b.radius + 0.3:
@@ -135,38 +132,10 @@ func _build_echo() -> void:
 	var e: Dictionary = data.get("echo", {})
 	if e.is_empty():
 		return
-	var pos := _v(e.get("pos", [4, 51]))
-	_echo_mat = Decor.flat(Color(0.62, 0.78, 0.95, 0.85), 0.2)
-	_echo_mat.emission_enabled = true
-	_echo_mat.emission = Color(0.55, 0.75, 1.0)
-	_echo_mat.emission_energy_multiplier = 0.15
-	# La pêcheuse, figée en marche, harpon en avant.
-	Decor.frozen_figure(self, pos, float(e.get("rot", 0.0)), _echo_mat, "harpon", 0.18)
-	echo = Interactable.new()
-	echo.id = str(e.get("id", "pecheuse"))
-	echo.prompt = "Écouter l'écho"
-	echo.position = pos
-	add_child(echo)
-	echo.activated.connect(_on_echo)
-
-
-func _on_echo(_node) -> void:
-	if ch.busy or ch.ui.busy:
-		return
-	var line: Dictionary = Textes.data().get("echos", {}).get(echo.id, {})
-	if line.is_empty():
-		return
-	ch.busy = true
-	ch.player.can_move = false
-	var t := create_tween()
-	t.tween_property(_echo_mat, "emission_energy_multiplier", 2.5, 0.6)
-	await ch.ui.say(str(line.get("qui", "")), str(line.get("texte", "")), Color(0.85, 0.9, 1.0))
-	var back := create_tween()
-	back.tween_property(_echo_mat, "emission_energy_multiplier", 0.4, 1.0)
-	GameState.flags["echo_" + echo.id] = true
-	GameState.save()
-	ch.busy = false
-	ch.player.can_move = true
+	var statue := EchoStatue.new()
+	add_child(statue)
+	statue.setup(ch, e)
+	echo = statue.interactable
 
 
 # ---------------------------------------------------------------- Décor

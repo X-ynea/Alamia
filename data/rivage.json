@@ -1,5 +1,5 @@
 {
-  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone. Une sous-zone « intérieur » a des murs, avec une ouverture (« porte ») sur un côté : nord, sud, est ou ouest. On ne peut pas marcher en dehors des sous-zones (la mer n'est pas gelée partout).",
+  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone. Une sous-zone « intérieur » a des murs, avec une ouverture (« porte ») sur un côté : nord, sud, est ou ouest. « clotures » : des filets de pêche tendus qu'on ne traverse pas, en segments [x1, z1, x2, z2]. On ne peut pas marcher en dehors des sous-zones (la mer n'est pas gelée partout).",
   "titre": "Chapitre 1 — Le Rivage",
   "depart": "banquise",
   "sous_zones": [
@@ -13,9 +13,18 @@
     { "id": "greve",     "etape": 9,  "nom": "La grève collante",      "rect": [28, -40, 62, -6],   "depart": [30, -8],   "sol": [0.7, 0.66, 0.56] },
     { "id": "phare",     "etape": 9,  "nom": "Le phare",               "rect": [52, -56, 68, -40],  "depart": [58, -42],  "sol": [0.55, 0.58, 0.64] },
     { "id": "baie",      "etape": 10, "nom": "La baie gelée",          "rect": [-20, -70, 28, -6],  "depart": [18, -10],  "sol": [0.6, 0.76, 0.92] },
+    { "id": "sentier",   "etape": 8,  "nom": "Le sentier des filets",  "rect": [8, -1, 19, 3],      "depart": [17, 1],    "sol": [0.56, 0.56, 0.6] },
+    { "id": "filets",    "etape": 8,  "nom": "Le coin des filets",     "rect": [9, 3, 14.5, 10],    "depart": [11.5, 4],  "sol": [0.6, 0.62, 0.7],
+      "clotures": [[9, 3.5, 9, 10], [9, 10, 14.5, 10], [14.5, 10, 14.5, 3.5]] },
     { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
   ],
   "dangers": [],
+  "echos": {
+    "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",
+    "liste": [
+      { "id": "enfant", "pos": [11.8, 6.6], "rot": 3.1, "accroupi": true }
+    ]
+  },
   "banquise": {
     "_aide": "Étape 1. Chemin du rongeur : les points [x, z] qu'il suit, du réveil jusqu'au cimetière d'épaves. La glace ne tient qu'à « largeur » mètres de ses traces ; ailleurs elle se fend sous les pas (les fissures restent) et cède au bout de « temps_rupture » secondes passées hors des traces (le compteur redescend quand l'Âme revient sur le chemin).",
     "chemin": [[0, 86], [3, 82], [5, 78], [2, 74], [-3, 72], [-5, 67], [-2, 63], [-2, 57]],
@@ -31,6 +40,6 @@
       { "de": [-17, 48.6], "a": [7, 48.6], "vitesse": 3.0, "pause": 1.6 },
       { "de": [11, 54], "a": [-21, 54], "vitesse": 2.6, "pause": 1.0 }
     ],
-    "echo": { "id": "pecheuse", "pos": [4, 51], "rot": 3.3 }
+    "echo": { "id": "pecheuse", "pos": [4, 51], "rot": 3.3, "objet": "harpon", "penche": 0.18 }
   }
 }
