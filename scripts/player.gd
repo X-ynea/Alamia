@@ -109,6 +109,32 @@ func _build_body() -> void:
 	add_child(halo)
 	_halo = halo
 
+	# Petites lueurs qui montent autour de l'Âme, comme une braise froide.
+	var motes := CPUParticles3D.new()
+	motes.amount = 14
+	motes.lifetime = 1.8
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	motes.emission_sphere_radius = 0.35
+	motes.direction = Vector3.UP
+	motes.spread = 25.0
+	motes.initial_velocity_min = 0.2
+	motes.initial_velocity_max = 0.45
+	motes.gravity = Vector3.ZERO
+	motes.scale_amount_min = 0.6
+	motes.scale_amount_max = 1.2
+	var mote := SphereMesh.new()
+	mote.radius = 0.025
+	mote.height = 0.05
+	mote.radial_segments = 4
+	mote.rings = 2
+	var mote_mat := StandardMaterial3D.new()
+	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote_mat.albedo_color = Color(0.6, 0.85, 1.0)
+	mote.material = mote_mat
+	motes.mesh = mote
+	motes.position = Vector3(0, 0.6, 0)
+	_visual.add_child(motes)
+
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.5, 0.8, 1.0)
 	_light.light_energy = 0.6
