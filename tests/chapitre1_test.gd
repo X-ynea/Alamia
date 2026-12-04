@@ -160,11 +160,15 @@ func _run() -> void:
 	for k in ["pecheuse", "vieil_homme", "gardien", "rameuse"]:
 		GameState.flags["echo_" + k] = true
 	var enfant: EchoStatue = ch.echos["enfant"]
+	# Le parcours des sous-zones est passé par la cachette : on la referme.
+	GameState.flags.erase("trouve_enfant")
+	enfant._figure.visible = false
+	var w0: int = enfant.whispers
 	_check(not enfant.is_found(), "L'enfant est invisible tant qu'on ne l'a pas trouvé")
 	await _go(Vector3(11.8, 0.1, 11.6))
 	for k in 5:
 		await get_tree().physics_frame
-	_check(ch.zone_id == "village" and enfant.whispers == 1, "Depuis le village, on entend son murmure")
+	_check(ch.zone_id == "village" and enfant.whispers == w0 + 1, "Depuis le village, on entend son murmure")
 	_check(not enfant.is_found() and ch.player.current_target != enfant.interactable, "… sans pouvoir le voir ni le toucher")
 	await _go(enfant.global_position + Vector3(0, 0.1, -1.0))
 	for k in 5:
