@@ -1,10 +1,19 @@
 {
   "_aide": "Textes du chapitre 1 hors inscriptions. La session scénario peut les modifier sans toucher au code. Aël n'a jamais de pronom genré.",
   "noms": {
-    "_aide": "Comment on nomme Aël selon qui parle. Son vrai nom n'apparaît qu'au dernier flash.",
+    "_aide": "Comment on nomme Aël selon qui parle. Son vrai nom n'apparaît qu'au dernier flash. On peut changer chaque nom ici sans toucher au code ; « peuple » sert quand le personnage qui parle n'a pas de nom à lui.",
     "interface": "l'Âme",
     "tav": "petite âme",
     "peuple": "la Lueur",
+    "pecheurs": "la Lueur",
+    "villageois": "la Lueur",
+    "ilo": "la Lueur",
+    "maren": "la Lueur",
+    "enfants": "l'Étincelle",
+    "sel": "l'Étincelle",
+    "ysa": "la Promesse",
+    "revoltes": "l'Espoir",
+    "foule_sanctuaire": "l'Espoir",
     "vrai_nom": "Aël"
   },
   "aide": {

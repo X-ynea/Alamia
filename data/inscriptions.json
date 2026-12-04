@@ -58,9 +58,6 @@
     "am": {
       "fr": "elle"
     },
-    "No": {
-      "fr": "pas"
-    },
     "Na": {
       "fr": "pas"
     },
@@ -201,7 +198,7 @@
   "textes_caches": {
     "_aide": "Textes A à E : jamais traduits (ni par le carnet, ni par Tav). Glyphes à taper avec la police Originel ; « fr » = sens, pour référence seulement.",
     "A": {
-      "glyphes": "am RÉa No. am uVLo",
+      "glyphes": "am RÉa Na. am uVLo",
       "lieu": "Pied de la stèle, sous le givre",
       "fr": "Elle ne veille pas. Elle compte."
     },

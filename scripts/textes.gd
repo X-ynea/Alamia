@@ -30,7 +30,9 @@ static func rivage() -> Dictionary:
 
 ## Nom d'Aël selon le contexte : « interface », « tav », « peuple »…
 static func nom(contexte: String) -> String:
-	return str(data().get("noms", {}).get(contexte, "l'Âme"))
+	# Nom donné à Aël par celui qui parle ; sinon le nom du peuple, sinon « l'Âme ».
+	var noms: Dictionary = data().get("noms", {})
+	return str(noms.get(contexte, noms.get("peuple", "l'Âme")))
 
 
 static func tav(cle: String):
