@@ -32,7 +32,7 @@ func setup(chapter: Node) -> void:
 	break_time = float(data.get("temps_rupture", break_time))
 	_rng.seed = 1701
 	# Traces du rongeur : sombres, avec une faible lueur bleue pour bien les suivre.
-	_print_mat = Decor.glow(Color(0.3, 0.5, 0.8), 0.7)
+	_print_mat = Decor.flat(Color(0.1, 0.15, 0.26))
 	_build_decor()
 
 	# Fissures sous les pas : un disque plat avec un shader.
@@ -129,10 +129,10 @@ func _draw_tracks(a: Vector3, b: Vector3) -> void:
 
 
 func _footprint(pos: Vector3, dir: Vector3) -> void:
-	var side := Vector3(-dir.z, 0, dir.x) * 0.09 * _print_side
+	var side := Vector3(-dir.z, 0, dir.x) * 0.14 * _print_side
 	_print_side = -_print_side
 	Decor.mesh(self, Decor.sphere_mesh(1.0, 6, 3), pos + side + Vector3(0, 0.14, 0), _print_mat,
-			Vector3(0, atan2(dir.x, dir.z), 0), Vector3(0.08, 0.015, 0.12), false)
+			Vector3(0, atan2(dir.x, dir.z), 0), Vector3(0.11, 0.03, 0.17), false)
 
 
 # ---------------------------------------------------------------- Décor
