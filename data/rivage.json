@@ -15,7 +15,11 @@
     { "id": "baie",      "etape": 10, "nom": "La baie gelée",          "rect": [-20, -70, 28, -6],  "depart": [18, -10],  "sol": [0.6, 0.76, 0.92] },
     { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
   ],
-  "dangers": [
-    { "_aide": "Glace fine provisoire, pour tester les échecs. Sera remplacée par la vraie glace qui craque (étape 1).", "type": "glace_fine", "rect": [6, 70, 14, 78] }
-  ]
+  "dangers": [],
+  "banquise": {
+    "_aide": "Étape 1. Chemin du rongeur : les points [x, z] qu'il suit, du réveil jusqu'au cimetière d'épaves. La glace ne tient qu'à « largeur » mètres de ses traces ; ailleurs elle cède au bout de « temps_rupture » secondes.",
+    "chemin": [[0, 86], [3, 82], [5, 78], [2, 74], [-3, 72], [-5, 67], [-2, 63], [-2, 57]],
+    "largeur": 2.2,
+    "temps_rupture": 1.4
+  }
 }

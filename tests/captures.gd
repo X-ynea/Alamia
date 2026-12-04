@@ -32,6 +32,19 @@ func _run() -> void:
 	await _shot("2-reveil")
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
+	# Le rongeur et ses traces, puis l'Âme hors des traces (fissures).
+	var bq = ch.banquise
+	for k in 3:
+		var t: Vector3 = bq.path[bq.rongeur.index]
+		ch.player.global_position = Vector3(t.x, 0.1, t.z)
+		await _wait(1.2)
+	await _shot("2-rongeur")
+	var off: Vector3 = ch.player.global_position + Vector3(4.5, 0, 0)
+	ch.player.global_position = off
+	await _wait(0.25)
+	await _shot("2-fissures")
+	while ch.busy or ch.ui.busy or bq.crack > 0.0:
+		await get_tree().process_frame
 	for id in ["banquise", "epaves", "village", "gardien", "port", "baie"]:
 		ch._place_at_zone(id)
 		await _wait(1.2)

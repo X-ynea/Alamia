@@ -34,6 +34,22 @@ func _run() -> void:
 	_check(GameState.has_save(), "Partie enregistrée")
 	_check(GameState.flags.get("reveil_vu", false), "Réveil noté dans la sauvegarde")
 
+	print("[test] Banquise : suivre le rongeur…")
+	var bq: Banquise = ch.banquise
+	_check(bq.rongeur != null and bq.path.size() >= 2, "Rongeur et chemin en place")
+	var start_fail: int = ch.failures
+	var guard := 0
+	while not bq.rongeur.at_end() and guard < 4000:
+		guard += 1
+		# L'Âme marche sur les traces, juste derrière le rongeur.
+		var target: Vector3 = bq.path[bq.rongeur.index]
+		ch.player.global_position = Vector3(target.x, 0.1, target.z)
+		await get_tree().physics_frame
+	_check(bq.rongeur.at_end(), "Le rongeur a mené l'Âme jusqu'au bout")
+	_check(ch.failures == start_fail, "Aucune chute en suivant les traces")
+	_check(GameState.flags.get("banquise_finie", false), "Banquise finie (sauvegarde)")
+	_check(bq.is_safe(bq.path[3]) and not bq.is_safe(Vector3(15, 0, 90)), "Traces sûres, glace ailleurs fragile")
+
 	print("[test] Parcours des sous-zones…")
 	for z in Textes.rivage().get("sous_zones", []):
 		var p: Array = z["depart"]
@@ -43,15 +59,18 @@ func _run() -> void:
 		_check(ch.zone_id == z["id"], "Sous-zone reconnue : " + z["nom"])
 		_check(GameState.zone == z["id"], "Sauvegarde à jour : " + z["id"])
 
-	print("[test] Échec sur la glace fine…")
+	print("[test] Échec : la glace cède hors des traces…")
 	var b: Array = Textes.rivage()["sous_zones"][0]["depart"]
 	ch.player.global_position = Vector3(b[0], 0.1, b[1])
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var d: Array = Textes.rivage()["dangers"][0]["rect"]
-	ch.player.global_position = Vector3((d[0] + d[2]) * 0.5, 0.1, (d[1] + d[3]) * 0.5)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	ch.player.global_position = Vector3(15, 0.1, 90)
+	var waited := 0
+	while not ch.busy and waited < 600:
+		waited += 1
+		ch.player.global_position = Vector3(15, 0.1, 90)
+		await get_tree().physics_frame
+	_check(bq.crack == 0.0 or ch.busy, "Fissures puis rupture")
 	_check(ch.busy, "Échec déclenché")
 	await _wait_idle()
 	_check(ch.failures == 1, "Un échec compté")

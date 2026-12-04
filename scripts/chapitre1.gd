@@ -19,6 +19,8 @@ var touch: TouchControls
 var music: AudioStreamPlayer
 var wind: AudioStreamPlayer
 var world: Node3D
+var banquise: Banquise
+var snow_fx: CPUParticles3D
 
 var cam_offset := Vector3(14, 16, 14)
 var zones: Array = []            # sous-zones de data/rivage.json
@@ -38,6 +40,10 @@ func _ready() -> void:
 	_build_greybox()
 	_spawn_player()
 	_build_camera()
+	_build_atmosphere()
+	banquise = Banquise.new()
+	world.add_child(banquise)
+	banquise.setup(self)
 	_build_audio()
 	ui = GameUI.new()
 	add_child(ui)
@@ -222,15 +228,26 @@ func _rect_center(r: Array) -> Vector3:
 
 
 func _build_greybox() -> void:
-	# Sol général (mer gelée), puis une dalle par sous-zone, un peu surélevée.
-	_box(Vector3(220, 1, 220), Vector3(10, -0.6, 10), _mat(Color(0.16, 0.3, 0.46)), true)
+	# Mer libre autour du Rivage (on ne peut pas y aller : voir is_walkable).
+	var sea := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(260, 260)
+	sea.mesh = plane
+	sea.material_override = Decor.water()
+	sea.position = Vector3(10, -0.35, 10)
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(sea)
+	_box(Vector3(260, 1, 260), Vector3(10, -1.2, 10), _mat(Color(0.05, 0.1, 0.18)), true)
+	# Chaque sous-zone : une dalle de neige ou de glace épaisse, au ras de l'eau.
 	var height := 0.0
 	for z in zones:
 		var r: Array = z["rect"]
 		var c: Array = z["sol"]
 		height += 0.002  # évite le scintillement entre dalles qui se chevauchent
-		var size := Vector3(r[2] - r[0], 0.2, r[3] - r[1])
-		_box(size, _rect_center(r) + Vector3(0, -0.1 + height, 0), _mat(Color(c[0], c[1], c[2]) * 0.72), false)
+		var size := Vector3(r[2] - r[0], 1.2, r[3] - r[1])
+		var ice := 1.0 if z["id"] in ["banquise", "baie", "porte"] else 0.0
+		_box(size, _rect_center(r) + Vector3(0, -0.5 + height, 0), Decor.snow(Color(c[0], c[1], c[2]) * 0.9, ice), true)
+	_build_shorelines()
 	# Murs des intérieurs (maison du Gardien), avec une ouverture pour la porte.
 	for z in zones:
 		if z.get("interieur", false):
@@ -243,6 +260,72 @@ func _build_greybox() -> void:
 	for b in [[Vector3(220, 6, 1), Vector3(10, 3, 110)], [Vector3(220, 6, 1), Vector3(10, 3, -90)],
 			[Vector3(1, 6, 220), Vector3(-90, 3, 10)], [Vector3(1, 6, 220), Vector3(110, 3, 10)]]:
 		_box(b[0], b[1], _mat(Color(0.6, 0.66, 0.75)), true)
+
+
+## Bords irréguliers : des blocs de neige et de glace le long des rives,
+## là où une sous-zone donne sur l'eau (pas entre deux sous-zones).
+func _build_shorelines() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var snow := Decor.snow(Color(0.82, 0.87, 0.94), 0.0, 0.08)
+	var ice := Decor.snow(Color(0.58, 0.74, 0.9), 1.0, 0.08)
+	for z in zones:
+		if z.get("interieur", false):
+			continue
+		var r: Array = z["rect"]
+		var edges := [
+			[Vector2(r[0], r[1]), Vector2(r[2], r[1]), Vector2(0, -1)],
+			[Vector2(r[0], r[3]), Vector2(r[2], r[3]), Vector2(0, 1)],
+			[Vector2(r[0], r[1]), Vector2(r[0], r[3]), Vector2(-1, 0)],
+			[Vector2(r[2], r[1]), Vector2(r[2], r[3]), Vector2(1, 0)],
+		]
+		for e in edges:
+			var a: Vector2 = e[0]
+			var b: Vector2 = e[1]
+			var out: Vector2 = e[2]
+			var n := int(a.distance_to(b) / 2.2)
+			for k in n + 1:
+				var p := a.lerp(b, float(k) / max(n, 1))
+				var probe := p + out * 1.0
+				if is_walkable(Vector3(probe.x, 0, probe.y)):
+					continue  # bord partagé avec une autre sous-zone
+				var q := p + out * rng.randf_range(0.2, 0.9)
+				var c := Decor.chunk(world, Vector3(q.x, -0.1, q.y), rng.randf_range(0.6, 1.4), ice if rng.randf() < 0.45 else snow, rng)
+				c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _build_atmosphere() -> void:
+	# Neige qui souffle vers le nord, vers le Nœud (l'appel de Tav).
+	snow_fx = CPUParticles3D.new()
+	snow_fx.amount = 500
+	snow_fx.lifetime = 6.0
+	snow_fx.preprocess = 6.0
+	snow_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	snow_fx.emission_box_extents = Vector3(20, 4, 20)
+	snow_fx.direction = Vector3(0.1, -0.35, -1.0)
+	snow_fx.spread = 12.0
+	snow_fx.initial_velocity_min = 1.5
+	snow_fx.initial_velocity_max = 3.0
+	snow_fx.gravity = Vector3(0, -0.4, 0)
+	var flake := SphereMesh.new()
+	flake.radius = 0.035
+	flake.height = 0.07
+	flake.radial_segments = 4
+	flake.rings = 2
+	flake.material = Decor.glow(Color(0.95, 0.97, 1.0), 0.4)
+	snow_fx.mesh = flake
+	add_child(snow_fx)
+	# Bords de l'écran légèrement assombris.
+	var layer := CanvasLayer.new()
+	layer.layer = 1
+	var vignette := ColorRect.new()
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vm := ShaderMaterial.new()
+	vm.shader = load("res://shaders/vignette.gdshader")
+	vignette.material = vm
+	layer.add_child(vignette)
+	add_child(layer)
 
 
 ## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.
@@ -312,6 +395,8 @@ func _snap_camera() -> void:
 func _process(delta: float) -> void:
 	if camera and player:
 		camera.global_position = camera.global_position.lerp(player.global_position + cam_offset, 1.0 - exp(-delta * 5.0))
+	if snow_fx and player:
+		snow_fx.global_position = player.global_position + Vector3(0, 5, 6)
 	if busy or player == null:
 		return
 	var here := zone_at(player.global_position)
@@ -419,6 +504,7 @@ func _intro() -> void:
 	for line in Textes.tav("reveil"):
 		await ui.say("Voix", line, TAV_VOICE)
 	await ui.say("Voix", Textes.tav("premier_ordre"), TAV_VOICE)
+	ui.toast(str(Textes.data().get("aide", {}).get("banquise", "")))
 	GameState.flags["reveil_vu"] = true
 	GameState.save()
 	busy = false

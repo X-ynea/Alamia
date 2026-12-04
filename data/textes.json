@@ -7,6 +7,10 @@
     "peuple": "la Lueur",
     "vrai_nom": "Aël"
   },
+  "aide": {
+    "_aide": "Petites indications affichées en haut de l'écran (tutoriel).",
+    "banquise": "Suis le rongeur : la glace ne tient que sur ses traces."
+  },
   "tav": {
     "reveil": [
       "… Tu m'entends ?",
