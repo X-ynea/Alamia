@@ -5,7 +5,7 @@ shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float center = 0.55;
 uniform float sharp_band = 0.2;
-uniform float strength = 2.4;
+uniform float strength = 1.7;
 
 void fragment() {
 	float d = abs(SCREEN_UV.y - center);

@@ -85,8 +85,8 @@ void fragment() {
 	// Veines de givre (sur le dessus seulement) : elles pulsent vers le Nœud.
 	if (veins > 0.0) {
 		float top = smoothstep(0.7, 0.9, world_normal.y);
-		float line = 1.0 - smoothstep(0.0, 0.02, abs(fbm(p * 0.16 + vec2(3.1, 7.7)) - 0.5));
-		line *= smoothstep(0.35, 0.6, fbm(p * 0.05));
+		float line = 1.0 - smoothstep(0.0, 0.012, abs(fbm(p * 0.16 + vec2(3.1, 7.7)) - 0.5));
+		line *= smoothstep(0.55, 0.7, fbm(p * 0.05)) * (1.0 - 0.6 * ice);
 		float d = length(p - node_pos);
 		float pulse = pow(0.5 + 0.5 * sin(d * 0.35 + TIME * 1.6), 6.0);
 		vec3 frost = vec3(0.35, 0.72, 1.0) * line * (0.12 + 0.8 * pulse);

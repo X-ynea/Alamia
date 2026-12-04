@@ -224,7 +224,7 @@ func _build_decor() -> void:
 			Decor.rock(self, p, _rng.randf_range(0.4, 0.9), _rng)
 		else:
 			for t in _rng.randi_range(1, 3):
-				Decor.tuft(self, p + Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5)), _rng)
+				Decor.tuft(self, p + Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5)), _rng, _rng.randf_range(1.0, 1.6))
 	# Congères et éclats de glace.
 	for k in 18:
 		var p := _free_spot()

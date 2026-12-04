@@ -163,7 +163,7 @@ func _build_environment() -> void:
 	# Ombres froides (ambiance bleutée) contre un soleil bas, doré.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.6, 0.7, 0.92)
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.3
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	env.glow_enabled = true
@@ -171,15 +171,15 @@ func _build_environment() -> void:
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
-	env.fog_density = 0.004
+	env.fog_density = 0.0018
 	env.fog_light_color = Color(0.86, 0.84, 0.92)
 	# Version ordinateur (Forward+) : ombres de contact et couleurs un peu plus franches.
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 1.6
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.14
+	env.adjustment_saturation = 1.18
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -188,7 +188,7 @@ func _build_environment() -> void:
 	sun.shadow_blur = 1.5
 	sun.rotation_degrees = Vector3(-34, 38, 0)
 	sun.light_color = Color(1.0, 0.86, 0.72)
-	sun.light_energy = 0.95
+	sun.light_energy = 1.2
 	add_child(sun)
 	# Lumière de rebond froide, venue du ciel de l'autre côté.
 	var fill := DirectionalLight3D.new()
@@ -403,21 +403,25 @@ func _build_atmosphere() -> void:
 func _scatter_props() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5151
+	var drift_mat := Decor.snow(Color(0.7, 0.76, 0.87), 0.0, 0.14, 1.0)
 	for z in zones:
 		if z["id"] in ["banquise", "epaves", "gardien", "filets", "sentier"] or z.get("interieur", false):
 			continue
 		var r: Array = z["rect"]
 		var area: float = (r[2] - r[0]) * (r[3] - r[1])
 		var d: Array = z["depart"]
-		for k in int(area / 22.0):
+		for k in int(area / 14.0):
 			var p := Vector3(rng.randf_range(r[0] + 1.0, r[2] - 1.0), 0.1, rng.randf_range(r[1] + 1.0, r[3] - 1.0))
 			if Vector2(p.x - d[0], p.z - d[1]).length() < 3.0 or zone_at(p) != z["id"]:
 				continue
-			if rng.randf() < 0.35:
+			var roll := rng.randf()
+			if roll < 0.3:
 				Decor.rock(world, p, rng.randf_range(0.4, 1.0), rng)
+			elif roll < 0.5:
+				Decor.drift(world, p, rng.randf_range(0.6, 1.3), drift_mat, rng)
 			else:
-				for t in rng.randi_range(1, 3):
-					Decor.tuft(world, p + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6)), rng)
+				for t in rng.randi_range(2, 5):
+					Decor.tuft(world, p + Vector3(rng.randf_range(-0.7, 0.7), 0, rng.randf_range(-0.7, 0.7)), rng, rng.randf_range(1.0, 1.6))
 
 
 ## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.
