@@ -107,9 +107,9 @@ func _run() -> void:
 	_check(ch.zone_id == "epaves" and ch.player.can_move, "Retour au début du cimetière")
 
 	# Le bloc frappe l'Âme qui reste à sa portée.
-	for b in ep.boules:
-		b.set_process(false)
-		b.reset()
+	for bl in ep.boules:
+		bl.set_process(false)
+		bl.reset()
 	f0 = ch.failures
 	waited = 0
 	while not ch.busy and waited < 600:
@@ -136,8 +136,8 @@ func _run() -> void:
 		await get_tree().physics_frame
 	_check(ch.failures == f0 and not ch.busy, "Passage réussi pendant que le bloc se reprend")
 	_check(ch.player.global_position.z < 43.0, "L'Âme est de l'autre côté de la barrière")
-	for b in ep.boules:
-		b.set_process(true)
+	for bl in ep.boules:
+		bl.set_process(true)
 
 	# L'écho de la pêcheuse.
 	await _go(ep.echo.global_position + Vector3(0.9, 0.1, 0.0))
