@@ -70,7 +70,8 @@ func _run() -> void:
 		waited += 1
 		ch.player.global_position = Vector3(15, 0.1, 90)
 		await get_tree().physics_frame
-	_check(bq.crack == 0.0 or ch.busy, "Fissures puis rupture")
+	_check(ch.busy, "La glace a cédé")
+	_check(bq._cracks.size() > 0, "Les fissures restent sur la glace")
 	_check(ch.busy, "Échec déclenché")
 	await _wait_idle()
 	_check(ch.failures == 1, "Un échec compté")

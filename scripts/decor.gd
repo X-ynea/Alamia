@@ -7,12 +7,13 @@ const SNOW_SHADER := preload("res://shaders/snow.gdshader")
 const WATER_SHADER := preload("res://shaders/water.gdshader")
 
 
-static func snow(color: Color, ice := 0.0, variation := 0.12) -> ShaderMaterial:
+static func snow(color: Color, ice := 0.0, variation := 0.12, ripples := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SNOW_SHADER
 	m.set_shader_parameter("base_color", color)
 	m.set_shader_parameter("ice", ice)
 	m.set_shader_parameter("variation", variation)
+	m.set_shader_parameter("ripples", ripples)
 	return m
 
 

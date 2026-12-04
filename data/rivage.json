@@ -17,9 +17,9 @@
   ],
   "dangers": [],
   "banquise": {
-    "_aide": "Étape 1. Chemin du rongeur : les points [x, z] qu'il suit, du réveil jusqu'au cimetière d'épaves. La glace ne tient qu'à « largeur » mètres de ses traces ; ailleurs elle cède au bout de « temps_rupture » secondes.",
+    "_aide": "Étape 1. Chemin du rongeur : les points [x, z] qu'il suit, du réveil jusqu'au cimetière d'épaves. La glace ne tient qu'à « largeur » mètres de ses traces ; ailleurs elle se fend sous les pas (les fissures restent) et cède au bout de « temps_rupture » secondes passées hors des traces (le compteur redescend quand l'Âme revient sur le chemin).",
     "chemin": [[0, 86], [3, 82], [5, 78], [2, 74], [-3, 72], [-5, 67], [-2, 63], [-2, 57]],
     "largeur": 2.2,
-    "temps_rupture": 1.4
+    "temps_rupture": 2.4
   }
 }

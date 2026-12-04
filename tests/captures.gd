@@ -39,9 +39,11 @@ func _run() -> void:
 		ch.player.global_position = Vector3(t.x, 0.1, t.z)
 		await _wait(1.2)
 	await _shot("2-rongeur")
-	var off: Vector3 = ch.player.global_position + Vector3(4.5, 0, 0)
-	ch.player.global_position = off
-	await _wait(0.25)
+	# L'Âme s'écarte des traces en marchant : les fissures restent derrière elle.
+	var off: Vector3 = ch.player.global_position + Vector3(3.5, 0, 0)
+	for k in 4:
+		ch.player.global_position = off + Vector3(0.0, 0, -1.3 * k)
+		await _wait(0.12)
 	await _shot("2-fissures")
 	while ch.busy or ch.ui.busy or bq.crack > 0.0:
 		await get_tree().process_frame

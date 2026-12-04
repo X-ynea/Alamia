@@ -20,6 +20,7 @@ var _visual: Node3D
 ## Optionnel : fonction (Vector3) -> bool qui dit si l'on peut marcher à cet endroit
 ## (sinon Aël s'arrête au bord, par exemple au bord de l'eau).
 var walkable: Callable
+var _falling := false
 var _heart_mat: StandardMaterial3D
 var _light: OmniLight3D
 var _halo: MeshInstance3D
@@ -170,7 +171,8 @@ func _physics_process(delta: float) -> void:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(dir.x, dir.z), 12.0 * delta)
 
 	# Petit flottement : Aël ne marche pas tout à fait.
-	_visual.position.y = 0.05 + sin(Time.get_ticks_msec() / 400.0) * 0.04
+	if not _falling:
+		_visual.position.y = 0.05 + sin(Time.get_ticks_msec() / 400.0) * 0.04
 
 	_update_target()
 
@@ -202,8 +204,21 @@ func play_death() -> void:
 	await t.finished
 
 
+## Chute dans l'eau quand la glace cède : l'Âme s'enfonce et s'éteint.
+func play_fall() -> void:
+	_falling = true
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_visual, "position:y", -1.6, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(_visual, "scale", Vector3(0.7, 0.7, 0.7), 0.8)
+	t.tween_property(_light, "light_energy", 0.0, 0.8)
+	t.tween_property(_heart_mat, "emission_energy_multiplier", 0.0, 0.8)
+	await t.finished
+
+
 ## L'Âme réapparaît, intacte.
 func revive() -> void:
+	_falling = false
+	_visual.position.y = 0.05
 	_visual.scale = Vector3.ONE
 	_light.light_energy = 0.6 + power * 0.6
 	_heart_mat.emission_energy_multiplier = 1.0 + power * 1.5

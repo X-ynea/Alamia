@@ -12,10 +12,12 @@ var path: Array = []            # chemin du rongeur (Vector3)
 var width := 2.2                # demi-largeur de la bande sûre autour des traces
 var break_time := 1.4           # secondes hors des traces avant que la glace cède
 var rongeur: Rongeur
-var crack := 0.0                # 0 = intacte, 1 = elle cède
+var stress := 0.0               # 0 = intacte, 1 = elle cède sous l'Âme
+const MAX_CRACKS := 80
 
-var _crack_mesh: MeshInstance3D
-var _crack_mat: ShaderMaterial
+var _cracks: Array = []         # fissures laissées sur la glace : {mesh, mat, pos, amount}
+var _current: Dictionary = {}   # fissure sous l'Âme en ce moment
+var _crack_shader: Shader
 var _tracks_len := 0.0          # longueur déjà tracée du chemin
 var _last_print := Vector3.INF
 var _print_side := 1.0
@@ -35,13 +37,7 @@ func setup(chapter: Node) -> void:
 	_print_mat = Decor.flat(Color(0.1, 0.15, 0.26))
 	_build_decor()
 
-	# Fissures sous les pas : un disque plat avec un shader.
-	_crack_mat = ShaderMaterial.new()
-	_crack_mat.shader = load("res://shaders/crack.gdshader")
-	var q := QuadMesh.new()
-	q.size = Vector2(4.5, 4.5)
-	_crack_mesh = Decor.mesh(self, q, Vector3.ZERO, _crack_mat, Vector3(-PI / 2.0, 0, 0), Vector3.ONE, false)
-	_crack_mesh.visible = false
+	_crack_shader = load("res://shaders/crack.gdshader")
 
 	rongeur = Rongeur.new()
 	add_child(rongeur)
@@ -83,27 +79,88 @@ func is_safe(pos: Vector3) -> bool:
 	return distance_to_tracks(pos) <= width
 
 
+## Hors des traces, la glace se fend là où l'Âme marche ; les fissures restent
+## sur la glace et grossissent tant que l'Âme ne revient pas sur le chemin,
+## jusqu'à ce que la glace cède.
 func _physics_process(delta: float) -> void:
 	if ch == null or ch.zone_id != ZONE or ch.busy or not ch.player.can_move:
-		_set_crack(maxf(0.0, crack - delta * 2.0))
 		return
 	var pos: Vector3 = ch.player.global_position
+	pos.y = 0.0
 	if is_safe(pos):
-		_set_crack(maxf(0.0, crack - delta * 2.0))
-	else:
-		if crack == 0.0:
-			_crack_mesh.global_position = Vector3(pos.x, 0.12, pos.z)
-			_crack_mat.set_shader_parameter("seed", _rng.randf() * 100.0)
-		_set_crack(crack + delta / break_time)
-		if crack >= 1.0:
-			_set_crack(0.0)
-			ch.fail()
+		stress = maxf(0.0, stress - delta * 0.6)
+		_current = {}
+		return
+	stress = minf(1.0, stress + delta / break_time)
+	if _current.is_empty() or pos.distance_to(_current["pos"]) > 1.1:
+		_current = _new_crack(pos)
+	_grow(_current, stress)
+	if stress >= 1.0:
+		_break_ice(_current)
 
 
-func _set_crack(v: float) -> void:
-	crack = v
-	_crack_mesh.visible = crack > 0.0
-	_crack_mat.set_shader_parameter("amount", crack)
+## Profondeur des fissures sous l'Âme (pour les tests et les captures).
+var crack: float:
+	get:
+		return stress
+
+
+func _new_crack(pos: Vector3) -> Dictionary:
+	var mat := ShaderMaterial.new()
+	mat.shader = _crack_shader
+	mat.set_shader_parameter("seed", _rng.randf() * 100.0)
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 1.0)
+	var mi := Decor.mesh(self, q, Vector3(pos.x, 0.115 + 0.0004 * _cracks.size(), pos.z), mat,
+			Vector3(-PI / 2.0, _rng.randf() * TAU, 0), Vector3.ONE, false)
+	var c := {"mesh": mi, "mat": mat, "pos": pos, "amount": 0.0}
+	_cracks.append(c)
+	if _cracks.size() > MAX_CRACKS:
+		var old: Dictionary = _cracks.pop_front()
+		old["mesh"].queue_free()
+	return c
+
+
+func _grow(c: Dictionary, amount: float) -> void:
+	if amount <= c["amount"]:
+		return
+	c["amount"] = amount
+	c["mat"].set_shader_parameter("amount", amount)
+	var size := lerpf(1.4, 4.2, amount)
+	c["mesh"].scale = Vector3(size, size, size)
+
+
+## La glace cède : un trou d'eau, une éclaboussure, l'Âme tombe.
+func _break_ice(c: Dictionary) -> void:
+	c["mat"].set_shader_parameter("broken", 1.0)
+	_splash(c["pos"])
+	stress = 0.0
+	_current = {}
+	ch.fail("chute")
+
+
+func _splash(pos: Vector3) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = 40
+	p.lifetime = 1.1
+	p.explosiveness = 0.95
+	p.direction = Vector3.UP
+	p.spread = 35.0
+	p.initial_velocity_min = 2.5
+	p.initial_velocity_max = 5.0
+	p.gravity = Vector3(0, -12, 0)
+	var drop := SphereMesh.new()
+	drop.radius = 0.06
+	drop.height = 0.12
+	drop.radial_segments = 4
+	drop.rings = 2
+	drop.material = Decor.glow(Color(0.75, 0.88, 1.0), 0.3)
+	p.mesh = drop
+	p.position = pos + Vector3(0, 0.2, 0)
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(p.queue_free)
 
 
 func _on_rongeur_moved(pos: Vector3) -> void:
@@ -140,7 +197,7 @@ func _footprint(pos: Vector3, dir: Vector3) -> void:
 func _build_decor() -> void:
 	var zone: Dictionary = ch.zone_data(ZONE)
 	var r: Array = zone["rect"]
-	var snow := Decor.snow(Color(0.62, 0.7, 0.82), 0.0, 0.14)
+	var snow := Decor.snow(Color(0.68, 0.75, 0.86), 0.0, 0.14, 1.0)
 	var ice := Decor.snow(Color(0.55, 0.72, 0.88), 1.0, 0.08)
 	var dark_ice := Decor.flat(Color(0.5, 0.66, 0.82, 0.9), 0.3)
 

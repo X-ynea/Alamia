@@ -471,13 +471,17 @@ func _enter_zone(id: String, announce: bool) -> void:
 
 ## Aël échoue : Tav hurle sa déception, fondu au blanc, retour au début
 ## de la sous-zone.
-func fail() -> void:
+## `kind` : « mort » (l'Âme s'effondre) ou « chute » (elle tombe dans l'eau).
+func fail(kind := "mort") -> void:
 	if busy:
 		return
 	busy = true
 	failures += 1
 	player.can_move = false
-	await player.play_death()
+	if kind == "chute":
+		await player.play_fall()
+	else:
+		await player.play_death()
 	# Un seul reproche à chaque fois, en faisant tourner la liste.
 	var lines: Array = Textes.tav("echec")
 	if not lines.is_empty():
