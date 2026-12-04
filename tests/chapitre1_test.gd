@@ -160,12 +160,23 @@ func _run() -> void:
 	for k in ["pecheuse", "vieil_homme", "gardien", "rameuse"]:
 		GameState.flags["echo_" + k] = true
 	var enfant: EchoStatue = ch.echos["enfant"]
+	_check(not enfant.is_found(), "L'enfant est invisible tant qu'on ne l'a pas trouvé")
+	await _go(Vector3(11.8, 0.1, 11.6))
+	for k in 5:
+		await get_tree().physics_frame
+	_check(ch.zone_id == "village" and enfant.whispers == 1, "Depuis le village, on entend son murmure")
+	_check(not enfant.is_found() and ch.player.current_target != enfant.interactable, "… sans pouvoir le voir ni le toucher")
 	await _go(enfant.global_position + Vector3(0, 0.1, -1.0))
+	for k in 5:
+		await get_tree().physics_frame
 	_check(ch.zone_id == "filets", "Dans le coin des filets")
+	_check(enfant.is_found() and GameState.flags.get("trouve_enfant", false), "La statue apparaît dans la cachette")
 	_check(ch.player.current_target == enfant.interactable, "L'enfant est à portée")
 	enfant.interactable.interact()
 	await _wait_idle()
 	_check(GameState.flags.get("echo_enfant", false), "Écho de l'enfant entendu")
+	_check(GameState.heard.size() == 1 and GameState.heard[0]["texte"] == "pas regarder", "« pas regarder » noté dans le carnet")
+	_check("pas regarder" in ch.carnet.plain_text(), "Le carnet affiche « pas regarder »")
 	_check(GameState.flags.get("cinq_echos_vu", false), "Les cinq échos : Tav a réagi")
 
 	print("[test] Eau et maison du Gardien…")

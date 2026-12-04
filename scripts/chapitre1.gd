@@ -51,8 +51,8 @@ func _ready() -> void:
 	epaves = Epaves.new()
 	world.add_child(epaves)
 	epaves.setup(self, banquise.rongeur)
-	if epaves.echo:
-		echos[epaves.echo.id] = epaves.echo.get_parent()
+	if epaves.echo_statue:
+		echos[epaves.echo_statue.id] = epaves.echo_statue
 	for d in Textes.rivage().get("echos", {}).get("liste", []):
 		var statue := EchoStatue.new()
 		world.add_child(statue)
@@ -66,6 +66,7 @@ func _ready() -> void:
 	carnet.known_words = GameState.words
 	carnet.read = GameState.read
 	carnet.heard_tav = GameState.heard_tav
+	carnet.heard = GameState.heard
 	carnet.flags = GameState.flags
 	carnet.map.zones = zones
 	carnet.map.visited = GameState.visited
@@ -266,6 +267,8 @@ func _build_greybox() -> void:
 	for z in zones:
 		if z.get("interieur", false):
 			_build_walls(z)
+		if z.get("galets", false):
+			_build_pebbles(z)
 		for c in z.get("clotures", []):
 			_build_net(Vector2(c[0], c[1]), Vector2(c[2], c[3]))
 	# Dangers provisoires (glace fine) en bleu sombre.
@@ -376,6 +379,27 @@ func _build_walls(z: Dictionary) -> void:
 			_wall_segment(a, b, wall)
 
 
+## Galets : un sol de petits cailloux sombres, et des blocs de glace sur le
+## bord côté mer, pour que le sentier ressemble à un bout de rivage.
+func _build_pebbles(z: Dictionary) -> void:
+	var r: Array = z["rect"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909
+	var stone := _mat(Color(0.36, 0.37, 0.42))
+	var stone2 := _mat(Color(0.46, 0.46, 0.5))
+	var area: float = (r[2] - r[0]) * (r[3] - r[1])
+	for k in int(area * 2.5):
+		var m := MeshInstance3D.new()
+		m.mesh = Decor.sphere_mesh(1.0, 6, 3)
+		m.material_override = stone if rng.randf() < 0.6 else stone2
+		var s := rng.randf_range(0.06, 0.16)
+		m.scale = Vector3(s * rng.randf_range(1.0, 1.6), s * 0.45, s)
+		m.rotation.y = rng.randf() * TAU
+		m.position = Vector3(rng.randf_range(r[0], r[2]), 0.12, rng.randf_range(r[1], r[3]))
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		world.add_child(m)
+
+
 ## Filets de pêche gelés tendus entre des piquets : on ne les traverse pas.
 func _build_net(a: Vector2, b: Vector2) -> void:
 	var length := a.distance_to(b)
@@ -384,8 +408,8 @@ func _build_net(a: Vector2, b: Vector2) -> void:
 	var mid := (a + b) * 0.5
 	var along_x := absf(b.x - a.x) > absf(b.y - a.y)
 	var post := _mat(Color(0.33, 0.27, 0.22))
-	var net := Decor.flat(Color(0.3, 0.33, 0.38, 0.55), 0.9)
-	net.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var net := ShaderMaterial.new()
+	net.shader = load("res://shaders/net.gdshader")
 	var rope := _mat(Color(0.55, 0.5, 0.42))
 	# Collision invisible.
 	var body := StaticBody3D.new()
@@ -401,9 +425,21 @@ func _build_net(a: Vector2, b: Vector2) -> void:
 	for k in n + 1:
 		var p := a.lerp(b, float(k) / n)
 		_box(Vector3(0.12, 1.7, 0.12), Vector3(p.x, 0.85, p.y), post)
-	# Le filet (un peu affaissé), deux cordes, du givre en haut.
-	var sz := Vector3(length, 1.2, 0.03) if along_x else Vector3(0.03, 1.2, length)
-	_box(sz, Vector3(mid.x, 0.75, mid.y), net)
+	# Deux épaisseurs de filet (un mur de filets qu'on ne voit pas à travers
+	# d'un coup d'œil), des flotteurs de liège, deux cordes, du givre en haut.
+	for off in [-0.06, 0.06]:
+		var sz := Vector3(length, 1.5, 0.02) if along_x else Vector3(0.02, 1.5, length)
+		var o := Vector3(0, 0, off) if along_x else Vector3(off, 0, 0)
+		_box(sz, Vector3(mid.x, 0.8, mid.y) + o, net)
+	var cork := _mat(Color(0.62, 0.45, 0.28))
+	var floats := maxi(2, int(length / 0.7))
+	for k in floats:
+		var p := a.lerp(b, (k + 0.5) / floats)
+		var m := MeshInstance3D.new()
+		m.mesh = Decor.sphere_mesh(0.09, 6, 4)
+		m.material_override = cork
+		m.position = Vector3(p.x, 1.38 - 0.06 * (k % 2), p.y)
+		world.add_child(m)
 	for h in [1.4, 0.2]:
 		var rs := Vector3(length, 0.04, 0.04) if along_x else Vector3(0.04, 0.04, length)
 		_box(rs, Vector3(mid.x, h, mid.y), rope)

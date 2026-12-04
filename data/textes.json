@@ -23,11 +23,11 @@
     "echo": "Touche une statue pour entendre son écho."
   },
   "echos": {
-    "_aide": "Échos des statues : une phrase, sans changer d'époque. « qui » est le nom affiché.",
+    "_aide": "Échos des statues : une phrase, sans changer d'époque. « qui » est le nom affiché. Facultatif : « murmure » (bribes entendues de loin, pour une statue cachée), « carnet » (ce qui s'écrit dans le carnet, en langage courant, une fois l'écho entendu en entier) et « carnet_qui ».",
     "pecheuse": { "qui": "Une pêcheuse, harpon à la main", "texte": "L'étranger a raison. Ce soir, on ira au sanctuaire." },
     "vieil_homme": { "qui": "Un vieil homme, sur son seuil", "texte": "Si Tav le savait… Mais elle sait tout, non ?" },
     "gardien": { "qui": "Un Gardien de la Vertu, main levée", "texte": "Rentrez chez vous. La Vertu vous protège." },
-    "enfant": { "qui": "Un enfant, caché derrière des filets", "texte": "Maman a dit de ne pas regarder." },
+    "enfant": { "qui": "Un enfant, caché derrière des filets", "texte": "Maman nous a dit de pas regarder le monsieur.", "murmure": "Maman… pas… regarder…", "carnet": "pas regarder", "carnet_qui": "un enfant, derrière les filets" },
     "rameuse": { "qui": "Une femme, une rame à la main", "texte": "Pour une fois, c'est moi qui choisis." }
   },
   "tav": {

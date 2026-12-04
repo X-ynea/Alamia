@@ -8,6 +8,7 @@ const GLYPH_TAG := "[font name=%s size=%d]%s[/font]"
 var known_words: Array = []      # mots appris, dans l'ordre
 var read: Array = []             # inscriptions notées, dans l'ordre
 var heard_tav: Array = []        # inscriptions dont Tav a donné sa version
+var heard: Array = []            # paroles entendues à l'oral : {"texte", "qui"}
 var flags: Dictionary = {}       # événements du jeu (ex. « flash_ilo »)
 
 var _words_text: RichTextLabel
@@ -156,6 +157,10 @@ func refresh() -> void:
 	var w := ""
 	for word in known_words:
 		w += "%s    %s\n" % [_glyph(word, 64), Inscriptions.word_fr(word)]
+	if not heard.is_empty():
+		w += "\n[color=#a9bcd6]Entendu[/color]\n"
+		for h in heard:
+			w += "« %s »\n[color=#8896a8][i]%s[/i][/color]\n" % [h.get("texte", ""), h.get("qui", "")]
 	_words_text.text = w if w != "" else "[i][color=#8896a8]Aucun mot pour l'instant.[/color][/i]"
 
 	var t := ""

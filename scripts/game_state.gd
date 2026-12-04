@@ -10,6 +10,7 @@ var flags: Dictionary = {}        # événements du jeu (ex. « flash_ilo »)
 var words: Array = []             # mots appris (carnet)
 var read: Array = []              # inscriptions notées (carnet)
 var heard_tav: Array = []         # inscriptions lues par Tav (carnet)
+var heard: Array = []             # paroles entendues, en langage courant (carnet)
 var items: Array = []             # objets trouvés (ex. « piece_alkka »)
 var visited: Array = []           # lieux découverts (carte du carnet)
 
@@ -20,6 +21,7 @@ func reset() -> void:
 	words = []
 	read = []
 	heard_tav = []
+	heard = []
 	items = []
 	visited = []
 
@@ -33,7 +35,7 @@ func to_dict() -> Dictionary:
 		"version": VERSION,
 		"zone": zone,
 		"flags": flags,
-		"carnet": {"mots": words, "lues": read, "tav": heard_tav},
+		"carnet": {"mots": words, "lues": read, "tav": heard_tav, "paroles": heard},
 		"objets": items,
 		"lieux": visited,
 	}
@@ -64,6 +66,7 @@ func load_save() -> bool:
 	words = c.get("mots", [])
 	read = c.get("lues", [])
 	heard_tav = c.get("tav", [])
+	heard = c.get("paroles", [])
 	items = d.get("objets", [])
 	visited = d.get("lieux", [])
 	return true

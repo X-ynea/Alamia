@@ -12,6 +12,7 @@ var data: Dictionary            # data/rivage.json → « epaves »
 var bloc: BlocGriffes
 var boules: Array = []
 var echo: Interactable
+var echo_statue: EchoStatue
 var rongeur: Rongeur            # le rongeur de la banquise, devenu compagnon
 
 var _trail: Array = []          # derniers pas de l'Âme (le rongeur la suit)
@@ -136,6 +137,7 @@ func _build_echo() -> void:
 	add_child(statue)
 	statue.setup(ch, e)
 	echo = statue.interactable
+	echo_statue = statue
 
 
 # ---------------------------------------------------------------- Décor

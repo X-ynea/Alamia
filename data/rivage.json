@@ -13,16 +13,16 @@
     { "id": "greve",     "etape": 9,  "nom": "La grève collante",      "rect": [28, -40, 62, -6],   "depart": [30, -8],   "sol": [0.7, 0.66, 0.56] },
     { "id": "phare",     "etape": 9,  "nom": "Le phare",               "rect": [52, -56, 68, -40],  "depart": [58, -42],  "sol": [0.55, 0.58, 0.64] },
     { "id": "baie",      "etape": 10, "nom": "La baie gelée",          "rect": [-20, -70, 28, -6],  "depart": [18, -10],  "sol": [0.6, 0.76, 0.92] },
-    { "id": "sentier",   "etape": 8,  "nom": "Le sentier des filets",  "rect": [8, -1, 19, 3],      "depart": [17, 1],    "sol": [0.56, 0.56, 0.6] },
+    { "id": "sentier",   "etape": 8,  "nom": "Le sentier des filets",  "rect": [8, -1, 19, 3],      "depart": [17, 1],    "sol": [0.62, 0.68, 0.78], "galets": true },
     { "id": "filets",    "etape": 8,  "nom": "Le coin des filets",     "rect": [9, 3, 14.5, 10],    "depart": [11.5, 4],  "sol": [0.6, 0.62, 0.7],
       "clotures": [[9, 3.5, 9, 10], [9, 10, 14.5, 10], [14.5, 10, 14.5, 3.5]] },
     { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
   ],
   "dangers": [],
   "echos": {
-    "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",
+    "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. « cache » : la statue est invisible tant que l'Âme n'est pas entrée dans cette sous-zone ; de plus près que « portee_murmure » mètres, on entend son murmure et un halo pulse à sa place. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",
     "liste": [
-      { "id": "enfant", "pos": [11.8, 6.6], "rot": 3.1, "accroupi": true }
+      { "id": "enfant", "pos": [11.8, 6.6], "rot": 3.1, "accroupi": true, "cache": "filets", "portee_murmure": 5.5 }
     ]
   },
   "banquise": {
