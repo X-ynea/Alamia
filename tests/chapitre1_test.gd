@@ -112,7 +112,8 @@ func _run() -> void:
 	_check(space.intersect_ray(ray).is_empty(), "Le passage est libre à côté du bloc")
 	_check(ep.bloc.state == BlocGriffes.State.BURIED, "Le bloc dort sous la neige au loin")
 
-	# Une boule de neige éteint une flamme.
+	# Une boule de neige éteint une flamme (le bloc reste endormi pendant ce test).
+	ep.bloc.set_process(false)
 	var boule: BouleNeige = ep.boules[1]
 	_check(ch.flames == 5 and ch.flames_hud.flames == 5, "Cinq flammes bleues au départ")
 	waited = 0
@@ -138,6 +139,7 @@ func _run() -> void:
 	_check(ch.flames == 5, "Les flammes se rallument")
 
 	# Le bloc frappe l'Âme qui reste à sa portée.
+	ep.bloc.set_process(true)
 	for bl in ep.boules:
 		bl.set_process(false)
 		bl.reset()
