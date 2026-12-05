@@ -388,51 +388,124 @@ func _build_shorelines() -> void:
 			_shore_rect(r, rng, snow, ice, foam)
 
 
+## Côte d'une sous-zone : on fait le tour du rectangle (coins arrondis) et, là
+## où il donne sur l'eau, la rive avance d'une distance qui ondule (bruit). On
+## construit une seule surface : un rebord de neige, puis une falaise bosselée
+## qui descend sous la mer. Plus de blocs rectangulaires.
+const SHORE_STEP := 0.6
+
 func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Material, foam: Material) -> void:
-	var edges := [
-		[Vector2(r[0], r[1]), Vector2(r[2], r[1]), Vector2(0, -1)],
-		[Vector2(r[0], r[3]), Vector2(r[2], r[3]), Vector2(0, 1)],
-		[Vector2(r[0], r[1]), Vector2(r[0], r[3]), Vector2(-1, 0)],
-		[Vector2(r[2], r[1]), Vector2(r[2], r[3]), Vector2(1, 0)],
-	]
-	for e in edges:
-		var a: Vector2 = e[0]
-		var b: Vector2 = e[1]
-		var out: Vector2 = e[2]
-		var n := int(a.distance_to(b) / 2.2)
-		for k in n + 1:
-			var p := a.lerp(b, float(k) / max(n, 1))
-			var probe := p + out * 1.0
-			if is_walkable(Vector3(probe.x, 0, probe.y)):
-				continue  # bord partagé avec une autre sous-zone
-			# Avancées de terrain : la côte n'est plus une ligne droite.
-			if rng.randf() < 0.55:
-				var depth := rng.randf_range(0.5, 1.6)
-				var along := rng.randf_range(1.0, 2.8)
-				var top := 0.1 - rng.randf_range(0.0, 0.14)
-				var low := SEA_Y - 1.2
-				var size := Vector3(along, top - low, depth) if absf(out.y) > 0.5 else Vector3(depth, top - low, along)
-				var c := p + out * (depth * 0.5 - 0.05)
-				Decor.mesh(world, Decor.box_mesh(size), Vector3(c.x, (top + low) * 0.5, c.y), ground_mat,
-						Vector3(0, rng.randf_range(-0.12, 0.12), 0))
-				p += out * depth * 0.8
-			# Écume au pied de la falaise.
-			var fm := PlaneMesh.new()
-			fm.size = Vector2(2.4, 1.3)
-			var f := MeshInstance3D.new()
-			f.mesh = fm
-			f.material_override = foam
-			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			f.position = Vector3(p.x + out.x * 0.62, SEA_Y + 0.03, p.y + out.y * 0.62)
-			f.rotation.y = atan2(out.x, out.y)
-			world.add_child(f)
-			# Blocs de glace et rochers éboulés au pied (pas partout).
-			if rng.randf() < 0.55:
-				var q := p + out * rng.randf_range(0.3, 1.0)
-				var c := Decor.chunk(world, Vector3(q.x, SEA_Y - 0.3, q.y), rng.randf_range(0.7, 1.5), ice if rng.randf() < 0.5 else snow, rng)
-				c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			elif rng.randf() < 0.5:
-				Decor.rock(world, Vector3(p.x + out.x * 0.5, SEA_Y - 0.1, p.y + out.y * 0.5), rng.randf_range(0.5, 0.9), rng)
+	var x0: float = r[0]
+	var z0: float = r[1]
+	var x1: float = r[2]
+	var z1: float = r[3]
+	# Tour du rectangle : [point du bord, normale vers l'extérieur].
+	var corners := [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]
+	var normals := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
+	var pts: Array = []
+	for i in 4:
+		var a: Vector2 = corners[i]
+		var b: Vector2 = corners[(i + 1) % 4]
+		var n: Vector2 = normals[i]
+		var count := maxi(1, int(a.distance_to(b) / SHORE_STEP))
+		for k in count:
+			pts.append([a.lerp(b, float(k) / count), n])
+		# Coin : la normale tourne d'un quart de tour autour du coin.
+		var n2: Vector2 = normals[(i + 1) % 4]
+		for k in range(0, 5):
+			var t := float(k) / 4.0
+			pts.append([b, n.slerp(n2, t).normalized()])
+	var count_all := pts.size()
+	# Côté eau (1) ou côté d'une autre sous-zone (0), adouci le long du tour.
+	var water: Array = []
+	for e in pts:
+		var probe: Vector2 = e[0] + e[1] * 1.0
+		water.append(0.0 if is_walkable(Vector3(probe.x, 0, probe.y)) else 1.0)
+	var smooth: Array = []
+	for i in count_all:
+		var acc := 0.0
+		for k in range(-3, 4):
+			acc += water[(i + k + count_all) % count_all]
+		smooth.append(acc / 7.0)
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 0.12
+	var top := 0.1
+	var low := SEA_Y - 1.4
+	# Anneaux de la falaise : (avancée en plus, hauteur).
+	var rings: Array = []   # pour chaque point : [intérieur, rebord, lèvre, milieu, pied]
+	for i in count_all:
+		var p: Vector2 = pts[i][0]
+		var n: Vector2 = pts[i][1]
+		var w: float = smooth[i]
+		var d := w * (0.3 + 1.5 * (0.5 + 0.5 * noise.get_noise_2d(p.x, p.y)))
+		var bump := noise.get_noise_2d(p.x * 3.1 + 40.0, p.y * 3.1) * 0.35 * w
+		var o := p + n * d
+		rings.append([
+			Vector3(p.x, top, p.y),
+			Vector3(o.x, top - 0.02, o.y),
+			Vector3(o.x + n.x * 0.08, top - 0.22, o.y + n.y * 0.08),
+			Vector3(o.x + n.x * (0.12 + bump), (top + SEA_Y) * 0.5, o.y + n.y * (0.12 + bump)),
+			Vector3(o.x + n.x * (0.35 + bump * 0.5), low, o.y + n.y * (0.35 + bump * 0.5)),
+		])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in count_all:
+		var j := (i + 1) % count_all
+		if smooth[i] < 0.01 and smooth[j] < 0.01:
+			continue      # bord partagé avec une autre sous-zone : rien à construire
+		var ra: Array = rings[i]
+		var rb: Array = rings[j]
+		var out := Vector3(pts[i][1].x, 0, pts[i][1].y)
+		for k in 4:
+			var want := Vector3.UP if k == 0 else out
+			_shore_tri(st, ra[k], rb[k], rb[k + 1], want)
+			_shore_tri(st, ra[k], rb[k + 1], ra[k + 1], want)
+	st.generate_normals()
+	var mesh := st.commit()
+	if mesh.get_surface_count() > 0:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = ground_mat
+		world.add_child(mi)
+	# Écume, blocs de glace et rochers au pied de la falaise.
+	var since := 99.0
+	for i in count_all:
+		since += SHORE_STEP
+		if smooth[i] < 0.6 or since < 2.2:
+			continue
+		since = 0.0
+		var n: Vector2 = pts[i][1]
+		var q := Vector2(rings[i][3].x, rings[i][3].z)
+		var fm := PlaneMesh.new()
+		fm.size = Vector2(2.4, 1.3)
+		var f := MeshInstance3D.new()
+		f.mesh = fm
+		f.material_override = foam
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.position = Vector3(q.x + n.x * 0.55, SEA_Y + 0.03, q.y + n.y * 0.55)
+		f.rotation.y = atan2(n.x, n.y)
+		world.add_child(f)
+		if rng.randf() < 0.45:
+			var c2 := q + n * rng.randf_range(0.3, 1.0)
+			var c := Decor.chunk(world, Vector3(c2.x, SEA_Y - 0.3, c2.y), rng.randf_range(0.7, 1.5), ice if rng.randf() < 0.5 else snow, rng)
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif rng.randf() < 0.4:
+			Decor.rock(world, Vector3(q.x + n.x * 0.4, SEA_Y - 0.1, q.y + n.y * 0.4), rng.randf_range(0.5, 0.9), rng)
+
+
+## Un triangle tourné du bon côté (Godot : face avant dans le sens horaire).
+func _shore_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, want: Vector3) -> void:
+	var cr := (b - a).cross(c - a)
+	if cr.length_squared() < 1e-10:
+		return
+	if cr.dot(want) > 0.0:
+		var t := b
+		b = c
+		c = t
+	st.add_vertex(a)
+	st.add_vertex(b)
+	st.add_vertex(c)
 
 
 func _build_atmosphere() -> void:
