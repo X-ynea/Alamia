@@ -36,7 +36,7 @@ Un groupe de révoltés = plusieurs instances (poing_leve, marche, se_protege) c
 - noeud.glb (2,5 m) : le Nœud, pierre bleu-gris avec des fissures lumineuses (texture d'émission conservée).
 - glace_griffe.glb (bloc avec griffe, 1,5 m) et griffes_glace.glb (griffes seules).
 - rat.glb (0,5 m de long) : le rat Meshy, statique.
-- crabe_glace.glb (3 m de large, 1,2 m de haut) : le crabe géant, crabe de glace (texture recolorée au bleu de la glace, reliefs conservés). Statique, pinces vers l'avant (+Z dans Godot). Remplace crabe_noir.glb pour le crabe géant.
+- crabe_glace.glb (3 m de large, 1,2 m de haut) : le crabe géant, crabe de glace (texture recolorée en trois tons : carapace bleu acier à indigo, pointes givrées presque blanches, anciennes taches de lichen en cristaux turquoise, fissures bleu nuit ; voir tools/blender/crabe_tex.py). Statique, pinces vers l'avant (+Z dans Godot). Remplace crabe_noir.glb pour le crabe géant.
 
 ## Glace, rochers, végétation, déco, épaves
 
