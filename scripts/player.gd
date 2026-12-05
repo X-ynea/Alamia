@@ -130,7 +130,7 @@ func _build_model() -> bool:
 		if mi.name.begins_with("coeur"):
 			continue
 		for k in mi.mesh.get_surface_count():
-			var m := mi.mesh.surface_get_material(k)
+			var m: Material = mi.mesh.surface_get_material(k)
 			if m is BaseMaterial3D:
 				var m2 := m.duplicate() as BaseMaterial3D
 				m2.vertex_color_use_as_albedo = true
