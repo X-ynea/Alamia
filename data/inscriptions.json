@@ -55,7 +55,7 @@
     "iévo": {
       "fr": "plage"
     },
-    "am": {
+    "la": {
       "fr": "elle"
     },
     "Na": {
@@ -97,7 +97,7 @@
     "azra": {
       "fr": "tous"
     },
-    "il": {
+    "él": {
       "fr": "je"
     },
     "zamél": {
@@ -135,6 +135,27 @@
     },
     "alaMa": {
       "fr": "Alamia"
+    },
+    "nur": {
+      "fr": "nous"
+    },
+    "Éa": {
+      "fr": "regarder"
+    },
+    "tan": {
+      "fr": "froid"
+    },
+    "ira": {
+      "fr": "vouloir"
+    },
+    "MRséNl": {
+      "fr": "réveiller"
+    },
+    "nél": {
+      "fr": "avoir"
+    },
+    "laNra": {
+      "fr": "faim"
     }
   },
   "inscriptions": {
@@ -198,7 +219,7 @@
   "textes_caches": {
     "_aide": "Textes A à E : jamais traduits (ni par le carnet, ni par Tav). Glyphes à taper avec la police Originel ; « fr » = sens, pour référence seulement.",
     "A": {
-      "glyphes": "am RÉa Na. am uVLo",
+      "glyphes": "la RÉa Na. la uVLo",
       "lieu": "Pied de la stèle, sous le givre",
       "fr": "Elle ne veille pas. Elle compte."
     },
@@ -213,12 +234,12 @@
       "fr": "L'étranger dit qu'ailleurs, on choisit."
     },
     "D": {
-      "glyphes": "tav Na MRsé. am Ral.",
+      "glyphes": "tav Na MRsé. la Ral.",
       "lieu": "Partie gelée de la fresque des rites (présent seulement)",
       "fr": "Tav ne dort pas. Elle attend."
     },
     "E": {
-      "glyphes": "azra MRsé. il zamél azra",
+      "glyphes": "azra MRsé. él zamél azra",
       "lieu": "Dos du socle du Nœud, écriture plus fine (Tav)",
       "fr": "Qu'ils dorment. Je les reprendrai tous."
     }

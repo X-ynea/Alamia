@@ -33,11 +33,11 @@
   },
   "murmures": {
     "_aide": "Murmures des âmes (jamais traduits) : « glyphes » = le texte à taper avec la police Originel, comme pour les inscriptions. « fr » sert seulement de mémoire. Vides tant que la transcription n'est pas faite.",
-    "M1": { "fr": "Elle nous regarde.", "glyphes": "" },
-    "M2": { "fr": "Il fait si froid.", "glyphes": "" },
-    "M3": { "fr": "Nous voulions seulement choisir.", "glyphes": "" },
-    "M4": { "fr": "Ne la réveille pas.", "glyphes": "" },
-    "M5": { "fr": "Elle a faim.", "glyphes": "" }
+    "M1": { "fr": "Elle nous regarde.", "glyphes": "la nur Éa" },
+    "M2": { "fr": "Il fait si froid.", "glyphes": "Lo tan" },
+    "M3": { "fr": "Nous voulions seulement choisir.", "glyphes": "nur ira Naazra Loota" },
+    "M4": { "fr": "Ne la réveille pas.", "glyphes": "Na MRséNl la" },
+    "M5": { "fr": "Elle a faim.", "glyphes": "la nél laNra" }
   },
   "tav": {
     "reveil": [
