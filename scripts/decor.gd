@@ -86,12 +86,59 @@ static func chunk(parent: Node3D, pos: Vector3, size: float, mat: Material, rng:
 
 
 ## Une congère : demi-sphère aplatie.
+static var _drift_meshes: Array = []
+
+
+## Forme de congère : une bosse allongée, bosselée et dissymétrique (lisse).
+static func _drift_mesh(seed: int) -> ArrayMesh:
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	sphere.radial_segments = 20
+	sphere.rings = 10
+	var arrays := sphere.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var noise := FastNoiseLite.new()
+	noise.seed = seed
+	noise.frequency = 0.9
+	var lean := 0.25 + 0.2 * sin(seed)           # le vent a poussé la neige d'un côté
+	for i in verts.size():
+		var v := verts[i]
+		var k := 1.0 + noise.get_noise_3dv(v * 1.3) * 0.55
+		var w := v * k
+		w.y = maxf(w.y, -0.15)
+		w.y *= 1.0 - lean * clampf(w.x, 0.0, 1.0)   # pente douce d'un côté, raide de l'autre
+		verts[i] = w
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = null
+	arrays[Mesh.ARRAY_TANGENT] = null
+	var st := SurfaceTool.new()
+	st.create_from_arrays(arrays)
+	st.generate_normals()
+	return st.commit()
+
+
 static func drift(parent: Node3D, pos: Vector3, size: float, mat: Material, rng: RandomNumberGenerator) -> MeshInstance3D:
-	var s := Vector3(rng.randf_range(1.0, 2.0), rng.randf_range(0.5, 0.85), rng.randf_range(0.8, 1.5)) * size
-	var root := mesh(parent, sphere_mesh(1.0, 16, 8), pos + Vector3(0, -0.2 * size, 0), mat, Vector3(0, rng.randf_range(0, TAU), 0), s)
-	# Une petite bosse à côté, pour casser la forme trop ronde.
-	mesh(root, sphere_mesh(1.0, 12, 6), Vector3(rng.randf_range(-0.6, 0.6), 0.1, rng.randf_range(-0.5, 0.5)), mat,
-			Vector3.ZERO, Vector3(0.55, 0.7, 0.55))
+	if _drift_meshes.is_empty():
+		for k in 6:
+			_drift_meshes.append(_drift_mesh(900 + k * 31))
+	var s := Vector3(rng.randf_range(1.0, 2.0), rng.randf_range(0.45, 0.8), rng.randf_range(0.8, 1.5)) * size
+	var root := MeshInstance3D.new()
+	root.mesh = _drift_meshes[rng.randi() % _drift_meshes.size()]
+	root.material_override = mat
+	root.position = pos + Vector3(0, -0.1 * size, 0)
+	root.rotation.y = rng.randf_range(0, TAU)
+	root.scale = s
+	parent.add_child(root)
+	# Parfois une seconde bosse, plus petite, collée à la première.
+	if rng.randf() < 0.6:
+		var m2 := MeshInstance3D.new()
+		m2.mesh = _drift_meshes[rng.randi() % _drift_meshes.size()]
+		m2.material_override = mat
+		m2.position = Vector3(rng.randf_range(-0.7, 0.7), 0.0, rng.randf_range(-0.6, 0.6))
+		m2.rotation.y = rng.randf_range(0, TAU)
+		m2.scale = Vector3(0.55, 0.75, 0.5)
+		root.add_child(m2)
 	return root
 
 

@@ -118,7 +118,7 @@ func _new_crack(pos: Vector3) -> Dictionary:
 	var c := {"mesh": mi, "mat": mat, "pos": pos, "amount": 0.0}
 	_cracks.append(c)
 	# La glace craque de plus en plus fort tant que l'Âme reste hors des traces.
-	ch.sfx.play("banquise.glace_craque", 0 if stress < 0.4 else (1 if stress < 0.75 else 2), false, 0.05)
+	ch.sfx.play("banquise.glace_craque", -1, true, 0.05)
 	if _cracks.size() > MAX_CRACKS:
 		var old: Dictionary = _cracks.pop_front()
 		old["mesh"].queue_free()
@@ -138,6 +138,7 @@ func _grow(c: Dictionary, amount: float) -> void:
 func _break_ice(c: Dictionary) -> void:
 	c["mat"].set_shader_parameter("broken", 1.0)
 	_splash(c["pos"])
+	ch.sfx.stop_key("banquise.glace_craque")    # plus de craquement une fois la glace brisée
 	ch.sfx.play("banquise.glace_cede")
 	get_tree().create_timer(0.35).timeout.connect(func(): ch.sfx.play("banquise.plouf"))
 	stress = 0.0
@@ -175,6 +176,26 @@ func _on_rongeur_moved(pos: Vector3) -> void:
 	if pos.distance_to(_last_print) >= 0.45:
 		_footprint(pos, (pos - _last_print).normalized())
 		_last_print = pos
+
+
+var _wait_call := 0.0
+
+
+## Le rongeur attend l'Âme : si elle tarde, il pousse un petit cri et fait un bond.
+func _process(delta: float) -> void:
+	if ch == null or rongeur == null or not rongeur.active or rongeur.at_end() or ch.busy or not ch.player.can_move:
+		_wait_call = 0.0
+		return
+	var p: Vector3 = ch.player.global_position
+	var d := Vector2(p.x - rongeur.position.x, p.z - rongeur.position.z).length()
+	if d < Rongeur.WAIT_DISTANCE:
+		_wait_call = 0.0
+		return
+	_wait_call += delta
+	if _wait_call > 6.0:
+		_wait_call = 0.0
+		_on_rongeur_cry()
+		rongeur.call_hop()
 
 
 func _on_rongeur_cry() -> void:

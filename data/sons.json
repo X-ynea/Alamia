@@ -1,5 +1,5 @@
 {
-  "_aide": "Quel son joue à quel moment, et à quel volume. On peut changer les volumes (en dB, 0 = plein, -6 = moitié moins fort, -12 = doux, -20 = très doux) sans toucher au code. « fichiers » : si plusieurs, le jeu en choisit un au hasard (sauf « progressif »). « boucle » : tourne en continu. « hasard_s » : intervalle [min, max] en secondes entre deux lectures. Les sons viennent de l'autrice ; tools/import_sons.py refait la conversion depuis ses mp3.",
+  "_aide": "Quel son joue à quel moment, et à quel volume. On peut changer les volumes (en dB, 0 = plein, -6 = moitié moins fort, -12 = doux, -20 = très doux) sans toucher au code. « fichiers » : si plusieurs, le jeu en choisit un au hasard (sauf « progressif »). « boucle » : tourne en continu. « hasard_s » : intervalle [min, max] en secondes entre deux lectures. Les sons viennent de l'autrice ; tools/import_sons.py refait la conversion depuis ses mp3. « bus » : « lointain » (étouffé et réverbéré) ou « echo » (réverbération). « duree_max » : ne joue que le début du son.",
   "banquise": {
     "glace_craque": {
       "fichiers": [
@@ -7,9 +7,9 @@
         "res://assets/audio/rivage/glace_craque_2.ogg",
         "res://assets/audio/rivage/glace_craque_3.ogg"
       ],
-      "volume_db": -6,
-      "progressif": true,
-      "note": "Quand Aël s'écarte des traces du rongeur : craque_1, puis _2, puis _3 à mesure qu'Aël reste sur la glace fragile (S1 et S15, nouvelle fissure)."
+      "volume_db": -15,
+      "note": "Quand Aël s'écarte des traces du rongeur, à chaque nouvelle fissure : un des trois à tour de rôle, coupé après « duree_max » secondes ; tout s'arrête net quand la glace cède (S1, S15).",
+      "duree_max": 1.1
     },
     "glace_cede": {
       "fichiers": [
@@ -44,7 +44,7 @@
       "fichiers": [
         "res://assets/audio/rivage/boule_roule.ogg"
       ],
-      "volume_db": -10,
+      "volume_db": -24,
       "boucle": true,
       "note": "Boule de neige qui roule (S4), volume selon la vitesse."
     },
@@ -77,8 +77,8 @@
       ],
       "volume_db": -16,
       "hasard_s": [
-        8,
-        20
+        4,
+        10
       ],
       "note": "Bois gelé qui craque, ambiance douce (S18)."
     }
@@ -105,8 +105,9 @@
       "fichiers": [
         "res://assets/audio/rivage/echo_statue.ogg"
       ],
-      "volume_db": -6,
-      "note": "Écho d'une statue (S7)."
+      "volume_db": -14,
+      "note": "Écho d'une statue (S7).",
+      "bus": "echo"
     },
     "givre_retombe": {
       "fichiers": [
@@ -133,7 +134,7 @@
       "fichiers": [
         "res://assets/audio/rivage/enfant_appel.ogg"
       ],
-      "volume_db": -12,
+      "volume_db": -3,
       "note": "Chuchotement d'enfant « mama ? » (deux fois) : la toute première fois qu'on passe près de la cachette de l'enfant figé (son placé dans le monde, doux)."
     }
   },
@@ -185,12 +186,13 @@
         "res://assets/audio/tav/fredonne_2.ogg",
         "res://assets/audio/tav/fredonne_3.ogg"
       ],
-      "volume_db": -16,
+      "volume_db": -12,
       "hasard_s": [
         180,
         420
       ],
-      "note": "Idée de l'autrice : Tav fredonne de temps en temps, sortie de nulle part, pour rappeler qu'elle est là. Jamais pendant un dialogue ni un flash."
+      "note": "Idée de l'autrice : Tav fredonne de temps en temps, sortie de nulle part, pour rappeler qu'elle est là. Jamais pendant un dialogue ni un flash.",
+      "bus": "lointain"
     },
     "reserve": {
       "_aide": "Stockés, pas encore placés.",

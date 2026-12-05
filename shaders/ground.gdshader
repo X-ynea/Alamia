@@ -17,13 +17,24 @@ uniform float sea_y = -1.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 hash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+// Bruit de valeur : interpolation quintique et grille tournée, pour ne pas
+// laisser voir de carreaux alignés sur les axes.
 float vnoise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	p = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + vec2(17.3, 5.1);
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+// Paillettes rondes : un petit disque par cellule, placé au hasard.
+float sparkle_at(vec2 q) {
+	vec2 c = floor(q);
+	if (hash(c) < 0.985) return 0.0;
+	vec2 o = vec2(hash(c + 7.1), hash(c + 3.3)) * 0.6 + 0.2;
+	return 1.0 - smoothstep(0.08, 0.16, length(fract(q) - o));
 }
 float fbm(vec2 p) {
 	float v = 0.0; float a = 0.5;
-	for (int k = 0; k < 4; k++) { v += a * vnoise(p); p *= 2.07; a *= 0.5; }
+	for (int k = 0; k < 4; k++) { v += a * vnoise(p); p = mat2(vec2(1.6, 1.2), vec2(-1.2, 1.6)) * p * 1.035 + vec2(3.7, 1.3); a *= 0.5; }
 	return v;
 }
 // Distance aux bords des cellules (plaques de glace).
@@ -98,7 +109,7 @@ void fragment() {
 	NORMAL_MAP = normalize(vec3(0.5 + (h0 - hx) * 3.0 * snow_part + (cell_id - 0.5) * 0.08 * ice,
 			0.5 + (h0 - hz) * 3.0 * snow_part, 1.0));
 
-	float sparkle = step(0.985, hash(floor(p * 9.0))) * (1.0 - patch);
+	float sparkle = sparkle_at(p * 9.0) * (1.0 - patch);
 	float rough = mix(0.92, 0.32, ice);
 	vec3 emit = vec3(sparkle * 0.3);
 

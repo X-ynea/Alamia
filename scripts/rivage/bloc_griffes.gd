@@ -4,17 +4,23 @@ extends Node3D
 ## zone de détection, il se prépare (il tremble et luit), puis des pieux de
 ## glace jaillissent tout autour jusqu'à sa portée. Ensuite il lui faut du
 ## temps pour se reprendre : c'est le moment de passer.
+## Au début il dort sous la neige : quand l'Âme arrive en vue, il sort du sol.
 
 signal struck(center: Vector3, reach: float)
 signal winding                  # il se prépare à frapper (avertissement)
+signal emerging                 # il sort de sous la neige
 
-enum State { IDLE, WINDUP, STRIKE, RECOVER }
+enum State { BURIED, RISING, IDLE, WINDUP, STRIKE, RECOVER }
 
 var detection := 3.4
 var reach := 2.7
 var windup_time := 0.7
 var recover_time := 2.4
-var state := State.IDLE
+var state := State.BURIED
+var wake_distance := 9.0
+var player: Node3D              # celui qui le réveille (l'Âme)
+const RISE_TIME := 1.4
+const BURIED_Y := -2.4
 var targets: Callable           # () -> Array de Vector3 : ce qu'il peut sentir
 
 var _timer := 0.0
@@ -22,11 +28,16 @@ var _block: MeshInstance3D
 var _spikes: Array = []
 var _eye_mat: StandardMaterial3D
 var _block_mat: Material
+var _root: Node3D
 
 
 func _ready() -> void:
+	_root = Node3D.new()
+	_root.position.y = BURIED_Y
+	_root.visible = false
+	add_child(_root)
 	_block_mat = Decor.snow(Color(0.5, 0.66, 0.84), 1.0, 0.1)
-	_block = Decor.mesh(self, Decor.box_mesh(Vector3(1.6, 2.1, 1.6)), Vector3(0, 1.05, 0), _block_mat,
+	_block = Decor.mesh(_root, Decor.box_mesh(Vector3(1.6, 2.1, 1.6)), Vector3(0, 1.05, 0), _block_mat,
 			Vector3(0.05, 0.4, -0.04))
 	_eye_mat = Decor.glow(Color(0.6, 0.85, 1.0), 0.6)
 	Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(-0.3, 0.45, 0.81), _eye_mat)
@@ -41,7 +52,7 @@ func _ready() -> void:
 		cone.radial_segments = 5
 		var pivot := Node3D.new()
 		pivot.rotation.y = ang
-		add_child(pivot)
+		_root.add_child(pivot)
 		var spike := Decor.mesh(pivot, cone, Vector3(0, 0.3, 0.9), spike_mat, Vector3(1.25, 0, 0))
 		_spikes.append(spike)
 	_set_spikes(REST)
@@ -54,11 +65,46 @@ func _ready() -> void:
 	col.shape = shape
 	col.position = Vector3(0, 1.1, 0)
 	body.add_child(col)
-	add_child(body)
+	_root.add_child(body)
+
+
+## Sortie du sol : le bloc pousse la neige et monte en tremblant.
+func emerge() -> void:
+	if state != State.BURIED:
+		return
+	state = State.RISING
+	_timer = RISE_TIME
+	_root.visible = true
+	emerging.emit()
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = 40
+	p.lifetime = 1.2
+	p.explosiveness = 0.7
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 3.5
+	p.gravity = Vector3(0, -5, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.9
+	var flake := Decor.sphere_mesh(0.07, 4, 2)
+	flake.material = Decor.flat(Color(0.9, 0.94, 1.0))
+	p.mesh = flake
+	p.position = Vector3(0, 0.1, 0)
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(p.queue_free)
+
+
+func is_awake() -> bool:
+	return state != State.BURIED and state != State.RISING
 
 
 ## Remet le bloc au repos (après un échec de l'Âme).
 func calm() -> void:
+	if not is_awake():
+		return
 	state = State.IDLE
 	_timer = 0.0
 	_set_spikes(REST)
@@ -82,6 +128,19 @@ func _set_spikes(out: float, grow := 1.0) -> void:
 func _process(delta: float) -> void:
 	_timer -= delta
 	match state:
+		State.BURIED:
+			if player != null and is_instance_valid(player) and player.is_visible_in_tree():
+				var v := player.global_position
+				if Vector2(v.x - global_position.x, v.z - global_position.z).length() < wake_distance:
+					emerge()
+		State.RISING:
+			var k := 1.0 - maxf(_timer, 0.0) / RISE_TIME
+			_root.position.y = lerpf(BURIED_Y, 0.0, 1.0 - pow(1.0 - k, 2.0))
+			_root.position.x = sin(Time.get_ticks_msec() * 0.05) * 0.06 * (1.0 - k)
+			_eye_mat.emission_energy_multiplier = lerpf(0.0, 0.6, k)
+			if _timer <= 0.0:
+				_root.position = Vector3.ZERO
+				state = State.IDLE
 		State.IDLE:
 			_block.position.x = 0.0
 			if _something_near(detection):

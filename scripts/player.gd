@@ -22,7 +22,8 @@ var _visual: Node3D
 var walkable: Callable
 var _falling := false
 var _heart_mat: StandardMaterial3D
-var _heart: Node3D                 # la petite flamme bleue au cœur de l'Âme
+var _heart: Node3D                 # la petite orbe bleue au cœur de l'Âme
+var soul_near := 0.0               # 0 : aucune âme figée proche ; 1 : tout près
 var _flicker := 0.0
 var _light: OmniLight3D
 var _halo: MeshInstance3D
@@ -113,37 +114,28 @@ func _build_body() -> void:
 	_heart_mat.emission = Color(0.35, 0.7, 1.0)
 	_heart_mat.emission_energy_multiplier = 1.0
 
-	# Le cœur est une petite flamme bleue (le même dessin que les flammes de
-	# vie à l'écran) : une goutte pointue, cœur blanc, qui vacille.
-	_heart = Node3D.new()
-	_heart.position = Vector3(0, 0.74, 0.21)
+	# Le cœur : une petite orbe bleue qui pulse, plus vite et plus fort quand
+	# une âme figée est proche (statues, murmures, l'enfant caché).
+	_heart = MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.075
+	orb.height = 0.15
+	orb.radial_segments = 12
+	orb.rings = 6
+	_heart.mesh = orb
+	_heart.material_override = _heart_mat
+	_heart.position = Vector3(0, 0.76, 0.2)
 	_visual.add_child(_heart)
+	var core := MeshInstance3D.new()
+	var core_mesh := SphereMesh.new()
+	core_mesh.radius = 0.035
+	core_mesh.height = 0.07
+	core.mesh = core_mesh
 	var core_mat := StandardMaterial3D.new()
 	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	core_mat.albedo_color = Color(0.88, 0.96, 1.0)
-	for layer in [[_heart_mat, 1.0, 0.0], [core_mat, 0.55, 0.012]]:
-		var mat: Material = layer[0]
-		var k: float = layer[1]
-		var base := MeshInstance3D.new()
-		var bulb := SphereMesh.new()
-		bulb.radius = 0.07 * k
-		bulb.height = 0.14 * k
-		bulb.radial_segments = 10
-		bulb.rings = 6
-		base.mesh = bulb
-		base.material_override = mat
-		base.position = Vector3(0, 0.0, layer[2])
-		_heart.add_child(base)
-		var tip := MeshInstance3D.new()
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 0.068 * k
-		cone.height = 0.17 * k
-		cone.radial_segments = 10
-		tip.mesh = cone
-		tip.material_override = mat
-		tip.position = Vector3(0, 0.085 * k, layer[2])
-		_heart.add_child(tip)
+	core_mat.albedo_color = Color(0.9, 0.97, 1.0)
+	core.material_override = core_mat
+	_heart.add_child(core)
 
 	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
 	var halo_mat := StandardMaterial3D.new()
@@ -199,11 +191,20 @@ func _build_body() -> void:
 
 
 func _process(delta: float) -> void:
-	# La flamme vacille doucement.
-	if _heart:
-		_flicker += delta
-		_heart.scale = Vector3(1.0 + sin(_flicker * 9.0) * 0.06, 1.0 + sin(_flicker * 13.0 + 1.0) * 0.12, 1.0)
-		_heart.rotation.z = sin(_flicker * 5.0) * 0.08
+	# L'orbe du cœur pulse doucement ; près d'une âme figée, plus vite et plus fort.
+	if _heart == null:
+		return
+	var nearest := INF
+	for n in get_tree().get_nodes_in_group("ames"):
+		var d := Vector2(n.global_position.x - global_position.x, n.global_position.z - global_position.z).length()
+		nearest = minf(nearest, d)
+	var target := 1.0 - clampf((nearest - 1.5) / 5.0, 0.0, 1.0) if nearest < INF else 0.0
+	soul_near = lerpf(soul_near, target, 1.0 - exp(-delta * 3.0))
+	_flicker += delta * lerpf(2.2, 7.0, soul_near)
+	var beat := 0.5 + 0.5 * sin(_flicker * 2.0)
+	_heart.scale = Vector3.ONE * (1.0 + beat * lerpf(0.08, 0.35, soul_near))
+	if not _falling and _visual.scale.y > 0.5:
+		_heart_mat.emission_energy_multiplier = (1.0 + power * 1.5) * (1.0 + beat * lerpf(0.3, 2.5, soul_near))
 
 
 func _physics_process(delta: float) -> void:
@@ -326,13 +327,8 @@ func _update_target() -> void:
 
 
 ## Le halo s'élargit et s'intensifie quand Aël peut interagir avec quelque chose.
-func _set_halo_active(active: bool) -> void:
-	if _halo_tween:
-		_halo_tween.kill()
-	_halo_tween = create_tween().set_parallel(true)
-	var s := 1.5 if active else 1.0
-	_halo_tween.tween_property(_halo, "scale", Vector3(s, 1.0, s), 0.25)
-	_halo_tween.tween_property(_halo_mat, "albedo_color:a", HALO_ACTIVE if active else HALO_IDLE, 0.25)
+func _set_halo_active(_active: bool) -> void:
+	pass     # le halo au sol ne change plus : c'est le cœur qui réagit aux âmes
 
 
 func _unhandled_input(event: InputEvent) -> void:

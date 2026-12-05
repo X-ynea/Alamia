@@ -35,6 +35,7 @@ func setup(chapter: Node, companion: Rongeur) -> void:
 	bloc.recover_time = float(b.get("recuperation", 2.4))
 	bloc.position = _v(b.get("pos", [-5, 46]))
 	bloc.targets = _bloc_targets
+	bloc.player = ch.player
 	add_child(bloc)
 	bloc.struck.connect(_on_struck)
 	bloc.winding.connect(_on_winding)
@@ -46,6 +47,7 @@ func setup(chapter: Node, companion: Rongeur) -> void:
 		boule.speed = float(d.get("vitesse", 3.0))
 		boule.pause = float(d.get("pause", 1.0))
 		boule.curve = float(d.get("courbe", 1.0))
+		boule.target = _boule_target
 		add_child(boule)
 		boules.append(boule)
 
@@ -65,6 +67,11 @@ func _bloc_targets() -> Array:
 		if b.active():
 			list.append(b.global_position)
 	return list
+
+
+## Ce que les boules poursuivent : l'Âme, quand elle est dans le cimetière.
+func _boule_target() -> Variant:
+	return ch.player.global_position if _player_here() else null
 
 
 func _player_here() -> bool:

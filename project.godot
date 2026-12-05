@@ -10,6 +10,7 @@ config/description="Chapitre 1 : le Rivage"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.08, 0.1, 0.15, 1)
 
 [autoload]
 
@@ -30,3 +31,4 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 
 anti_aliasing/quality/msaa_3d=2
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.08, 0.1, 0.15, 1)

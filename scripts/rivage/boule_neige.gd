@@ -2,6 +2,8 @@ class_name BouleNeige
 extends Node3D
 ## Boule de neige (A3) : elle roule d'un point à un autre en grossissant,
 ## puis s'effrite et se reforme au départ. Elle écrase l'Âme si elle la touche.
+## Quand l'Âme est proche, elle dévie lentement vers elle (elle la « sent »),
+## mais elle ne peut pas tourner vite : on l'esquive en changeant de côté.
 
 var from := Vector3.ZERO
 var to := Vector3.ZERO
@@ -12,6 +14,11 @@ var curve := 1.2                 # écart maximal à la ligne droite (mètres)
 var _side := 1.0                 # de quel côté elle s'écarte (change à chaque passage)
 var _phase := 0.0
 var _rng := RandomNumberGenerator.new()
+var target: Callable             # () -> Vector3 ou null : ce qu'elle poursuit
+var chase_range := 7.0
+var chase_speed := 1.3           # m/s de déviation latérale maximale
+var chase_max := 3.0
+var _chase := 0.0
 
 var _t := 0.0                    # progression 0 → 1
 var _wait := 0.0
@@ -29,6 +36,7 @@ func reset() -> void:
 	_side = -1.0 if _rng.randf() < 0.5 else 1.0
 	_phase = _rng.randf() * TAU
 	_wait = pause
+	_chase = 0.0
 	_ball.visible = false
 	position = from
 
@@ -50,7 +58,8 @@ func _process(delta: float) -> void:
 		return
 	radius = lerpf(0.35, 1.0, _t)
 	var before := position
-	position = path_point(_t)
+	_steer(delta)
+	position = path_point(_t) + _side_dir() * _chase
 	_ball.scale = Vector3.ONE * radius
 	_ball.position.y = radius
 	# Elle roule : rotation autour de l'axe perpendiculaire au mouvement.
@@ -58,6 +67,25 @@ func _process(delta: float) -> void:
 	if step.length() > 0.0001:
 		var dir := step.normalized()
 		_ball.rotate(Vector3(dir.z, 0, -dir.x), step.length() / radius)
+
+
+func _side_dir() -> Vector3:
+	var dir := (to - from).normalized()
+	return Vector3(-dir.z, 0, dir.x)
+
+
+## Poursuite : elle glisse de côté vers l'Âme, sans dépasser chase_speed.
+func _steer(delta: float) -> void:
+	var goal := 0.0
+	if target.is_valid():
+		var p = target.call()
+		if p is Vector3:
+			var d := Vector2(p.x - position.x, p.z - position.z).length()
+			var ahead: float = (p - position).dot((to - from).normalized())
+			if d < chase_range and ahead > -0.5:
+				var base := path_point(_t)
+				goal = clampf((p - base).dot(_side_dir()), -chase_max, chase_max)
+	_chase = move_toward(_chase, goal, chase_speed * delta * (1.0 if goal != 0.0 else 0.5))
 
 
 ## Point du trajet (t de 0 à 1) : une grande courbe et de petites déviations.

@@ -14,6 +14,52 @@ var played: Array = []            # dernières clés jouées (tests)
 func _ready() -> void:
 	_rng.randomize()
 	data = Textes.load_json("res://data/sons.json")
+	_make_buses()
+
+
+## Bus d'effets : « Lointain » (son étouffé et réverbéré, comme venu de loin)
+## et « Echo » (réverbération des échos de statues). Choisis dans sons.json → « bus ».
+static func _make_buses() -> void:
+	if AudioServer.get_bus_index("Lointain") < 0:
+		var i := AudioServer.bus_count
+		AudioServer.add_bus(i)
+		AudioServer.set_bus_name(i, "Lointain")
+		var lp := AudioEffectLowPassFilter.new()
+		lp.cutoff_hz = 1500.0
+		AudioServer.add_bus_effect(i, lp)
+		var rv := AudioEffectReverb.new()
+		rv.room_size = 0.85
+		rv.damping = 0.6
+		rv.wet = 0.55
+		rv.dry = 0.55
+		AudioServer.add_bus_effect(i, rv)
+	if AudioServer.get_bus_index("Echo") < 0:
+		var j := AudioServer.bus_count
+		AudioServer.add_bus(j)
+		AudioServer.set_bus_name(j, "Echo")
+		var rv2 := AudioEffectReverb.new()
+		rv2.room_size = 0.7
+		rv2.damping = 0.4
+		rv2.wet = 0.4
+		rv2.dry = 0.8
+		AudioServer.add_bus_effect(j, rv2)
+
+
+func _bus_for(e: Dictionary) -> StringName:
+	var b := str(e.get("bus", ""))
+	if b == "lointain":
+		return &"Lointain"
+	if b == "echo":
+		return &"Echo"
+	return &"Master"
+
+
+## Coupe net tous les sons en cours d'une clé (ex. les craquements quand la glace cède).
+func stop_key(key: String) -> void:
+	for c in get_children():
+		if c.has_meta("key") and c.get_meta("key") == key:
+			c.stop()
+			c.queue_free()
 
 
 func entry(key: String) -> Dictionary:
@@ -59,9 +105,18 @@ func play(key: String, index := -1, alternate := false, pitch_jitter := 0.0, vol
 		p.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	if muted:
 		p.volume_db = -80.0
+	p.bus = _bus_for(e)
+	p.set_meta("key", key)
 	add_child(p)
 	p.play()
 	p.finished.connect(p.queue_free)
+	# « duree_max » : on ne garde que le début du son, avec un fondu rapide.
+	var cap := float(e.get("duree_max", 0.0))
+	if cap > 0.0:
+		var t := create_tween()
+		t.tween_interval(cap)
+		t.tween_property(p, "volume_db", -60.0, 0.25)
+		t.tween_callback(p.queue_free)
 	return p
 
 

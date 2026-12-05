@@ -15,6 +15,7 @@ var _armed := true
 
 func setup(chapter: Node, d: Dictionary) -> void:
 	ch = chapter
+	add_to_group("ames")
 	id = str(d.get("id", ""))
 	var p: Array = d.get("pos", [0, 0])
 	position = Vector3(p[0], 0.0, p[1])

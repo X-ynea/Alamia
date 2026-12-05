@@ -41,6 +41,7 @@ func _build() -> void:
 	# Le modèle regarde vers −X : on le tourne pour qu'il regarde vers +Z (l'avant).
 	_model.rotation.y = PI / 2.0
 	_model.scale = Vector3.ONE * MODEL_SCALE
+	_model.position.y = 0.12          # les pattes posées sur la neige, pas dedans
 	_body.add_child(_model)
 
 
@@ -115,6 +116,17 @@ func _process(delta: float) -> void:
 			var look := target_node.global_position - global_position
 			_face(look, delta, 3.0)
 		_animate_run(delta, false)
+
+
+## « Viens ! » : un petit bond sur place, quand l'Âme tarde à le suivre.
+func call_hop() -> void:
+	if _acting:
+		return
+	_acting = true
+	var t := create_tween()
+	t.tween_property(_body, "position:y", 0.3, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t.tween_property(_body, "position:y", 0.0, 0.13).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(func(): _acting = false)
 
 
 ## Compagnon : il trottine vers un point (la trace de l'Âme), sans chemin fixe.

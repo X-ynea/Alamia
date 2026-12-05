@@ -110,6 +110,7 @@ func _run() -> void:
 	_check(not space.intersect_ray(ray).is_empty(), "La barrière d'épaves bloque le passage")
 	ray = PhysicsRayQueryParameters3D.create(Vector3(-3.0, 0.8, 49), Vector3(-3.0, 0.8, 43))
 	_check(space.intersect_ray(ray).is_empty(), "Le passage est libre à côté du bloc")
+	_check(ep.bloc.state == BlocGriffes.State.BURIED, "Le bloc dort sous la neige au loin")
 
 	# Une boule de neige éteint une flamme.
 	var boule: BouleNeige = ep.boules[1]
@@ -148,6 +149,7 @@ func _run() -> void:
 		ch.player.global_position = Vector3(-5, 0.1, 48.2)
 		await get_tree().physics_frame
 	_check(ch.failures == f0 + 1, "Le bloc à griffes éteint deux flammes d'un coup")
+	_check(ep.bloc.is_awake(), "Le bloc est sorti du sol en voyant l'Âme")
 	_check("epaves.griffes_prepare" in ch.sfx.played and "epaves.griffes" in ch.sfx.played, "Sons : le bloc grince puis frappe")
 	await _wait_idle()
 	_check(ep.bloc.state == BlocGriffes.State.IDLE, "Le bloc se calme après l'échec")

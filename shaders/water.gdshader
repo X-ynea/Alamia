@@ -5,8 +5,11 @@ uniform vec4 deep_color : source_color = vec4(0.06, 0.14, 0.24, 1.0);
 uniform vec4 shallow_color : source_color = vec4(0.14, 0.3, 0.44, 1.0);
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Bruit de valeur : interpolation quintique et grille tournée, pour ne pas
+// laisser voir de carreaux alignés sur les axes.
 float vnoise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	p = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p + vec2(17.3, 5.1);
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 

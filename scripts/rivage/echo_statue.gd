@@ -27,6 +27,7 @@ var _light: OmniLight3D
 ## `d` : une entrée de data/rivage.json (id, pos, rot, objet, penche, accroupi, cache).
 func setup(chapter: Node, d: Dictionary) -> void:
 	ch = chapter
+	add_to_group("ames")
 	id = str(d.get("id", ""))
 	var p: Array = d.get("pos", [0, 0])
 	position = Vector3(p[0], 0.0, p[1])
@@ -110,7 +111,7 @@ func _whisper() -> void:
 	# La toute première fois : un appel d'enfant, tout bas, venu de la cachette.
 	if not GameState.flags.get("appel_" + id, false) and Sfx.has_key(ch.sfx, "village.enfant_appel"):
 		GameState.flags["appel_" + id] = true
-		ch.sfx.play_at("village.enfant_appel", global_position + Vector3(0, 0.6, 0))
+		ch.sfx.play("village.enfant_appel")
 	var line: Dictionary = Textes.data().get("echos", {}).get(id, {})
 	if not ch.ui.busy:
 		ch.ui.say(str(line.get("murmure_qui", "Une petite voix")), str(line.get("murmure", "…")), Color(0.78, 0.84, 0.95), true)
@@ -121,21 +122,16 @@ func _set_halo(v: float) -> void:
 	_halo_mat.set_shader_parameter("intensity", v)
 
 
-## Le halo pulse doucement pendant `duration` secondes, puis s'éteint.
+## Le halo apparaît une seule fois, doucement, puis s'efface (pas de clignotement).
 func _pulse(duration: float) -> void:
 	if _halo_mat == null:
 		return
 	var t := create_tween()
-	var beats := maxi(1, int(duration / 1.3))
-	for k in beats:
-		t.tween_method(_set_halo, 0.25, 0.85, 0.65)
-		t.parallel().tween_property(_light, "light_energy", 1.4, 0.65)
-		t.parallel().tween_property(_halo, "scale", Vector3(1.25, 1.25, 1), 0.65)
-		t.tween_method(_set_halo, 0.85, 0.25, 0.65)
-		t.parallel().tween_property(_light, "light_energy", 0.3, 0.65)
-		t.parallel().tween_property(_halo, "scale", Vector3.ONE, 0.65)
-	t.tween_method(_set_halo, 0.25, 0.0, 0.6)
-	t.parallel().tween_property(_light, "light_energy", 0.0, 0.6)
+	t.tween_method(_set_halo, 0.0, 0.6, 1.6).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(_light, "light_energy", 1.0, 1.6)
+	t.tween_interval(maxf(0.5, duration - 3.6))
+	t.tween_method(_set_halo, 0.6, 0.0, 2.0).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(_light, "light_energy", 0.0, 2.0)
 
 
 # ---------------------------------------------------------------- Écho

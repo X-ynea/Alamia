@@ -824,6 +824,7 @@ func fail(kind := "mort") -> void:
 func _intro() -> void:
 	busy = true
 	banquise.rongeur.active = false     # il attend la fin de la rencontre
+	banquise.rongeur.visible = false    # on ne le voit pas pendant que Tav parle
 	ui.set_fade_instant(1.0)
 	await get_tree().create_timer(0.5).timeout
 	await ui.fade(0.0, 2.5)
@@ -862,6 +863,7 @@ func _meet_rongeur() -> void:
 	var home: Vector3 = r.path[0]
 	var ahead: Vector3 = (r.path[1] - home).normalized() if r.path.size() > 1 else Vector3(0, 0, -1)
 	r.position = home + ahead * 9.0 + Vector3(ahead.z, 0, -ahead.x) * 2.0
+	r.visible = true
 	cam_focus = r
 	cam_zoom = 6.5
 	await get_tree().create_timer(0.6).timeout
