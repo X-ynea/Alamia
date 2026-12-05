@@ -92,8 +92,18 @@ static func kit_part(part: String) -> Node3D:
 	var copy := src.duplicate() as Node3D
 	copy.transform = Transform3D.IDENTITY
 	for c in copy.find_children("*", "CollisionObject3D", true, false):
-		c.queue_free()
+		c.get_parent().remove_child(c)
+		c.free()
 	return copy
+
+
+## Libère le kit (à la sortie du chapitre).
+static func release() -> void:
+	if _kit:
+		_kit.free()
+	_kit = null
+	_kit_parts.clear()
+	_scenes.clear()
 
 
 static func _put(root: Node3D, part: String, pos: Vector3, rot_y := 0.0, mirror := false) -> void:

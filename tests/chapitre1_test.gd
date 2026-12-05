@@ -36,7 +36,12 @@ func _run() -> void:
 	_check(rat != null, "Le rat (rongeur) est importé")
 	_check(Models.exists("personnages/crabe_glace.glb"), "Le crabe de glace est importé")
 	_check(Models.exists("personnages/ael.glb") and Models.exists("statues/statue_marche.glb"), "Aël et les statues sont importés")
-	_check(Models.kit_part("Wall_Wall") != null and Models.kit_part("Roof_A") != null, "Les pièces du kit du village sont trouvées")
+	var wall := Models.kit_part("Wall_Wall")
+	var roof := Models.kit_part("Roof_A")
+	_check(wall != null and roof != null, "Les pièces du kit du village sont trouvées")
+	for part in [wall, roof]:
+		if part:
+			part.free()
 	_check(not Textes.load_json("res://data/credits.json").get("sections", []).is_empty(), "Crédits présents")
 
 	print("[test] Nouvelle partie…")

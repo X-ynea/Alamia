@@ -268,6 +268,10 @@ func stop_audio() -> void:
 		sfx.stop_all()
 
 
+func _exit_tree() -> void:
+	Models.release()
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		stop_audio()
