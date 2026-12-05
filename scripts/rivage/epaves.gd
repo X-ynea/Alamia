@@ -118,7 +118,7 @@ var _creak := 10.0
 ## Boules qui roulent (plus fort quand elles sont grosses et proches) et bois
 ## gelé qui craque de temps en temps.
 func _sounds(delta: float) -> void:
-	var here := _player_near() and not ch.busy
+	var here: bool = _player_near() and not ch.busy
 	for b in boules:
 		var p: AudioStreamPlayer = _rolls.get(b)
 		if here and b.active():
