@@ -392,7 +392,7 @@ func _build_shorelines() -> void:
 ## où il donne sur l'eau, la rive avance d'une distance qui ondule (bruit). On
 ## construit une seule surface : un rebord de neige, puis une falaise bosselée
 ## qui descend sous la mer. Plus de blocs rectangulaires.
-const SHORE_STEP := 0.6
+const SHORE_STEP := 0.45
 
 func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Material, foam: Material) -> void:
 	var x0: float = r[0]
@@ -429,7 +429,10 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 		smooth.append(acc / 7.0)
 	var noise := FastNoiseLite.new()
 	noise.seed = 77
-	noise.frequency = 0.12
+	noise.frequency = 0.2
+	var detail := FastNoiseLite.new()
+	detail.seed = 91
+	detail.frequency = 0.8
 	var top := 0.1
 	var low := SEA_Y - 1.4
 	# Anneaux de la falaise : (avancée en plus, hauteur).
@@ -438,7 +441,9 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 		var p: Vector2 = pts[i][0]
 		var n: Vector2 = pts[i][1]
 		var w: float = smooth[i]
-		var d := w * (0.3 + 1.5 * (0.5 + 0.5 * noise.get_noise_2d(p.x, p.y)))
+		# Grandes anses et caps (jusqu'à 3,5 m), plus de petites dentelures.
+		var big := clampf(0.5 + 0.8 * noise.get_noise_2d(p.x, p.y), 0.0, 1.0)
+		var d := w * (0.3 + 3.2 * big + 0.45 * detail.get_noise_2d(p.x, p.y))
 		var bump := noise.get_noise_2d(p.x * 3.1 + 40.0, p.y * 3.1) * 0.35 * w
 		var o := p + n * d
 		rings.append([
