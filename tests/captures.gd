@@ -77,10 +77,16 @@ func _run() -> void:
 	ch.player.global_position = Vector3(12.4, 0.1, 8.5)
 	await _wait(1.6)
 	await _shot("3-murmure")
-	for id in ["banquise", "epaves", "village", "gardien", "port", "filets", "baie"]:
+	for id in ["banquise", "epaves", "village", "gardien", "port", "jetee", "filets", "baie", "recif"]:
 		ch._place_at_zone(id)
 		await _wait(1.2)
 		await _shot("3-" + id)
+	# Habillage : la foule figée, une maison, le crabe de glace.
+	for v in [["5-foule", Vector3(-7, 0.1, 31)], ["5-maison", Vector3(-17.5, 0.1, 11)],
+			["5-port", Vector3(24, 0.1, 14)], ["5-crabe", Vector3(6, 0.1, -44)]]:
+		ch.player.global_position = v[1]
+		await _wait(1.2)
+		await _shot(v[0])
 	ch.toggle_carnet()
 	ch.carnet.tabs.current_tab = 1
 	await _wait(0.5)

@@ -31,14 +31,7 @@ func setup(chapter: Node, d: Dictionary) -> void:
 	id = str(d.get("id", ""))
 	var p: Array = d.get("pos", [0, 0])
 	position = Vector3(p[0], 0.0, p[1])
-	_mat = Decor.flat(Color(0.62, 0.78, 0.95, 0.85), 0.2)
-	_mat.emission_enabled = true
-	_mat.emission = Color(0.55, 0.75, 1.0)
-	_mat.emission_energy_multiplier = 0.15
-	_figure = Decor.frozen_figure(self, Vector3.ZERO, float(d.get("rot", 0.0)), _mat,
-			str(d.get("objet", "")), float(d.get("penche", 0.0)))
-	if d.get("accroupi", false):
-		_figure.scale = Vector3(0.8, 0.55, 0.8)    # un enfant, accroupi
+	_figure = _build_statue(d)
 	interactable = Interactable.new()
 	interactable.id = id
 	interactable.prompt = "Écouter l'écho"
@@ -51,6 +44,41 @@ func setup(chapter: Node, d: Dictionary) -> void:
 		_build_whisper()
 		if not GameState.flags.get("trouve_" + id, false):
 			_figure.visible = false
+
+
+## La statue de l'autrice (modèle choisi par la pose), avec un voile lumineux
+## par-dessus qui s'allume quand on écoute l'écho. Sinon, la silhouette en code.
+func _build_statue(d: Dictionary) -> Node3D:
+	var model := str(d.get("modele", ""))
+	if model == "":
+		var obj := str(d.get("objet", ""))
+		model = "statues/statue_accroupi.glb" if d.get("accroupi", false) \
+				else "statues/statue_pecheuse_harpon.glb" if obj == "harpon" \
+				else "statues/statue_rameuse.glb" if obj == "rame" else "statues/statue_debout.glb"
+	# Lueur ajoutée par-dessus le modèle (mélange additif) : 0,15 au repos.
+	_mat = StandardMaterial3D.new()
+	_mat.albedo_color = Color.BLACK
+	_mat.emission_enabled = true
+	_mat.emission = Color(0.35, 0.55, 0.9)
+	_mat.emission_energy_multiplier = 0.15
+	_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var holder := Node3D.new()
+	add_child(holder)
+	var st := Models.spawn(holder, model, Vector3.ZERO, float(d.get("rot", 0.0)) + PI)
+	if st == null:
+		holder.queue_free()
+		var m := Decor.flat(Color(0.62, 0.78, 0.95, 0.85), 0.2)
+		m.emission_enabled = true
+		m.emission = Color(0.55, 0.75, 1.0)
+		_mat = m
+		var f := Decor.frozen_figure(self, Vector3.ZERO, float(d.get("rot", 0.0)), m,
+				str(d.get("objet", "")), float(d.get("penche", 0.0)))
+		if d.get("accroupi", false):
+			f.scale = Vector3(0.8, 0.55, 0.8)
+		return f
+	for mi in st.find_children("*", "MeshInstance3D", true, false):
+		mi.material_overlay = _mat
+	return holder
 
 
 func is_found() -> bool:
@@ -80,8 +108,8 @@ func _physics_process(delta: float) -> void:
 func _reveal() -> void:
 	_figure.visible = true
 	GameState.flags["trouve_" + id] = true
+	var target_y := _figure.scale.y
 	_figure.scale.y *= 0.2
-	var target_y := 0.55 if _figure.scale.x < 0.9 else 1.0
 	create_tween().tween_property(_figure, "scale:y", target_y, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_pulse(2.0)
 

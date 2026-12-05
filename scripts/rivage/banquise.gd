@@ -265,6 +265,12 @@ func _build_decor() -> void:
 		var p := Vector3(_rng.randf_range(r[0], r[2]), 0.0, _rng.randf_range(r[1], r[3]))
 		if _near_path(p, width + 1.2) or not _inside(p, r, 1.0):
 			continue
+		var g: Node3D = Models.spawn(self, ["glace/glace_1.glb", "glace/glace_2.glb", "glace/glace_5.glb",
+				"glace/glace_3_pics.glb", "glace/stalagmite.glb", "glace/bloc_glace_2.glb"][_rng.randi() % 6],
+				p + Vector3(0, 0.08, 0), _rng.randf() * TAU, _rng.randf_range(0.45, 0.8))
+		if g:
+			g.rotation.x = _rng.randf_range(-0.2, 0.2)
+			continue
 		var shard := CylinderMesh.new()
 		shard.top_radius = 0.0
 		shard.bottom_radius = _rng.randf_range(0.15, 0.35)

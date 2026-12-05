@@ -258,11 +258,21 @@ func _build_decor() -> void:
 	var snow := Decor.snow(Color(0.66, 0.73, 0.84), 0.0, 0.14, 1.0)
 	var post := Decor.flat(Color(0.33, 0.33, 0.38), 0.95)
 	# Barques échouées, loin des couloirs des boules et du chemin vers le passage.
-	for b in [[-20.0, 51.5, 0.3, true, 0.0], [12.8, 56.0, -0.2, false, 0.15],
+	# Modèles de l'autrice : épaves, barques et débris (data : modèle, échelle, rayon d'obstacle).
+	var wrecks := [["objets/barque_retournee.glb", 1.0, 1.2], ["objets/barque_b.glb", 1.0, 1.4],
+			["epaves/debris.glb", 0.9, 1.1], ["objets/barque_a.glb", 1.0, 1.2],
+			["epaves/epave_2.glb", 0.75, 2.4], ["objets/barque_retournee.glb", 1.0, 1.2],
+			["epaves/epave_1.glb", 0.8, 1.8], ["epaves/debris.glb", 0.8, 1.0]]
+	var spots := [[-20.0, 51.5, 0.3, true, 0.0], [12.8, 56.0, -0.2, false, 0.15],
 			[-15.0, 57.6, 1.4, false, -0.2], [8.5, 57.6, 1.7, true, 0.0],
 			[-18.5, 41.0, 0.8, false, 0.2], [-12.0, 42.0, -0.3, true, 0.0],
-			[6.0, 41.0, 1.2, false, -0.15], [11.5, 43.0, 0.2, true, 0.0]]:
-		Decor.boat(self, Vector3(b[0], 0.0, b[1]), b[2], b[3], true, b[4])
+			[6.0, 41.0, 1.2, false, -0.15], [11.5, 43.0, 0.2, true, 0.0]]
+	for i in spots.size():
+		var b: Array = spots[i]
+		var w: Array = wrecks[i]
+		var at := Vector3(b[0], 0.1, b[1])
+		if Models.spawn(self, w[0], at, b[2], w[1], w[2], 1.6) == null:
+			Decor.boat(self, Vector3(b[0], 0.0, b[1]), b[2], b[3], true, b[4])
 		# Glace prise autour de la coque.
 		for k in 3:
 			Decor.chunk(self, Vector3(b[0] + _rng.randf_range(-1.4, 1.4), 0.0, b[1] + _rng.randf_range(-2.0, 2.0)),
@@ -275,7 +285,8 @@ func _build_decor() -> void:
 		if _rng.randf() < 0.6:
 			Decor.mesh(self, Decor.box_mesh(Vector3(0.25, 0.06, _rng.randf_range(1.2, 2.4))), p + Vector3(0, 0.15, 0), post,
 					Vector3(_rng.randf_range(-0.1, 0.1), _rng.randf() * TAU, _rng.randf_range(-0.15, 0.15)))
-		else:
+		elif Models.spawn(self, "objets/caisse.glb" if _rng.randf() < 0.6 else "objets/caisse_ouverte.glb",
+				p + Vector3(0, 0.1, 0), _rng.randf() * TAU, _rng.randf_range(0.9, 1.2)) == null:
 			var s := _rng.randf_range(0.5, 0.8)
 			Decor.mesh(self, Decor.box_mesh(Vector3(s, s * 0.8, s)), p + Vector3(0, s * 0.35, 0), post,
 					Vector3(0, _rng.randf() * TAU, _rng.randf_range(-0.2, 0.2)))
@@ -287,21 +298,31 @@ func _build_decor() -> void:
 		if p == Vector3.INF:
 			continue
 		var roll := _rng.randf()
-		if roll < 0.25:
-			Decor.oar(self, p, _rng)
-		elif roll < 0.5:
-			Decor.barrel(self, p, _rng)
-		elif roll < 0.68:
-			Decor.rope_coil(self, p, _rng)
+		var rot := _rng.randf() * TAU
+		var at := p + Vector3(0, 0.1, 0)
+		if roll < 0.2:
+			Models.spawn(self, "objets/rame.glb", at + Vector3(0, 0.03, 0), rot)
+		elif roll < 0.4:
+			Models.spawn(self, "objets/tonneau.glb", at, rot, _rng.randf_range(0.85, 1.1))
+		elif roll < 0.55:
+			Models.spawn(self, "objets/cordage_enroule.glb", at + Vector3(0, 0.08, 0), rot, 1.5)
+		elif roll < 0.75:
+			Models.spawn(self, "deco/planche.glb", at, rot)
+		elif roll < 0.88:
+			Models.spawn(self, "deco/buche.glb", at, rot, _rng.randf_range(0.7, 1.0))
 		else:
-			Decor.plank(self, p, _rng)
+			Models.spawn(self, "deco/branche_epineuse.glb", at, rot, _rng.randf_range(0.7, 1.0))
 	# Rochers enneigés et herbes sèches prises dans le givre.
 	for k in 22:
 		var p := _free_spot()
 		if p == Vector3.INF:
 			continue
 		if _rng.randf() < 0.4:
-			Decor.rock(self, p, _rng.randf_range(0.4, 0.9), _rng)
+			Models.spawn(self, "rochers/rochers_%d.glb" % _rng.randi_range(1, 4), p + Vector3(0, 0.1, 0),
+					_rng.randf() * TAU, _rng.randf_range(0.5, 0.9))
+			if _rng.randf() < 0.4:
+				Models.spawn(self, "vegetation/herbe_%d.glb" % _rng.randi_range(1, 5),
+						p + Vector3(_rng.randf_range(-0.8, 0.8), 0.1, _rng.randf_range(-0.8, 0.8)), _rng.randf() * TAU, 0.8)
 		else:
 			for t in _rng.randi_range(1, 3):
 				Decor.tuft(self, p + Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5)), _rng, _rng.randf_range(1.0, 1.6))

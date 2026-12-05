@@ -1,0 +1,87 @@
+class_name Habillage
+extends Node3D
+## Habillage du Rivage avec les modèles 3D de l'autrice : maisons du village,
+## foule figée sur la route du nord, objets du village et du port, le Nœud et
+## sa glace, les arbres, et le crabe de glace de la baie.
+## Tout est placé depuis data/habillage.json.
+
+var ch: Node
+var crab: Node3D
+var _crab_home := Vector3.ZERO
+var _crab_side := Vector3.RIGHT
+var _crab_sway := 1.2
+var _t := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(chapter: Node) -> void:
+	ch = chapter
+	_rng.seed = 8080
+	var d := Textes.load_json("res://data/habillage.json")
+	for h in d.get("maisons", []):
+		var p: Array = h["pos"]
+		var pos := Vector3(p[0], 0.1, p[1])
+		var rot := deg_to_rad(float(h.get("rot", 0)))
+		var cells := int(h.get("modules", 2))
+		Models.house(self, pos, rot, cells)
+		_plants_around(pos, 2.2 + cells * 0.6)
+	for s in d.get("statues", []):
+		var p: Array = s["pos"]
+		var pos := Vector3(p[0], 0.1, p[1])
+		var rot := deg_to_rad(float(s.get("rot", 0)))
+		var st := Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0)
+		if st and s.has("objet"):
+			# L'objet tenu (rame, harpon) : posé contre la statue.
+			var o := Models.spawn(st, str(s["objet"]), Vector3(0.35, 0.9, -0.1), 0.0)
+			if o:
+				o.rotation = Vector3(-1.2, 0.3, 0.0)
+	for o in d.get("objets", []):
+		var p: Array = o["pos"]
+		var pos := Vector3(p[0], 0.1 + float(o.get("y", 0.0)), p[1])
+		var n := Models.spawn(self, str(o["modele"]), pos, deg_to_rad(float(o.get("rot", 0))),
+				float(o.get("echelle", 1.0)), float(o.get("rayon", 0.0)), 2.5)
+		if n and o.has("lumiere"):
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.6, 0.3)
+			l.light_energy = float(o["lumiere"])
+			l.omni_range = 4.0
+			l.position = Vector3(0, 0.6, 0)
+			n.add_child(l)
+	for a in d.get("arbres", []):
+		var pos := Vector3(a[0], 0.1, a[1])
+		Models.spawn(self, "vegetation/arbre_%d.glb" % _rng.randi_range(1, 3), pos, _rng.randf() * TAU,
+				_rng.randf_range(0.8, 1.0), 0.45, 3.0)
+		_plants_around(pos, 1.6)
+	var c: Dictionary = d.get("crabe", {})
+	if not c.is_empty():
+		var p: Array = c["pos"]
+		_crab_home = Vector3(p[0], 0.1, p[1])
+		var look: Array = c.get("regard", [0, 1])
+		var dir := Vector3(look[0], 0, look[1]).normalized()
+		_crab_side = Vector3(dir.z, 0, -dir.x)
+		_crab_sway = float(c.get("balancement", 1.2))
+		crab = Models.spawn(self, str(c["modele"]), _crab_home, Models.facing(dir), 1.0)
+		Models.solid(self, _crab_home, 1.4, 1.2)
+
+
+## Quelques herbes et buissons au pied (avec parcimonie : le Rivage est gelé).
+func _plants_around(center: Vector3, radius: float) -> void:
+	for k in _rng.randi_range(1, 3):
+		var a := _rng.randf() * TAU
+		var p := center + Vector3(cos(a), 0, sin(a)) * radius * _rng.randf_range(0.9, 1.2)
+		if not ch.is_walkable(p):
+			continue
+		var m := "vegetation/buisson_%d.glb" % _rng.randi_range(1, 2) if _rng.randf() < 0.3 \
+				else "vegetation/herbe_%d.glb" % _rng.randi_range(1, 5)
+		Models.spawn(self, m, p, _rng.randf() * TAU, _rng.randf_range(0.7, 1.0))
+
+
+## Le crabe respire, se balance un peu et glisse de côté, lentement.
+func _process(delta: float) -> void:
+	if crab == null:
+		return
+	_t += delta
+	var breathe := 1.0 + sin(_t * 1.3) * 0.025
+	crab.scale = Vector3(1.0, breathe, 1.0)
+	crab.position = _crab_home + _crab_side * sin(_t * 0.35) * _crab_sway
+	crab.rotation.z = sin(_t * 0.7) * 0.03

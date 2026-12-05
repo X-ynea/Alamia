@@ -60,6 +60,10 @@ func _ready() -> void:
 	banquise = Banquise.new()
 	world.add_child(banquise)
 	banquise.setup(self)
+	var habillage := Habillage.new()
+	habillage.name = "Habillage"
+	add_child(habillage)
+	habillage.setup(self)
 	epaves = Epaves.new()
 	world.add_child(epaves)
 	epaves.setup(self, banquise.rongeur)
@@ -572,8 +576,23 @@ func _scatter_props() -> void:
 			if Vector2(p.x - d[0], p.z - d[1]).length() < 3.0 or zone_at(p) != z["id"]:
 				continue
 			var roll := rng.randf()
+			var icy: bool = z["id"] in ["greve", "baie", "porte", "phare", "recif"]
 			if roll < 0.3:
-				Decor.rock(world, p, rng.randf_range(0.4, 1.0), rng)
+				# Rochers (modèles de l'autrice), parfois une herbe à leur pied.
+				var vege := not icy and rng.randf() < 0.3
+				var rock := "rochers/rochers_vege_%d.glb" % rng.randi_range(1, 3) if vege \
+						else "rochers/rochers_%d.glb" % rng.randi_range(1, 4)
+				if Models.spawn(world, rock, p, rng.randf() * TAU, rng.randf_range(0.5, 1.0)) == null:
+					Decor.rock(world, p, rng.randf_range(0.4, 1.0), rng)
+				elif not icy and rng.randf() < 0.35:
+					Models.spawn(world, "vegetation/herbe_%d.glb" % rng.randi_range(1, 5),
+							p + Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9)), rng.randf() * TAU, 0.8)
+			elif icy and roll < 0.42:
+				# Glace : blocs, pics, stalagmites, sur la grève et la côte gelée.
+				Models.spawn(world, ["glace/glace_1.glb", "glace/glace_2.glb", "glace/glace_2_eclats.glb",
+						"glace/glace_3_pics.glb", "glace/stalagmite.glb", "glace/glace_4_cubes.glb",
+						"glace/bloc_glace_1.glb", "glace/glace_5.glb"][rng.randi() % 8], p, rng.randf() * TAU,
+						rng.randf_range(0.5, 0.9))
 			elif roll < 0.5:
 				Decor.drift(world, p, rng.randf_range(0.6, 1.3), drift_mat, rng)
 			else:

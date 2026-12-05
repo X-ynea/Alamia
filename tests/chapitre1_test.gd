@@ -34,14 +34,9 @@ func _run() -> void:
 	print("[test] Modèles 3D importés…")
 	var rat := load("res://assets/models/rivage/rat.glb") as PackedScene
 	_check(rat != null, "Le rat (rongeur) est importé")
-	var crab_scene := load("res://assets/models/rivage/crabe_noir.glb") as PackedScene
-	_check(crab_scene != null, "Le crabe noir est importé")
-	if crab_scene:
-		var crab := crab_scene.instantiate()
-		var ap := crab.find_children("*", "AnimationPlayer", true, false)
-		var names: Array = (ap[0] as AnimationPlayer).get_animation_list() if not ap.is_empty() else []
-		_check("idle" in names and "walk" in names, "Le crabe a ses animations idle et walk")
-		crab.free()
+	_check(Models.exists("personnages/crabe_glace.glb"), "Le crabe de glace est importé")
+	_check(Models.exists("personnages/ael.glb") and Models.exists("statues/statue_marche.glb"), "Aël et les statues sont importés")
+	_check(Models.kit_part("Wall_Wall") != null and Models.kit_part("Roof_A") != null, "Les pièces du kit du village sont trouvées")
 	_check(not Textes.load_json("res://data/credits.json").get("sections", []).is_empty(), "Crédits présents")
 
 	print("[test] Nouvelle partie…")

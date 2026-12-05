@@ -24,7 +24,7 @@ const BURIED_Y := -2.4
 var targets: Callable           # () -> Array de Vector3 : ce qu'il peut sentir
 
 var _timer := 0.0
-var _block: MeshInstance3D
+var _block: Node3D
 var _spikes: Array = []
 var _eye_mat: StandardMaterial3D
 var _block_mat: Material
@@ -36,12 +36,25 @@ func _ready() -> void:
 	_root.position.y = BURIED_Y
 	_root.visible = false
 	add_child(_root)
-	_block_mat = Decor.snow(Color(0.5, 0.66, 0.84), 1.0, 0.1)
-	_block = Decor.mesh(_root, Decor.box_mesh(Vector3(1.6, 2.1, 1.6)), Vector3(0, 1.05, 0), _block_mat,
-			Vector3(0.05, 0.4, -0.04))
 	_eye_mat = Decor.glow(Color(0.6, 0.85, 1.0), 0.6)
-	Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(-0.3, 0.45, 0.81), _eye_mat)
-	Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(0.3, 0.45, 0.81), _eye_mat)
+	# Le bloc de l'autrice (glace avec sa griffe) ; sinon un cube avec deux yeux.
+	var model := Models.spawn(_root, "personnages/glace_griffe.glb", Vector3.ZERO, 0.4, 1.15)
+	if model:
+		_block = Node3D.new()
+		_root.add_child(_block)
+		model.reparent(_block)
+		# Une lueur froide au cœur du bloc, qui s'allume quand il se prépare.
+		var glow := MeshInstance3D.new()
+		glow.mesh = Decor.sphere_mesh(0.12)
+		glow.material_override = _eye_mat
+		glow.position = Vector3(0, 0.9, 0.6)
+		_block.add_child(glow)
+	else:
+		_block_mat = Decor.snow(Color(0.5, 0.66, 0.84), 1.0, 0.1)
+		_block = Decor.mesh(_root, Decor.box_mesh(Vector3(1.6, 2.1, 1.6)), Vector3(0, 1.05, 0), _block_mat,
+				Vector3(0.05, 0.4, -0.04))
+		Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(-0.3, 0.45, 0.81), _eye_mat)
+		Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(0.3, 0.45, 0.81), _eye_mat)
 	var spike_mat := Decor.snow(Color(0.7, 0.84, 0.96), 1.0, 0.05)
 	for k in 10:
 		var ang := TAU * k / 10.0
