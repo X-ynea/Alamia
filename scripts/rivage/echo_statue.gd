@@ -93,6 +93,7 @@ func _build_whisper() -> void:
 	disc.size = Vector2(3.2, 3.2)
 	_halo_mat = ShaderMaterial.new()
 	_halo_mat.shader = load("res://shaders/halo.gdshader")
+	_halo_mat.set_shader_parameter("intensity", 0.0)
 	_halo = Decor.mesh(self, disc, Vector3(0, 0.15, 0), _halo_mat, Vector3(-PI / 2.0, 0, 0), Vector3.ONE, false)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.7, 0.85, 1.0)
@@ -116,6 +117,10 @@ func _whisper() -> void:
 	_pulse(4.0)
 
 
+func _set_halo(v: float) -> void:
+	_halo_mat.set_shader_parameter("intensity", v)
+
+
 ## Le halo pulse doucement pendant `duration` secondes, puis s'éteint.
 func _pulse(duration: float) -> void:
 	if _halo_mat == null:
@@ -123,13 +128,13 @@ func _pulse(duration: float) -> void:
 	var t := create_tween()
 	var beats := maxi(1, int(duration / 1.3))
 	for k in beats:
-		t.tween_property(_halo_mat, "shader_parameter/intensity", 0.85, 0.65)
+		t.tween_method(_set_halo, 0.25, 0.85, 0.65)
 		t.parallel().tween_property(_light, "light_energy", 1.4, 0.65)
 		t.parallel().tween_property(_halo, "scale", Vector3(1.25, 1.25, 1), 0.65)
-		t.tween_property(_halo_mat, "shader_parameter/intensity", 0.25, 0.65)
+		t.tween_method(_set_halo, 0.85, 0.25, 0.65)
 		t.parallel().tween_property(_light, "light_energy", 0.3, 0.65)
 		t.parallel().tween_property(_halo, "scale", Vector3.ONE, 0.65)
-	t.tween_property(_halo_mat, "shader_parameter/intensity", 0.0, 0.6)
+	t.tween_method(_set_halo, 0.25, 0.0, 0.6)
 	t.parallel().tween_property(_light, "light_energy", 0.0, 0.6)
 
 
