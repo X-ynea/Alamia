@@ -10,6 +10,7 @@ var _menu: VBoxContainer
 var _slots: VBoxContainer
 var _slot_rows: Array = []
 var _confirm_delete := -1        # emplacement dont on attend la confirmation
+var _credits: VBoxContainer
 
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_continue = _button(_menu, "Continuer", _on_continue)
 	_continue.visible = GameState.has_save()
 	var parties := _button(_menu, "Parties", _show_slots)
+	_button(_menu, "Crédits", _show_credits)
 	if OS.get_name() != "Web":
 		_button(_menu, "Quitter", func(): get_tree().quit())
 	(_continue if _continue.visible else parties).grab_focus()
@@ -82,6 +84,26 @@ func _ready() -> void:
 		var del := _button(row, "Supprimer", _on_slot_delete.bind(n), 22, Vector2(170, 56))
 		_slot_rows.append({"info": info, "play": play, "del": del})
 	_button(_slots, "Retour", _show_menu, 26, Vector2(0, 56))
+
+	# Crédits (data/credits.json).
+	_credits = VBoxContainer.new()
+	_credits.add_theme_constant_override("separation", 8)
+	_credits.visible = false
+	box.add_child(_credits)
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.add_theme_font_size_override("normal_font_size", 20)
+	text.add_theme_font_size_override("bold_font_size", 24)
+	var bb := ""
+	for sec in Textes.load_json("res://data/credits.json").get("sections", []):
+		bb += "[b][color=#a9c4ea]%s[/color][/b]\n" % sec.get("titre", "")
+		for l in sec.get("lignes", []):
+			bb += "%s\n" % l
+		bb += "\n"
+	text.text = bb
+	_credits.add_child(text)
+	_button(_credits, "Retour", _show_menu, 26, Vector2(0, 56))
 	_refresh_slots()
 
 	var stream := load("res://assets/audio/theme_principal.ogg") as AudioStreamOggVorbis
@@ -146,8 +168,15 @@ func _show_slots() -> void:
 	_slot_rows[0]["play"].grab_focus()
 
 
+func _show_credits() -> void:
+	_menu.visible = false
+	_credits.visible = true
+	_credits.get_child(1).grab_focus()
+
+
 func _show_menu() -> void:
 	_slots.visible = false
+	_credits.visible = false
 	_menu.visible = true
 	_continue.visible = GameState.has_save()
 	(_continue if _continue.visible else _menu.get_child(1)).grab_focus()

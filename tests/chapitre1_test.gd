@@ -24,6 +24,19 @@ func _run() -> void:
 	title._music.stream = null
 	title.queue_free()
 
+	print("[test] Modèles 3D importés…")
+	var rat := load("res://assets/models/rivage/rat.glb") as PackedScene
+	_check(rat != null, "Le rat (rongeur) est importé")
+	var crab_scene := load("res://assets/models/rivage/crabe_noir.glb") as PackedScene
+	_check(crab_scene != null, "Le crabe noir est importé")
+	if crab_scene:
+		var crab := crab_scene.instantiate()
+		var ap := crab.find_children("*", "AnimationPlayer", true, false)
+		var names: Array = (ap[0] as AnimationPlayer).get_animation_list() if not ap.is_empty() else []
+		_check("idle" in names and "walk" in names, "Le crabe a ses animations idle et walk")
+		crab.free()
+	_check(not Textes.load_json("res://data/credits.json").get("sections", []).is_empty(), "Crédits présents")
+
 	print("[test] Nouvelle partie…")
 	GameState.use_slot(2)
 	GameState.reset()

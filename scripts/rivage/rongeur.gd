@@ -25,47 +25,44 @@ func _ready() -> void:
 	_build()
 
 
+const MODEL := "res://assets/models/rivage/rat.glb"   # « Low Poly Rat », Mathilde_Lea, CC-BY 4.0
+const MODEL_SCALE := 1.35
+
+var _model: Node3D               # le modèle, dans _body (qui saute, se penche…)
+var _gait := 0.0                 # 0 : à l'arrêt, 1 : en pleine course (pour adoucir)
+var _turn := 0.0                 # vitesse de virage (inclinaison dans les virages)
+
+
 func _build() -> void:
 	_body = Node3D.new()
 	add_child(_body)
-	scale = Vector3.ONE * 1.05
-	var fur := Decor.flat(Color(0.47, 0.47, 0.5), 1.0)
-	var fur_dark := Decor.flat(Color(0.36, 0.36, 0.4), 1.0)
-	var belly := Decor.flat(Color(0.78, 0.76, 0.74), 1.0)
-	var pink := Decor.flat(Color(0.86, 0.62, 0.62), 0.8)
-	var eye := Decor.flat(Color(0.04, 0.04, 0.06), 0.15)
-	var shine := Decor.glow(Color(1, 1, 1), 1.2)
-	# Corps rond en poire, dos plus sombre, ventre clair.
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 14, 8), Vector3(0, 0.19, -0.03), fur, Vector3.ZERO, Vector3(0.2, 0.17, 0.27))
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 12, 6), Vector3(0, 0.25, -0.06), fur_dark, Vector3.ZERO, Vector3(0.15, 0.1, 0.2))
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 12, 6), Vector3(0, 0.13, 0.03), belly, Vector3.ZERO, Vector3(0.15, 0.1, 0.2))
-	# Tête, museau pointu, truffe rose.
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 12, 8), Vector3(0, 0.29, 0.22), fur, Vector3.ZERO, Vector3(0.13, 0.12, 0.14))
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 10, 6), Vector3(0, 0.26, 0.33), belly, Vector3(-0.2, 0, 0), Vector3(0.07, 0.065, 0.09))
-	Decor.mesh(_body, Decor.sphere_mesh(0.025, 8, 4), Vector3(0, 0.27, 0.42), pink)
-	for side in [-1.0, 1.0]:
-		# Grands yeux brillants, avec un reflet.
-		Decor.mesh(_body, Decor.sphere_mesh(0.03, 10, 6), Vector3(0.072 * side, 0.33, 0.3), eye)
-		Decor.mesh(_body, Decor.sphere_mesh(0.009, 6, 3), Vector3(0.078 * side, 0.343, 0.325), shine)
-		# Grandes oreilles rondes, intérieur rose.
-		var ear := Node3D.new()
-		ear.position = Vector3(0.085 * side, 0.41, 0.17)
-		ear.rotation = Vector3(-0.25, 0.35 * side, 0.35 * side)
-		_body.add_child(ear)
-		Decor.mesh(ear, Decor.sphere_mesh(1.0, 10, 5), Vector3.ZERO, fur, Vector3.ZERO, Vector3(0.075, 0.08, 0.025))
-		Decor.mesh(ear, Decor.sphere_mesh(1.0, 10, 5), Vector3(0, 0.0, 0.012), pink, Vector3.ZERO, Vector3(0.05, 0.055, 0.015))
-		# Moustaches.
-		for k in 2:
-			Decor.mesh(_body, Decor.box_mesh(Vector3(0.12, 0.004, 0.004)), Vector3(0.09 * side, 0.27 - k * 0.018, 0.38), eye,
-					Vector3(0, -0.25 * side, 0.12 * side * (1 - 2 * k)), Vector3.ONE, false)
-		# Pattes.
-		Decor.mesh(_body, Decor.sphere_mesh(1.0, 8, 4), Vector3(0.09 * side, 0.03, 0.14), pink, Vector3.ZERO, Vector3(0.035, 0.025, 0.05))
-		Decor.mesh(_body, Decor.sphere_mesh(1.0, 8, 4), Vector3(0.11 * side, 0.03, -0.14), fur_dark, Vector3.ZERO, Vector3(0.045, 0.03, 0.06))
-	# Longue queue fine qui ondule.
-	for k in 9:
-		var t := float(k) / 8.0
-		Decor.mesh(_body, Decor.sphere_mesh(1.0, 6, 3), Vector3(0.06 * sin(t * 3.0), 0.1 + 0.07 * sin(t * 2.2), -0.28 - t * 0.38), pink,
-				Vector3.ZERO, Vector3.ONE * (0.024 - t * 0.012))
+	var scene := load(MODEL) as PackedScene
+	_model = scene.instantiate() if scene else Node3D.new()
+	# Le modèle regarde vers −X : on le tourne pour qu'il regarde vers +Z (l'avant).
+	_model.rotation.y = PI / 2.0
+	_model.scale = Vector3.ONE * MODEL_SCALE
+	_body.add_child(_model)
+
+
+## Course par bonds : le corps saute, se cabre puis plonge à chaque bond,
+## s'étire en l'air, et se penche dans les virages.
+func _animate_run(delta: float, running: bool) -> void:
+	_gait = move_toward(_gait, 1.0 if running else 0.0, delta * 6.0)
+	var phase := _hop * 15.0
+	var bound := absf(sin(phase))
+	_body.position.y = bound * 0.07 * _gait
+	_body.rotation.x = -cos(phase) * 0.22 * _gait * signf(sin(phase))
+	_body.rotation.z = clampf(-_turn * 0.25, -0.35, 0.35) * _gait
+	var stretch := 1.0 + bound * 0.12 * _gait
+	var breathe := 1.0 + sin(_hop * 9.0) * 0.02 * (1.0 - _gait)
+	_body.scale = Vector3(1.0 / sqrt(stretch), breathe, stretch)
+
+
+## Se tourner vers une direction, en retenant la vitesse de virage.
+func _face(dir: Vector3, delta: float, speed := 10.0) -> void:
+	var before := _body.rotation.y
+	_body.rotation.y = lerp_angle(before, atan2(dir.x, dir.z), speed * delta)
+	_turn = lerpf(_turn, angle_difference(before, _body.rotation.y) / maxf(delta, 0.001), 0.2)
 
 
 func start(points: Array, follow: Node3D) -> void:
@@ -109,16 +106,15 @@ func _process(delta: float) -> void:
 			arrived.emit(index)
 		else:
 			position += to.normalized() * step
-			_body.rotation.y = lerp_angle(_body.rotation.y, atan2(to.x, to.z), 10.0 * delta)
+			_face(to, delta)
 		moved.emit(position)
-		_body.position.y = absf(sin(_hop * 14.0)) * 0.08
+		_animate_run(delta, true)
 	else:
 		# À l'arrêt : il se tourne vers l'Âme et frémit.
 		if target_node:
 			var look := target_node.global_position - global_position
-			_body.rotation.y = lerp_angle(_body.rotation.y, atan2(look.x, look.z), 3.0 * delta)
-		_body.position.y = 0.0
-		_body.scale = Vector3.ONE * (1.0 + sin(_hop * 9.0) * 0.015)
+			_face(look, delta, 3.0)
+		_animate_run(delta, false)
 
 
 ## Compagnon : il trottine vers un point (la trace de l'Âme), sans chemin fixe.
@@ -126,12 +122,12 @@ func trot_to(goal: Vector3, delta: float) -> void:
 	var to := goal - position
 	to.y = 0
 	if to.length() < 0.15:
-		_body.position.y = 0.0
+		_animate_run(delta, false)
 		return
 	var step := minf(SPEED * 1.3 * delta, to.length())
 	position += to.normalized() * step
-	_body.rotation.y = lerp_angle(_body.rotation.y, atan2(to.x, to.z), 10.0 * delta)
-	_body.position.y = absf(sin(_hop * 14.0)) * 0.08
+	_face(to, delta)
+	_animate_run(delta, true)
 
 
 ## Rencontre : il se tourne vers l'Âme, pousse un petit cri (deux sauts sur
