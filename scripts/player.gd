@@ -47,6 +47,102 @@ func _build_body() -> void:
 	_visual = Node3D.new()
 	add_child(_visual)
 
+	# Le cœur : une lueur bleue qui grandit avec la puissance absorbée.
+	_heart_mat = StandardMaterial3D.new()
+	_heart_mat.albedo_color = Color(0.4, 0.75, 1.0)
+	_heart_mat.emission_enabled = true
+	_heart_mat.emission = Color(0.35, 0.7, 1.0)
+	_heart_mat.emission_energy_multiplier = 1.0
+	# Le modèle de l'autrice ; sinon (fichier absent) la version faite en code.
+	if not _build_model():
+		_build_code_body()
+
+	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
+	var halo_mat := StandardMaterial3D.new()
+	_halo_mat = halo_mat
+	halo_mat.albedo_color = Color(0.25, 0.55, 1.0, HALO_IDLE)
+	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var halo := MeshInstance3D.new()
+	var halo_mesh := CylinderMesh.new()
+	halo_mesh.top_radius = 0.6
+	halo_mesh.bottom_radius = 0.6
+	halo_mesh.height = 0.02
+	halo_mesh.radial_segments = 24
+	halo.mesh = halo_mesh
+	halo.material_override = halo_mat
+	halo.position = Vector3(0, 0.03, 0)
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(halo)
+	_halo = halo
+
+	# Petites lueurs qui montent autour de l'Âme, comme une braise froide.
+	var motes := CPUParticles3D.new()
+	motes.amount = 14
+	motes.lifetime = 1.8
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	motes.emission_sphere_radius = 0.35
+	motes.direction = Vector3.UP
+	motes.spread = 25.0
+	motes.initial_velocity_min = 0.2
+	motes.initial_velocity_max = 0.45
+	motes.gravity = Vector3.ZERO
+	motes.scale_amount_min = 0.6
+	motes.scale_amount_max = 1.2
+	var mote := SphereMesh.new()
+	mote.radius = 0.025
+	mote.height = 0.05
+	mote.radial_segments = 4
+	mote.rings = 2
+	var mote_mat := StandardMaterial3D.new()
+	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mote_mat.albedo_color = Color(0.6, 0.85, 1.0)
+	mote.material = mote_mat
+	motes.mesh = mote
+	motes.position = Vector3(0, 0.6, 0)
+	_visual.add_child(motes)
+
+	_light = OmniLight3D.new()
+	_light.light_color = Color(0.5, 0.8, 1.0)
+	_light.light_energy = 0.6
+	_light.omni_range = 2.5
+	_light.position = Vector3(0, 0.9, 0)
+	add_child(_light)
+
+
+const MODEL := "res://assets/models/rivage/personnages/ael.glb"   # modèle Meshy de l'autrice
+const MODEL_SCALE := 1.2
+
+
+## Aël, modèle de l'autrice : manteau blanc-bleu ; le cœur en forme de flamme
+## (« coeur_flamme ») pulse, avec un noyau blanc (« coeur_noyau »).
+func _build_model() -> bool:
+	if not ResourceLoader.exists(MODEL):
+		return false
+	var scene := load(MODEL) as PackedScene
+	if scene == null:
+		return false
+	var model := scene.instantiate() as Node3D
+	model.scale = Vector3.ONE * MODEL_SCALE
+	_visual.add_child(model)
+	var flame := model.find_child("coeur_flamme", true, false)
+	if flame is MeshInstance3D:
+		flame.material_override = _heart_mat
+		_heart = flame
+	else:
+		_heart = model
+	# Une petite lumière bleue sur la poitrine, pour que le cœur rayonne.
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.45, 0.75, 1.0)
+	glow.light_energy = 0.5
+	glow.omni_range = 1.2
+	glow.position = Vector3(0, 0.6, 0.25) * MODEL_SCALE
+	_visual.add_child(glow)
+	return true
+
+
+## Ancienne version faite en code (cape, capuche, orbe), gardée en secours.
+func _build_code_body() -> void:
 	# Corps : une cape translucide, sans traits marqués.
 	var ghost := StandardMaterial3D.new()
 	ghost.albedo_color = Color(0.93, 0.96, 1.0, 0.92)
@@ -107,12 +203,6 @@ func _build_body() -> void:
 		tip.rotation = Vector3(PI, a, 0.0)
 		_visual.add_child(tip)
 
-	# Le cœur : une lueur bleue qui grandit avec la puissance absorbée.
-	_heart_mat = StandardMaterial3D.new()
-	_heart_mat.albedo_color = Color(0.4, 0.75, 1.0)
-	_heart_mat.emission_enabled = true
-	_heart_mat.emission = Color(0.35, 0.7, 1.0)
-	_heart_mat.emission_energy_multiplier = 1.0
 
 	# Le cœur : une petite orbe bleue qui pulse, plus vite et plus fort quand
 	# une âme figée est proche (statues, murmures, l'enfant caché).
@@ -136,58 +226,6 @@ func _build_body() -> void:
 	core_mat.albedo_color = Color(0.9, 0.97, 1.0)
 	core.material_override = core_mat
 	_heart.add_child(core)
-
-	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
-	var halo_mat := StandardMaterial3D.new()
-	_halo_mat = halo_mat
-	halo_mat.albedo_color = Color(0.25, 0.55, 1.0, HALO_IDLE)
-	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var halo := MeshInstance3D.new()
-	var halo_mesh := CylinderMesh.new()
-	halo_mesh.top_radius = 0.6
-	halo_mesh.bottom_radius = 0.6
-	halo_mesh.height = 0.02
-	halo_mesh.radial_segments = 24
-	halo.mesh = halo_mesh
-	halo.material_override = halo_mat
-	halo.position = Vector3(0, 0.03, 0)
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(halo)
-	_halo = halo
-
-	# Petites lueurs qui montent autour de l'Âme, comme une braise froide.
-	var motes := CPUParticles3D.new()
-	motes.amount = 14
-	motes.lifetime = 1.8
-	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	motes.emission_sphere_radius = 0.35
-	motes.direction = Vector3.UP
-	motes.spread = 25.0
-	motes.initial_velocity_min = 0.2
-	motes.initial_velocity_max = 0.45
-	motes.gravity = Vector3.ZERO
-	motes.scale_amount_min = 0.6
-	motes.scale_amount_max = 1.2
-	var mote := SphereMesh.new()
-	mote.radius = 0.025
-	mote.height = 0.05
-	mote.radial_segments = 4
-	mote.rings = 2
-	var mote_mat := StandardMaterial3D.new()
-	mote_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mote_mat.albedo_color = Color(0.6, 0.85, 1.0)
-	mote.material = mote_mat
-	motes.mesh = mote
-	motes.position = Vector3(0, 0.6, 0)
-	_visual.add_child(motes)
-
-	_light = OmniLight3D.new()
-	_light.light_color = Color(0.5, 0.8, 1.0)
-	_light.light_energy = 0.6
-	_light.omni_range = 2.5
-	_light.position = Vector3(0, 0.9, 0)
-	add_child(_light)
 
 
 func _process(delta: float) -> void:

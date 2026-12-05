@@ -26,7 +26,7 @@ func _ready() -> void:
 	_build()
 
 
-const MODEL := "res://assets/models/rivage/rat.glb"   # « Low Poly Rat », Mathilde_Lea, CC-BY 4.0
+const MODEL := "res://assets/models/rivage/rat.glb"   # rat Meshy de l'autrice (0,5 m, regarde vers +Z)
 const MODEL_SCALE := 2.2
 
 var _model: Node3D               # le modèle, dans _body (qui saute, se penche…)
@@ -39,10 +39,8 @@ func _build() -> void:
 	add_child(_body)
 	var scene := load(MODEL) as PackedScene
 	_model = scene.instantiate() if scene else Node3D.new()
-	# Le modèle regarde vers −X : on le tourne pour qu'il regarde vers +Z (l'avant).
-	_model.rotation.y = PI / 2.0
 	_model.scale = Vector3.ONE * MODEL_SCALE
-	_model.position.y = 0.12          # les pattes posées sur la neige, pas dedans
+	_model.position.y = 0.03          # les pattes posées sur la neige, pas dedans
 	_body.add_child(_model)
 
 
