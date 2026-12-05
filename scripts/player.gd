@@ -22,6 +22,8 @@ var _visual: Node3D
 var walkable: Callable
 var _falling := false
 var _heart_mat: StandardMaterial3D
+var _heart: Node3D                 # la petite flamme bleue au cœur de l'Âme
+var _flicker := 0.0
 var _light: OmniLight3D
 var _halo: MeshInstance3D
 var _halo_mat: StandardMaterial3D
@@ -111,14 +113,37 @@ func _build_body() -> void:
 	_heart_mat.emission = Color(0.35, 0.7, 1.0)
 	_heart_mat.emission_energy_multiplier = 1.0
 
-	var heart := MeshInstance3D.new()
-	var heart_mesh := SphereMesh.new()
-	heart_mesh.radius = 0.08
-	heart_mesh.height = 0.16
-	heart.mesh = heart_mesh
-	heart.material_override = _heart_mat
-	heart.position = Vector3(0, 0.78, 0.2)
-	_visual.add_child(heart)
+	# Le cœur est une petite flamme bleue (le même dessin que les flammes de
+	# vie à l'écran) : une goutte pointue, cœur blanc, qui vacille.
+	_heart = Node3D.new()
+	_heart.position = Vector3(0, 0.74, 0.21)
+	_visual.add_child(_heart)
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.albedo_color = Color(0.88, 0.96, 1.0)
+	for layer in [[_heart_mat, 1.0, 0.0], [core_mat, 0.55, 0.012]]:
+		var mat: Material = layer[0]
+		var k: float = layer[1]
+		var base := MeshInstance3D.new()
+		var round := SphereMesh.new()
+		round.radius = 0.07 * k
+		round.height = 0.14 * k
+		round.radial_segments = 10
+		round.rings = 6
+		base.mesh = round
+		base.material_override = mat
+		base.position = Vector3(0, 0.0, layer[2])
+		_heart.add_child(base)
+		var tip := MeshInstance3D.new()
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.068 * k
+		cone.height = 0.17 * k
+		cone.radial_segments = 10
+		tip.mesh = cone
+		tip.material_override = mat
+		tip.position = Vector3(0, 0.085 * k, layer[2])
+		_heart.add_child(tip)
 
 	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
 	var halo_mat := StandardMaterial3D.new()
@@ -171,6 +196,14 @@ func _build_body() -> void:
 	_light.omni_range = 2.5
 	_light.position = Vector3(0, 0.9, 0)
 	add_child(_light)
+
+
+func _process(delta: float) -> void:
+	# La flamme vacille doucement.
+	if _heart:
+		_flicker += delta
+		_heart.scale = Vector3(1.0 + sin(_flicker * 9.0) * 0.06, 1.0 + sin(_flicker * 13.0 + 1.0) * 0.12, 1.0)
+		_heart.rotation.z = sin(_flicker * 5.0) * 0.08
 
 
 func _physics_process(delta: float) -> void:
