@@ -1,0 +1,236 @@
+{
+  "_aide": "Quel son joue à quel moment, et à quel volume. On peut changer les volumes (en dB, 0 = plein, -6 = moitié moins fort, -12 = doux, -20 = très doux) sans toucher au code. « fichiers » : si plusieurs, le jeu en choisit un au hasard (sauf « progressif »). « boucle » : tourne en continu. « hasard_s » : intervalle [min, max] en secondes entre deux lectures. Les sons viennent de l'autrice ; tools/import_sons.py refait la conversion depuis ses mp3.",
+  "banquise": {
+    "glace_craque": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_craque_1.ogg",
+        "res://assets/audio/rivage/glace_craque_2.ogg",
+        "res://assets/audio/rivage/glace_craque_3.ogg"
+      ],
+      "volume_db": -6,
+      "progressif": true,
+      "note": "Quand Aël s'écarte des traces du rongeur : craque_1, puis _2, puis _3 à mesure qu'Aël reste sur la glace fragile (S1 et S15, nouvelle fissure)."
+    },
+    "glace_cede": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_cede.ogg"
+      ],
+      "volume_db": -3,
+      "note": "La glace cède (S2), suivi de « plouf »."
+    },
+    "plouf": {
+      "fichiers": [
+        "res://assets/audio/rivage/plouf.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Aël tombe dans l'eau (S14)."
+    },
+    "rongeur": {
+      "fichiers": [
+        "res://assets/audio/rivage/rongeur_1.ogg",
+        "res://assets/audio/rivage/rongeur_2.ogg",
+        "res://assets/audio/rivage/rongeur_3.ogg",
+        "res://assets/audio/rivage/rongeur_4.ogg",
+        "res://assets/audio/rivage/rongeur_5.ogg",
+        "res://assets/audio/rivage/rongeur_6.ogg",
+        "res://assets/audio/rivage/rongeur_7.ogg"
+      ],
+      "volume_db": -10,
+      "note": "Petits cris du rongeur guide (S3), un au hasard ; pitch ±10 % pour varier."
+    }
+  },
+  "epaves": {
+    "boule_roule": {
+      "fichiers": [
+        "res://assets/audio/rivage/boule_roule.ogg"
+      ],
+      "volume_db": -10,
+      "boucle": true,
+      "note": "Boule de neige qui roule (S4), volume selon la vitesse."
+    },
+    "boule_eclate": {
+      "fichiers": [
+        "res://assets/audio/rivage/boule_eclate.ogg"
+      ],
+      "volume_db": -5,
+      "note": "Quand le bloc à griffes frappe la boule (S17)."
+    },
+    "griffes_prepare": {
+      "fichiers": [
+        "res://assets/audio/rivage/griffes_prepare.ogg"
+      ],
+      "volume_db": -6,
+      "note": "Avertissement juste avant la frappe (S16)."
+    },
+    "griffes": {
+      "fichiers": [
+        "res://assets/audio/rivage/griffes_1.ogg",
+        "res://assets/audio/rivage/griffes_2.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Frappe du bloc à griffes (S5), alterner les deux."
+    },
+    "bois_craque": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_1.ogg",
+        "res://assets/audio/rivage/bois_craque_2.ogg"
+      ],
+      "volume_db": -16,
+      "hasard_s": [
+        8,
+        20
+      ],
+      "note": "Bois gelé qui craque, ambiance douce (S18)."
+    }
+  },
+  "recif": {
+    "crabe_eau": {
+      "fichiers": [
+        "res://assets/audio/rivage/crabe_eau.ogg"
+      ],
+      "volume_db": -18,
+      "boucle": true,
+      "note": "Eau qui bouge sous la glace près du crabe (S6), très doux."
+    },
+    "crabe_rugit": {
+      "fichiers": [
+        "res://assets/audio/rivage/crabe_rugit.ogg"
+      ],
+      "volume_db": -6,
+      "note": "Rugissement du crabe (S6) ; long (13 s), on peut le couper en fondu."
+    }
+  },
+  "village": {
+    "echo_statue": {
+      "fichiers": [
+        "res://assets/audio/rivage/echo_statue.ogg"
+      ],
+      "volume_db": -6,
+      "note": "Écho d'une statue (S7)."
+    },
+    "givre_retombe": {
+      "fichiers": [
+        "res://assets/audio/rivage/givre_retombe.ogg"
+      ],
+      "volume_db": -6,
+      "note": "Cloches sonnées dans le mauvais ordre (S10)."
+    },
+    "porte_glace": {
+      "fichiers": [
+        "res://assets/audio/glace_brisee.ogg"
+      ],
+      "volume_db": -3,
+      "note": "Porte de glace du port qui cède (S8) : même son que dans la démo."
+    },
+    "cloche_phare": {
+      "fichiers": [
+        "res://assets/audio/cloche_grave.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Cloche du phare (S9) : reprend une cloche existante."
+    },
+    "enfant_appel": {
+      "fichiers": [
+        "res://assets/audio/rivage/enfant_appel.ogg"
+      ],
+      "volume_db": -12,
+      "note": "Chuchotement d'enfant « mama ? » (deux fois). Où le placer : à décider (près de la cachette de l'enfant figé ?)."
+    }
+  },
+  "flash_ilo": {
+    "_aide": "Ambiance du village vivant (S12) : trois couches jouées ensemble.",
+    "village": {
+      "fichiers": [
+        "res://assets/audio/rivage/flash_village.ogg"
+      ],
+      "volume_db": -8,
+      "boucle": true
+    },
+    "vagues": {
+      "fichiers": [
+        "res://assets/audio/rivage/flash_vagues.ogg"
+      ],
+      "volume_db": -18,
+      "boucle": true
+    },
+    "mouettes": {
+      "fichiers": [
+        "res://assets/audio/rivage/flash_mouettes.ogg"
+      ],
+      "volume_db": -18,
+      "hasard_s": [
+        10,
+        25
+      ]
+    },
+    "comptine": {
+      "fichiers": [
+        "res://assets/audio/rivage/comptine.ogg"
+      ],
+      "volume_db": -10,
+      "note": "Comptine des enfants (S13)."
+    }
+  },
+  "tav": {
+    "cri_echec": {
+      "fichiers": [
+        "res://assets/audio/tav/cri_echec.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Cri de Tav quand Aël échoue, avant le reproche (S11)."
+    },
+    "fredonne": {
+      "fichiers": [
+        "res://assets/audio/tav/fredonne_1.ogg",
+        "res://assets/audio/tav/fredonne_2.ogg",
+        "res://assets/audio/tav/fredonne_3.ogg"
+      ],
+      "volume_db": -16,
+      "hasard_s": [
+        180,
+        420
+      ],
+      "note": "Idée de l'autrice : Tav fredonne de temps en temps, sortie de nulle part, pour rappeler qu'elle est là. Jamais pendant un dialogue ni un flash."
+    },
+    "reserve": {
+      "_aide": "Stockés, pas encore placés.",
+      "rire_malefique": {
+        "fichiers": [
+          "res://assets/audio/tav/rire_malefique.ogg",
+          "res://assets/audio/tav/rire_malefique_echo.ogg"
+        ],
+        "note": "Fin du jeu, quand Tav révèle sa vraie nature (fin Réveil)."
+      },
+      "rire": {
+        "fichiers": [
+          "res://assets/audio/tav/rire.ogg"
+        ]
+      },
+      "cri_peur": {
+        "fichiers": [
+          "res://assets/audio/tav/cri_peur.ogg"
+        ],
+        "note": "Petit cri de peur, à placer."
+      },
+      "chant_sirene": {
+        "fichiers": [
+          "res://assets/audio/tav/chant_sirene.ogg"
+        ],
+        "note": "Quand Tav essaie d'attirer Aël (fin Sommeil, quand elle supplie ?)."
+      }
+    }
+  },
+  "reserve": {
+    "ambiance_inquietante": {
+      "fichiers": [
+        "res://assets/audio/reserve/ambiance_inquietante.ogg"
+      ],
+      "boucle": true
+    },
+    "rire_fillette": {
+      "fichiers": [
+        "res://assets/audio/reserve/rire_fillette.ogg"
+      ]
+    }
+  }
+}
