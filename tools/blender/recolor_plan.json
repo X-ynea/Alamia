@@ -1,0 +1,279 @@
+{
+ "models": {
+  "arbre_1": {
+   "classes": [
+    "vert",
+    "bois"
+   ],
+   "var": -6,
+   "excl": {
+    "bois": [
+     "vert"
+    ]
+   }
+  },
+  "arbre_2": {
+   "classes": [
+    "vert",
+    "bois"
+   ],
+   "var": 0,
+   "excl": {
+    "bois": [
+     "vert"
+    ]
+   }
+  },
+  "arbre_3": {
+   "classes": [
+    "vert",
+    "bois"
+   ],
+   "var": 6,
+   "excl": {
+    "bois": [
+     "vert"
+    ]
+   }
+  },
+  "buisson_1": {
+   "classes": [
+    "vert"
+   ],
+   "var": -3
+  },
+  "buisson_2": {
+   "classes": [
+    "vert"
+   ],
+   "var": 3
+  },
+  "herbe_1": {
+   "classes": [
+    "vert"
+   ],
+   "var": 8
+  },
+  "herbe_2": {
+   "classes": [
+    "vert"
+   ],
+   "var": -4
+  },
+  "herbe_3": {
+   "classes": [
+    "vert"
+   ],
+   "var": 0
+  },
+  "herbe_4": {
+   "classes": [
+    "vert"
+   ],
+   "var": 4
+  },
+  "herbe_5": {
+   "classes": [
+    "vert"
+   ],
+   "var": -8
+  },
+  "buche": {
+   "classes": [
+    "vert"
+   ],
+   "var": 2
+  },
+  "tresors_du_sol": {
+   "classes": [
+    "vert"
+   ],
+   "var": 0
+  },
+  "rochers_1": {
+   "classes": [
+    "pierre"
+   ],
+   "var": 0,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "rochers_2": {
+   "classes": [
+    "pierre"
+   ],
+   "var": 4,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "rochers_3": {
+   "classes": [
+    "pierre"
+   ],
+   "var": -4,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "rochers_4": {
+   "classes": [
+    "pierre"
+   ],
+   "var": 2,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "rochers_vege_1": {
+   "classes": [
+    "pierre",
+    "vert"
+   ],
+   "var": 0,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "rochers_vege_2": {
+   "classes": [
+    "pierre",
+    "vert"
+   ],
+   "var": -3,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "rochers_vege_3": {
+   "classes": [
+    "pierre",
+    "vert"
+   ],
+   "var": 3,
+   "excl": {
+    "pierre": [
+     "vert"
+    ]
+   }
+  },
+  "bloc_glace_1": {
+   "classes": [
+    "glace"
+   ],
+   "var": 0
+  },
+  "bloc_glace_2": {
+   "classes": [
+    "glace"
+   ],
+   "var": -4
+  },
+  "glace_1": {
+   "classes": [
+    "glace"
+   ],
+   "var": 4
+  },
+  "glace_2": {
+   "classes": [
+    "glace"
+   ],
+   "var": -2
+  },
+  "glace_3": {
+   "classes": [
+    "glace"
+   ],
+   "var": 2
+  },
+  "glace_4_cubes": {
+   "classes": [
+    "glace"
+   ],
+   "var": 0
+  },
+  "glace_5": {
+   "classes": [
+    "glace"
+   ],
+   "var": -3
+  },
+  "stalagmite": {
+   "classes": [
+    "glace"
+   ],
+   "var": 3
+  },
+  "glace_griffe": {
+   "classes": [
+    "glace"
+   ],
+   "var": 0
+  },
+  "epave_1": {
+   "stats": [
+    "bois"
+   ]
+  },
+  "epave_2": {
+   "stats": [
+    "bois"
+   ]
+  },
+  "glace_2_eclats": {
+   "flat": "glace",
+   "rough": 0.3
+  },
+  "glace_3_pics": {
+   "flat": "glace",
+   "rough": 0.3
+  },
+  "griffes_glace": {
+   "flat": "glace",
+   "rough": 0.3
+  },
+  "debris": {
+   "flat": "bois",
+   "rough": 0.8
+  },
+  "planche": {
+   "flat": "bois",
+   "rough": 0.8
+  },
+  "ael": {
+   "flat": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "rough": 0.6,
+   "emit": 0.25
+  },
+  "noeud": {
+   "flat": [
+    0.3,
+    0.42,
+    0.56
+   ],
+   "rough": 0.4
+  },
+  "epee": {
+   "L": 1.0
+  }
+ },
+ "v_strength": 0.6
+}

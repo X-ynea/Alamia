@@ -2,16 +2,19 @@
 
 | Fichiers | Modèle d'origine | Auteur | Licence | Lien |
 |---|---|---|---|---|
-| rat.glb | Low Poly Rat | Mathilde_Lea | CC-BY 4.0 (crédit obligatoire) | https://opengameart.org/node/141195 |
+| rat.glb, statues/, glace/, rochers/, vegetation/, deco/, epaves/, personnages/ | Modèles Meshy de l'autrice | l'autrice (abonnement Meshy) | propres au jeu | — |
 | crabe_noir.glb | Crab low poly animated 3d model | methodical pixel | CC0 | https://opengameart.org/content/crab-low-poly-animated-3d-model |
-| statues/*.glb | Character Base Model (rigged) | overactiongamestudio | CC0 | https://opengameart.org/content/character-base-model |
 | objets/*.glb, village/kit_village_pecheurs.glb | Modular Wooden Docks (Wooden Dock Set) | loafbrr_1 | CC0 | https://opengameart.org/content/modular-wooden-docks |
 
-Seul le rat exige un crédit. Citer les autres est facultatif mais apprécié.
+Aucun modèle n'exige de crédit. Citer les auteurs CC0 est facultatif mais apprécié.
+
+## Conventions communes
+
+Origine au centre de la base, posé au sol (y = 0), mesures en mètres. Textures JPEG ≤ 1024 px, couleur de base seulement (normales, rugosité et métal retirés pour le style low poly). Couleurs harmonisées : un seul vert pour la végétation (légères variantes de teinte), un gris pour la pierre, un bleu pour la glace ; les modèles sans texture ont reçu une couleur unie.
 
 ## Statues (statues/)
 
-Personnage de base posé dans Blender, puis figé en maillage statique (sans squelette : les corps figés ne bougent jamais). Matériau « glace » opaque par défaut, à remplacer par celui du jeu. Pieds à y = 0, centré sur l'origine, face vers −Z dans Godot.
+La statue de l'autrice, posée dans Blender puis figée en maillage statique (sans squelette : les corps figés ne bougent jamais). Teinte bleutée de la glace. Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »), pour qu'on lise tout de suite que ce sont des statues de glace. Face vers −Z dans Godot.
 
 | Fichier | Pose | Hauteur |
 |---|---|---|
@@ -19,17 +22,34 @@ Personnage de base posé dans Blender, puis figé en maillage statique (sans squ
 | statue_marche | en pleine marche | 1,75 m |
 | statue_bras_tendu | bras droit tendu devant | 1,75 m |
 | statue_poing_leve | bras levé (révolte, ou Gardien « main levée ») | 1,75 m |
-| statue_se_protege | bras devant le visage, un pied en arrière | 1,75 m |
-| statue_pecheuse_harpon | tient un harpon vertical (nœud « objet » = le harpon, texturé) | 1,75 m |
-| statue_rameuse | tient une rame verticale (nœud « objet » = la rame, texturée) | 1,75 m |
+| statue_se_protege | mains levées devant le visage, effrayée | 1,75 m |
+| statue_pecheuse_harpon | pose de la pêcheuse au harpon (harpon à ajouter : objets/harpon.glb) | 1,75 m |
+| statue_rameuse | pose de rameuse (rame : objets/rame.glb) | 1,75 m |
 | statue_enfant_debout | enfant debout | 1,15 m |
 | statue_accroupi | accroupi, bras serrés (l'enfant caché) | 0,75 m |
 
 Un groupe de révoltés = plusieurs instances (poing_leve, marche, se_protege) côte à côte, tournées différemment.
 
+## Personnages (personnages/ et rat.glb)
+
+- ael.glb (1 m) : Aël, manteau blanc dégradé vers le bleu, légèrement émissif. Le cœur est fait de deux nœuds émissifs, « coeur_flamme » (bleu) et « coeur_noyau » (presque blanc), en forme de flamme sur la poitrine, comme la flamme du HUD. Une OmniLight bleue faible au même endroit le fera rayonner.
+- noeud.glb (2,5 m) : le Nœud, pierre bleu-gris avec des fissures lumineuses (texture d'émission conservée).
+- glace_griffe.glb (bloc avec griffe, 1,5 m) et griffes_glace.glb (griffes seules).
+- rat.glb (0,5 m de long) : le rat Meshy, statique.
+
+## Glace, rochers, végétation, déco, épaves
+
+| Dossier | Fichiers (taille approx. L × H) |
+|---|---|
+| glace/ | bloc_glace_1 (1,6 × 1,5), bloc_glace_2 (dalle), glace_1, glace_2, glace_2_eclats (2,6 × 1,5), glace_3 (2 m), glace_3_pics (2 m), glace_4_cubes (au sol), glace_5, stalagmite (2,5 m) |
+| rochers/ | rochers_1 à 4 (≈ 1,5 m), rochers_vege_1 à 3 (moussus, jusqu'à 2 m) |
+| vegetation/ | arbre_1 à 3 (4 à 4,5 m), buisson_1, buisson_2 (bas), herbe_1 à 5 (≈ 0,5 m) |
+| deco/ | branche_epineuse, buche, epee (1,7 m), feu_de_camp (ajouter une lumière), lanterne_metal, materiel_camp, planche, poteau_corde, poteau_fer, seau, tresors_du_sol |
+| epaves/ | debris (3 m), epave_1 (6 m), epave_2 (8 m) |
+
 ## Objets (objets/)
 
-Origine au centre de la base, posés au sol. Textures 512 px intégrées. Les nœuds suffixés « -colonly » sont des collisions, que Godot transforme automatiquement en StaticBody invisible.
+Textures 512 px intégrées. Les nœuds suffixés « -colonly » sont des collisions, que Godot transforme automatiquement en StaticBody invisible.
 
 barque_a (3,5 m), barque_b (5,5 m), barque_retournee, support_barque, harpon, rame, tonneau, caisse, caisse_ouverte, cordage_enroule, corde_segment, sechoir_poissons, sechoir_vide, poisson, lanterne, bitte_amarrage, banc, tabouret, table.
 
@@ -41,4 +61,4 @@ Le kit complet, avec 139 pièces nommées en grille de 2 m : murs (Wall_Wall, Wa
 
 ## Outils
 
-tools/blender/ contient les scripts utilisés (pose.py + poses.json pour les statues, export_pieces.py + pieces.json pour les objets). Ils tournent avec le module Python `bpy` (pip install bpy). Les chemins vers les fichiers sources sont ceux de la session qui les a produits.
+tools/blender/ contient les scripts utilisés (pose.py/poses.json : anciennes statues ; pose2.py/poses2.json + statue_ice.py : statues actuelles ; export_pieces.py/pieces.json : objets ; meshy_convert.py/meshy_spec.json, recolor.py/recolor_plan.json, tex_apply.py, ael.py, noeud2.py, recompress.py, fix_emissive.py : modèles Meshy). Ils tournent avec le module Python `bpy` (pip install bpy). Les chemins vers les fichiers sources sont ceux de la session qui les a produits.
