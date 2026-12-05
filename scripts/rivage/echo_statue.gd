@@ -146,6 +146,7 @@ func _on_activated(_node) -> void:
 	ch.busy = true
 	ch.player.can_move = false
 	create_tween().tween_property(_mat, "emission_energy_multiplier", 2.5, 0.6)
+	ch.sfx.play("village.echo_statue")
 	await ch.ui.say(str(line.get("qui", "")), str(line.get("texte", "")), Color(0.85, 0.9, 1.0))
 	create_tween().tween_property(_mat, "emission_energy_multiplier", 0.4, 1.0)
 	GameState.flags["echo_" + id] = true

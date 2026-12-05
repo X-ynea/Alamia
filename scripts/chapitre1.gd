@@ -24,6 +24,9 @@ var banquise: Banquise
 var epaves: Epaves
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
 var snow_fx: CPUParticles3D
+var sfx: Sfx                       # bruitages (data/sons.json)
+var in_flash := false              # pendant un flash, Tav ne fredonne pas
+var _hum_timer := 0.0
 
 var cam_offset := Vector3(14, 16, 14)
 var cam_focus: Node3D = null      # la caméra suit ce nœud au lieu de l'Âme (petites scènes)
@@ -38,6 +41,9 @@ var _fail_lines_used := 0
 
 func _ready() -> void:
 	_setup_input()
+	sfx = Sfx.new()
+	add_child(sfx)
+	_hum_timer = sfx.random_delay("tav.fredonne", Vector2(180, 420))
 	_build_environment()
 	world = Node3D.new()
 	add_child(world)
@@ -219,6 +225,8 @@ func stop_audio() -> void:
 		if p:
 			p.stop()
 			p.stream = null
+	if sfx:
+		sfx.stop_all()
 
 
 func _notification(what: int) -> void:
@@ -557,6 +565,7 @@ func _snap_camera() -> void:
 
 
 func _process(delta: float) -> void:
+	_hum(delta)
 	if camera and player:
 		var focus: Vector3 = cam_focus.global_position if cam_focus else player.global_position
 		camera.global_position = camera.global_position.lerp(focus + cam_offset, 1.0 - exp(-delta * 3.0 if cam_focus else -delta * 5.0))
@@ -672,6 +681,8 @@ func fail(kind := "mort") -> void:
 	if not lines.is_empty():
 		var line: String = lines[_fail_lines_used % lines.size()]
 		_fail_lines_used += 1
+		sfx.play("tav.cri_echec")
+		await get_tree().create_timer(0.7).timeout
 		await ui.say("Voix", line, Color(1.0, 0.6, 0.6))
 	await ui.fade(1.0, 0.8)
 	_place_at_zone(zone_id)
@@ -700,6 +711,21 @@ func _intro() -> void:
 	GameState.save()
 	busy = false
 	player.can_move = true
+
+
+## Tav fredonne de temps en temps, sortie de nulle part (toutes les 3 à
+## 7 minutes, réglable dans sons.json), jamais pendant un dialogue ni un flash.
+func _hum(delta: float) -> void:
+	if sfx == null:
+		return
+	_hum_timer -= delta
+	if _hum_timer > 0.0:
+		return
+	if busy or (ui and ui.busy) or in_flash or (view and view.is_open):
+		_hum_timer = 15.0      # on réessaie un peu plus tard
+		return
+	sfx.play("tav.fredonne")
+	_hum_timer = sfx.random_delay("tav.fredonne", Vector2(180, 420))
 
 
 ## Première rencontre avec le rongeur : la caméra s'approche, il pousse un

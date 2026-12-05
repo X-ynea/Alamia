@@ -30,6 +30,7 @@ func _run() -> void:
 	add_child(ch)
 	await _wait_idle()
 	_check(ch.player.can_move, "L'Âme peut bouger après le réveil")
+	_check("banquise.rongeur" in ch.sfx.played, "Le rongeur a poussé son petit cri (son)")
 	_check(ch.zone_id == "banquise", "Départ sur la banquise")
 	_check(GameState.has_save(), "Partie enregistrée")
 	_check(GameState.flags.get("reveil_vu", false), "Réveil noté dans la sauvegarde")
@@ -71,10 +72,12 @@ func _run() -> void:
 		ch.player.global_position = Vector3(15, 0.1, 90)
 		await get_tree().physics_frame
 	_check(ch.busy, "La glace a cédé")
+	_check("banquise.glace_craque" in ch.sfx.played and "banquise.glace_cede" in ch.sfx.played, "Sons : la glace craque, puis cède")
 	_check(bq._cracks.size() > 0, "Les fissures restent sur la glace")
 	_check(ch.busy, "Échec déclenché")
 	await _wait_idle()
 	_check(ch.failures == 1, "Un échec compté")
+	_check("tav.cri_echec" in ch.sfx.played, "Son : cri de Tav à l'échec")
 	var back: Vector3 = ch.player.global_position
 	_check(Vector2(back.x, back.z).distance_to(Vector2(b[0], b[1])) < 0.5, "Retour au départ de la banquise")
 	_check(ch.player.can_move, "L'Âme peut rebouger après l'échec")
@@ -117,6 +120,7 @@ func _run() -> void:
 		ch.player.global_position = Vector3(-5, 0.1, 48.2)
 		await get_tree().physics_frame
 	_check(ch.failures == f0 + 1, "Le bloc à griffes frappe l'Âme à sa portée")
+	_check("epaves.griffes_prepare" in ch.sfx.played and "epaves.griffes" in ch.sfx.played, "Sons : le bloc grince puis frappe")
 	await _wait_idle()
 	_check(ep.bloc.state == BlocGriffes.State.IDLE, "Le bloc se calme après l'échec")
 
@@ -208,6 +212,13 @@ func _run() -> void:
 	ch.toggle_carnet()
 	await get_tree().process_frame
 	_check(not ch.carnet.visible and ch.player.can_move, "Carnet fermé")
+
+	print("[test] Tav fredonne…")
+	await _wait_idle()
+	ch._hum_timer = 0.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("tav.fredonne" in ch.sfx.played and ch._hum_timer > 100.0, "Tav fredonne, puis attend plusieurs minutes")
 
 	print("[test] Chargement de la sauvegarde…")
 	GameState.flags["test"] = true

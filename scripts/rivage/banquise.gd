@@ -44,6 +44,7 @@ func setup(chapter: Node) -> void:
 	rongeur.start(path, ch.player)
 	rongeur.moved.connect(_on_rongeur_moved)
 	rongeur.arrived.connect(_on_rongeur_arrived)
+	rongeur.cried.connect(_on_rongeur_cry)
 	# Partie chargée : le rongeur reprend où il en était, traces comprises.
 	var saved := int(GameState.flags.get("rongeur_banquise", 0))
 	if saved > 0:
@@ -115,6 +116,8 @@ func _new_crack(pos: Vector3) -> Dictionary:
 			Vector3(-PI / 2.0, _rng.randf() * TAU, 0), Vector3.ONE, false)
 	var c := {"mesh": mi, "mat": mat, "pos": pos, "amount": 0.0}
 	_cracks.append(c)
+	# La glace craque de plus en plus fort tant que l'Âme reste hors des traces.
+	ch.sfx.play("banquise.glace_craque", 0 if stress < 0.4 else (1 if stress < 0.75 else 2), false, 0.05)
 	if _cracks.size() > MAX_CRACKS:
 		var old: Dictionary = _cracks.pop_front()
 		old["mesh"].queue_free()
@@ -134,6 +137,8 @@ func _grow(c: Dictionary, amount: float) -> void:
 func _break_ice(c: Dictionary) -> void:
 	c["mat"].set_shader_parameter("broken", 1.0)
 	_splash(c["pos"])
+	ch.sfx.play("banquise.glace_cede")
+	get_tree().create_timer(0.35).timeout.connect(func(): ch.sfx.play("banquise.plouf"))
 	stress = 0.0
 	_current = {}
 	ch.fail("chute")
@@ -171,7 +176,13 @@ func _on_rongeur_moved(pos: Vector3) -> void:
 		_last_print = pos
 
 
+func _on_rongeur_cry() -> void:
+	ch.sfx.play("banquise.rongeur", -1, false, 0.1)
+
+
 func _on_rongeur_arrived(i: int) -> void:
+	if _rng.randf() < 0.35:
+		_on_rongeur_cry()
 	GameState.flags["rongeur_banquise"] = i
 	if i >= path.size() - 1:
 		GameState.flags["banquise_finie"] = true

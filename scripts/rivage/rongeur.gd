@@ -5,6 +5,7 @@ extends Node3D
 
 signal moved(pos: Vector3)      # à chaque pas (pour poser les traces)
 signal arrived(index: int)      # arrivé à un point du chemin
+signal cried                    # petit cri (bruitage)
 
 const SPEED := 3.2
 const WAIT_DISTANCE := 4.5      # l'Âme doit être à cette distance pour qu'il reparte
@@ -132,6 +133,7 @@ func greet() -> void:
 	t.tween_property(_body, "rotation:y", to_player, 0.4)
 	t.tween_interval(0.3)
 	for k in 2:   # le petit cri : deux sauts vifs
+		t.tween_callback(cried.emit)
 		t.tween_property(_body, "scale", Vector3(1.15, 0.8, 1.15), 0.08)
 		t.tween_property(_body, "position:y", 0.35, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 		t.parallel().tween_property(_body, "scale", Vector3(0.9, 1.2, 0.9), 0.14)

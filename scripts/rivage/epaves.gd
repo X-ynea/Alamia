@@ -37,6 +37,7 @@ func setup(chapter: Node, companion: Rongeur) -> void:
 	bloc.targets = _bloc_targets
 	add_child(bloc)
 	bloc.struck.connect(_on_struck)
+	bloc.winding.connect(_on_winding)
 
 	for d in data.get("boules", []):
 		var boule := BouleNeige.new()
@@ -74,10 +75,24 @@ func _flat(a: Vector3, b: Vector3) -> float:
 
 
 ## Les pieux jaillissent : l'Âme et les boules à portée sont touchées.
+func _on_winding() -> void:
+	if _player_near():
+		ch.sfx.play("epaves.griffes_prepare")
+
+
+## L'Âme est dans le cimetière (ou tout près) : on entend ses bruits.
+func _player_near() -> bool:
+	return ch.zone_id == ZONE
+
+
 func _on_struck(center: Vector3, reach: float) -> void:
+	if _player_near():
+		ch.sfx.play("epaves.griffes", -1, true)
 	for b in boules:
 		if b.active() and _flat(b.global_position, center) < reach + b.radius:
 			b.burst()
+			if _player_near():
+				ch.sfx.play("epaves.boule_eclate")
 	if _player_here() and _flat(ch.player.global_position, center) < reach:
 		_fail()
 
@@ -86,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	if ch == null:
 		return
 	_follow(delta)
+	_sounds(delta)
 	if not _player_here():
 		return
 	var p: Vector3 = ch.player.global_position
@@ -93,6 +109,33 @@ func _physics_process(delta: float) -> void:
 		if b.active() and _flat(b.global_position, p) < b.radius + 0.3:
 			_fail()
 			return
+
+
+var _rolls: Dictionary = {}       # boule → son de roulement en boucle
+var _creak := 10.0
+
+
+## Boules qui roulent (plus fort quand elles sont grosses et proches) et bois
+## gelé qui craque de temps en temps.
+func _sounds(delta: float) -> void:
+	var here := _player_near() and not ch.busy
+	for b in boules:
+		var p: AudioStreamPlayer = _rolls.get(b)
+		if here and b.active():
+			if p == null:
+				p = ch.sfx.loop("epaves.boule_roule")
+				_rolls[b] = p
+			if p:
+				var d := _flat(b.global_position, ch.player.global_position)
+				p.volume_db = ch.sfx.base_db("epaves.boule_roule") + linear_to_db(clampf(b.radius, 0.3, 1.0)) - clampf(d - 3.0, 0.0, 30.0) * 0.8
+		elif p:
+			p.queue_free()
+			_rolls.erase(b)
+	if here:
+		_creak -= delta
+		if _creak <= 0.0:
+			ch.sfx.play("epaves.bois_craque")
+			_creak = ch.sfx.random_delay("epaves.bois_craque", Vector2(8, 20))
 
 
 func _fail() -> void:

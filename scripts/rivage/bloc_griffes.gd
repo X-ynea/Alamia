@@ -6,6 +6,7 @@ extends Node3D
 ## temps pour se reprendre : c'est le moment de passer.
 
 signal struck(center: Vector3, reach: float)
+signal winding                  # il se prépare à frapper (avertissement)
 
 enum State { IDLE, WINDUP, STRIKE, RECOVER }
 
@@ -89,6 +90,7 @@ func _process(delta: float) -> void:
 			_block.position.x = 0.0
 			if _something_near(detection):
 				state = State.WINDUP
+				winding.emit()
 				_timer = windup_time
 		State.WINDUP:
 			# Il tremble et ses yeux s'allument : avertissement.
