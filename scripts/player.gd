@@ -125,12 +125,12 @@ func _build_body() -> void:
 		var mat: Material = layer[0]
 		var k: float = layer[1]
 		var base := MeshInstance3D.new()
-		var round := SphereMesh.new()
-		round.radius = 0.07 * k
-		round.height = 0.14 * k
-		round.radial_segments = 10
-		round.rings = 6
-		base.mesh = round
+		var bulb := SphereMesh.new()
+		bulb.radius = 0.07 * k
+		bulb.height = 0.14 * k
+		bulb.radial_segments = 10
+		bulb.rings = 6
+		base.mesh = bulb
 		base.material_override = mat
 		base.position = Vector3(0, 0.0, layer[2])
 		_heart.add_child(base)
