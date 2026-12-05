@@ -230,9 +230,16 @@ func _build_barrier() -> void:
 		var x := b - 2.1 if a < float(gap[0]) else a + 2.1
 		var step := -3.9 if a < float(gap[0]) else 3.9
 		while x > a and x < b:
-			Decor.boat(self, Vector3(x, 0.0, z + _rng.randf_range(-0.25, 0.25)),
-					PI / 2.0 + _rng.randf_range(-0.12, 0.12), _rng.randf() < 0.5, false,
-					(1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(0.35, 0.8))
+			# Barques de l'autrice, couchées en travers (la collision est la boîte ci-dessus).
+			var model: String = ["objets/barque_a.glb", "objets/barque_retournee.glb", "objets/barque_b.glb"][_rng.randi() % 3]
+			var roll := (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(0.2, 0.5)
+			var boat := Models.spawn(self, model, Vector3(x, 0.1, z + _rng.randf_range(-0.25, 0.25)),
+					PI / 2.0 + _rng.randf_range(-0.12, 0.12), 0.72 if model.ends_with("barque_b.glb") else 1.0)
+			if boat:
+				boat.rotation.z = roll
+			else:
+				Decor.boat(self, Vector3(x, 0.0, z + _rng.randf_range(-0.25, 0.25)),
+						PI / 2.0 + _rng.randf_range(-0.12, 0.12), _rng.randf() < 0.5, false, roll)
 			x += step
 	# Poteaux d'amarrage de part et d'autre du passage.
 	var post := Decor.flat(Color(0.33, 0.33, 0.38), 0.95)
