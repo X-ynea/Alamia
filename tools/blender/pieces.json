@@ -1,0 +1,21 @@
+{
+ "barque_a": {"objets":["Boat_A_1"]},
+ "barque_b": {"objets":["Boat_B_1"]},
+ "barque_retournee": {"objets":["Boat_A_2"],"retourne":true},
+ "support_barque": {"objets":["Boat_Stand"]},
+ "harpon": {"objets":["Harpoon_1"]},
+ "rame": {"objets":["Paddle_1"]},
+ "tonneau": {"objets":["Props_Barrel"]},
+ "caisse_ouverte": {"objets":["Props_Crate"]},
+ "caisse": {"objets":["Props_Box"]},
+ "cordage_enroule": {"objets":["Rope_Coil.001"]},
+ "corde_segment": {"objets":["RopeSegment"]},
+ "sechoir_poissons": {"objets":["Props_Rack_Fish"]},
+ "sechoir_vide": {"objets":["Props_Rack"]},
+ "poisson": {"objets":["Props_Fish_1"]},
+ "lanterne": {"objets":["Lantern_Body","Lantern_Frame","Lantern_Lamp"]},
+ "bitte_amarrage": {"objets":["Dock_Bollard_1"]},
+ "banc": {"objets":["Props_Bench"]},
+ "tabouret": {"objets":["Props_Stool"]},
+ "table": {"objets":["Props_Table_1"]}
+}

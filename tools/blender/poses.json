@@ -1,0 +1,334 @@
+{
+ "debout": {
+  "upper_arm.fk.L": [
+   0,
+   0,
+   -75
+  ],
+  "upper_arm.fk.R": [
+   0,
+   0,
+   75
+  ],
+  "forearm.fk.L": [
+   10,
+   0,
+   0
+  ],
+  "forearm.fk.R": [
+   10,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   0,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   0,
+   0,
+   -5
+  ]
+ },
+ "marche": {
+  "upper_arm.fk.L": [
+   25,
+   0,
+   -75
+  ],
+  "upper_arm.fk.R": [
+   -25,
+   0,
+   75
+  ],
+  "forearm.fk.L": [
+   10,
+   0,
+   0
+  ],
+  "forearm.fk.R": [
+   25,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   -30,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   20,
+   0,
+   -5
+  ],
+  "shin.fk.R": [
+   35,
+   0,
+   0
+  ],
+  "shin.fk.L": [
+   5,
+   0,
+   0
+  ]
+ },
+ "accroupi": {
+  "upper_arm.fk.L": [
+   50,
+   0,
+   -60
+  ],
+  "upper_arm.fk.R": [
+   50,
+   0,
+   60
+  ],
+  "forearm.fk.L": [
+   60,
+   0,
+   0
+  ],
+  "forearm.fk.R": [
+   60,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   -100,
+   0,
+   10
+  ],
+  "thigh.fk.R": [
+   -100,
+   0,
+   -10
+  ],
+  "shin.fk.L": [
+   120,
+   0,
+   0
+  ],
+  "shin.fk.R": [
+   120,
+   0,
+   0
+  ],
+  "_height": 0.75
+ },
+ "bras_tendu": {
+  "upper_arm.fk.L": [
+   0,
+   0,
+   -75
+  ],
+  "upper_arm.fk.R": [
+   70,
+   0,
+   15
+  ],
+  "forearm.fk.R": [
+   5,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   -15,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   10,
+   0,
+   -5
+  ]
+ },
+ "poing_leve": {
+  "upper_arm.fk.L": [
+   0,
+   0,
+   60
+  ],
+  "forearm.fk.L": [
+   40,
+   0,
+   0
+  ],
+  "upper_arm.fk.R": [
+   0,
+   0,
+   75
+  ],
+  "forearm.fk.R": [
+   20,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   -15,
+   0,
+   8
+  ],
+  "thigh.fk.R": [
+   10,
+   0,
+   -8
+  ]
+ },
+ "se_protege": {
+  "upper_arm.fk.L": [
+   70,
+   0,
+   -40
+  ],
+  "upper_arm.fk.R": [
+   70,
+   0,
+   40
+  ],
+  "forearm.fk.L": [
+   100,
+   0,
+   0
+  ],
+  "forearm.fk.R": [
+   100,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   0,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   25,
+   0,
+   -5
+  ],
+  "shin.fk.R": [
+   30,
+   0,
+   0
+  ]
+ },
+ "enfant_debout": {
+  "upper_arm.fk.L": [
+   0,
+   0,
+   -75
+  ],
+  "upper_arm.fk.R": [
+   0,
+   0,
+   75
+  ],
+  "forearm.fk.L": [
+   10,
+   0,
+   0
+  ],
+  "forearm.fk.R": [
+   10,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   0,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   0,
+   0,
+   -5
+  ],
+  "_height": 1.15
+ },
+ "pecheuse_harpon": {
+  "upper_arm.fk.L": [
+   0,
+   0,
+   -75
+  ],
+  "upper_arm.fk.R": [
+   15,
+   0,
+   62
+  ],
+  "forearm.fk.R": [
+   70,
+   0,
+   0
+  ],
+  "forearm.fk.L": [
+   10,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   0,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   0,
+   0,
+   -3
+  ],
+  "_prop": {
+   "lib": "/tmp/claude-0/-home-user-Game-test/c186287e-07e0-5ffb-8415-b272d010a855/scratchpad/dl2/docks_kit.blend",
+   "name": "Harpoon_1",
+   "bone": "DEF-hand.R",
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "shift": 0.15
+  }
+ },
+ "rameuse": {
+  "upper_arm.fk.L": [
+   0,
+   0,
+   -75
+  ],
+  "upper_arm.fk.R": [
+   15,
+   0,
+   62
+  ],
+  "forearm.fk.R": [
+   70,
+   0,
+   0
+  ],
+  "forearm.fk.L": [
+   10,
+   0,
+   0
+  ],
+  "thigh.fk.L": [
+   -10,
+   0,
+   5
+  ],
+  "thigh.fk.R": [
+   8,
+   0,
+   -3
+  ],
+  "_prop": {
+   "lib": "/tmp/claude-0/-home-user-Game-test/c186287e-07e0-5ffb-8415-b272d010a855/scratchpad/dl2/docks_kit.blend",
+   "name": "Paddle_1",
+   "bone": "DEF-hand.R",
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "shift": -0.2
+  }
+ }
+}
