@@ -132,6 +132,7 @@ func _run() -> void:
 	_check(ch.flames == 4 and not ch.busy, "Une boule de neige éteint une flamme")
 	await get_tree().create_timer(2.0, true, false, true).timeout
 	# À la dernière flamme, une boule de plus : échec.
+	await _wait_idle()
 	ch.flames = 1
 	var f0: int = ch.failures
 	waited = 0
