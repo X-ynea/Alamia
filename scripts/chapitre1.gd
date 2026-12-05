@@ -27,6 +27,10 @@ var snow_fx: CPUParticles3D
 var sfx: Sfx                       # bruitages (data/sons.json)
 var ground_mat: ShaderMaterial      # sol d'un seul tenant (couleurs des sous-zones fondues)
 var in_flash := false              # pendant un flash, Tav ne fredonne pas
+var flames := 5                    # vie de l'Âme (flammes bleues)
+var flames_hud: FlamesHUD
+var carnet_button: Button
+var _invincible := 0.0
 var _hum_timer := 0.0
 
 var cam_offset := Vector3(14, 16, 14)
@@ -78,6 +82,27 @@ func _ready() -> void:
 	carnet.flags = GameState.flags
 	carnet.map.zones = zones
 	carnet.map.visited = GameState.visited
+	var hud_layer := CanvasLayer.new()
+	hud_layer.layer = 5
+	add_child(hud_layer)
+	flames_hud = FlamesHUD.new()
+	hud_layer.add_child(flames_hud)
+	# Bouton du carnet, toujours visible en haut à droite.
+	carnet_button = Button.new()
+	carnet_button.text = "Carnet  [C]"
+	carnet_button.add_theme_font_size_override("font_size", 22)
+	carnet_button.anchor_left = 1.0
+	carnet_button.anchor_right = 1.0
+	carnet_button.offset_left = -190
+	carnet_button.offset_right = -20
+	carnet_button.offset_top = 18
+	carnet_button.offset_bottom = 62
+	carnet_button.focus_mode = Control.FOCUS_NONE
+	carnet_button.pressed.connect(toggle_carnet)
+	hud_layer.add_child(carnet_button)
+	flames = int(Textes.rivage().get("vie", {}).get("flammes", 5))
+	flames_hud.max_flames = flames
+	flames_hud.set_flames(flames)
 	view = InscriptionView.new()
 	add_child(view)
 	if TouchControls.is_wanted():
@@ -193,6 +218,11 @@ func _build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.shadow_blur = 1.5
+	# Contre les bandes d'ombre sur les grands sols plats (soleil bas).
+	sun.shadow_bias = 0.06
+	sun.shadow_normal_bias = 2.5
+	sun.directional_shadow_max_distance = 45.0
+	sun.directional_shadow_blend_splits = true
 	sun.rotation_degrees = Vector3(-34, 38, 0)
 	sun.light_color = Color(1.0, 0.86, 0.72)
 	sun.light_energy = 1.2
@@ -504,11 +534,15 @@ func _build_walls(z: Dictionary) -> void:
 ## Galets : un sol de petits cailloux sombres, et des blocs de glace sur le
 ## bord côté mer, pour que le sentier ressemble à un bout de rivage.
 func _build_pebbles(z: Dictionary) -> void:
-	var r: Array = z["rect"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 909
 	var stone := _mat(Color(0.36, 0.37, 0.42))
 	var stone2 := _mat(Color(0.46, 0.46, 0.5))
+	for r in zone_rects(z):
+		_pebbles_in(r, rng, stone, stone2)
+
+
+func _pebbles_in(r: Array, rng: RandomNumberGenerator, stone: Material, stone2: Material) -> void:
 	var area: float = (r[2] - r[0]) * (r[3] - r[1])
 	for k in int(area * 2.5):
 		var m := MeshInstance3D.new()
@@ -603,6 +637,7 @@ func _snap_camera() -> void:
 
 func _process(delta: float) -> void:
 	_hum(delta)
+	_invincible = maxf(0.0, _invincible - delta)
 	if camera and player:
 		var focus: Vector3 = cam_focus.global_position if cam_focus else player.global_position
 		camera.global_position = camera.global_position.lerp(focus + cam_offset, 1.0 - exp(-delta * 3.0 if cam_focus else -delta * 5.0))
@@ -707,6 +742,17 @@ func _apply_light(id: String, smooth: bool) -> void:
 	t.tween_property(env, "fog_density", fog, 2.5)
 
 
+## Quelque chose vient d'entrer dans le carnet : on le dit, le bouton du
+## carnet s'illumine, et la première fois on explique comment l'ouvrir.
+func notify_learned(message: String) -> void:
+	ui.toast(message)
+	var t := create_tween()
+	for k in 3:
+		t.tween_property(carnet_button, "modulate", Color(1.6, 1.5, 0.9), 0.25)
+		t.tween_property(carnet_button, "modulate", Color.WHITE, 0.25)
+	_first_help("carnet", 3.0)
+
+
 ## Petite aide (tutoriel) affichée une seule fois par partie.
 func _first_help(key: String, delay := 0.0) -> void:
 	var text := str(Textes.data().get("aide", {}).get(key, ""))
@@ -719,6 +765,23 @@ func _first_help(key: String, delay := 0.0) -> void:
 
 
 # ---------------------------------------------------------------- Échec
+
+## Un danger touche l'Âme : elle perd des flammes (« boule », « griffes »…).
+## Renvoie vrai si le coup a porté. À 0 flamme, c'est l'échec.
+func hurt(kind: String, from := Vector3.INF) -> bool:
+	if busy or _invincible > 0.0 or not player.can_move:
+		return false
+	var vie: Dictionary = Textes.rivage().get("vie", {})
+	var dmg := int(vie.get("degats", {}).get(kind, 1))
+	flames = maxi(0, flames - dmg)
+	flames_hud.set_flames(flames, true)
+	_invincible = float(vie.get("invincible_s", 1.4))
+	if flames <= 0:
+		fail("mort")
+		return true
+	player.play_hurt(from)
+	return true
+
 
 ## Aël échoue : Tav hurle sa déception, fondu au blanc, retour au début
 ## de la sous-zone.
@@ -744,6 +807,8 @@ func fail(kind := "mort") -> void:
 	await ui.fade(1.0, 0.8)
 	_place_at_zone(zone_id)
 	player.revive()
+	flames = flames_hud.max_flames
+	flames_hud.set_flames(flames)
 	await get_tree().create_timer(0.4).timeout
 	await ui.fade(0.0, 1.0)
 	busy = false
@@ -789,9 +854,17 @@ func _hum(delta: float) -> void:
 ## petit cri, sautille, regarde vers le nord puis vers l'Âme : « suis-moi ».
 func _meet_rongeur() -> void:
 	var r: Rongeur = banquise.rongeur
+	# Il arrive de plus loin, en trottinant vers l'Âme, comme s'il la reconnaissait.
+	var home: Vector3 = r.path[0]
+	var ahead: Vector3 = (r.path[1] - home).normalized() if r.path.size() > 1 else Vector3(0, 0, -1)
+	r.position = home + ahead * 9.0 + Vector3(ahead.z, 0, -ahead.x) * 2.0
 	cam_focus = r
 	cam_zoom = 6.5
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(0.6).timeout
+	while Vector2(r.position.x - home.x, r.position.z - home.z).length() > 0.15:
+		r.trot_to(home, get_process_delta_time())
+		await get_tree().process_frame
+	await get_tree().create_timer(0.4).timeout
 	await r.greet()
 	cam_focus = null
 	cam_zoom = 14.0

@@ -20,7 +20,7 @@ var _mat: StandardMaterial3D
 var _figure: Node3D
 var _armed := true               # le murmure se redéclenche après s'être éloigné
 var _halo: MeshInstance3D
-var _halo_mat: StandardMaterial3D
+var _halo_mat: ShaderMaterial
 var _light: OmniLight3D
 
 
@@ -88,17 +88,12 @@ func _reveal() -> void:
 # ---------------------------------------------------------------- Murmure
 
 func _build_whisper() -> void:
-	# Halo au sol + petite lumière, éteints au repos.
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.9
-	disc.bottom_radius = 0.9
-	disc.height = 0.02
-	disc.radial_segments = 32
-	_halo_mat = Decor.glow(Color(0.7, 0.85, 1.0), 2.0)
-	_halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_halo_mat.albedo_color.a = 0.0
-	_halo = Decor.mesh(self, disc, Vector3(0, 0.14, 0), _halo_mat, Vector3.ZERO, Vector3.ONE, false)
+	# Halo au sol (dégradé doux) + petite lumière, éteints au repos.
+	var disc := QuadMesh.new()
+	disc.size = Vector2(3.2, 3.2)
+	_halo_mat = ShaderMaterial.new()
+	_halo_mat.shader = load("res://shaders/halo.gdshader")
+	_halo = Decor.mesh(self, disc, Vector3(0, 0.15, 0), _halo_mat, Vector3(-PI / 2.0, 0, 0), Vector3.ONE, false)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.7, 0.85, 1.0)
 	_light.omni_range = 3.5
@@ -111,9 +106,13 @@ func _build_whisper() -> void:
 ## (sans bloquer l'Âme), et le halo qui pulse à l'endroit de la cachette.
 func _whisper() -> void:
 	whispers += 1
+	# La toute première fois : un appel d'enfant, tout bas, venu de la cachette.
+	if not GameState.flags.get("appel_" + id, false) and Sfx.has_key(ch.sfx, "village.enfant_appel"):
+		GameState.flags["appel_" + id] = true
+		ch.sfx.play_at("village.enfant_appel", global_position + Vector3(0, 0.6, 0))
 	var line: Dictionary = Textes.data().get("echos", {}).get(id, {})
 	if not ch.ui.busy:
-		ch.ui.say(str(line.get("murmure_qui", "Une petite voix")), str(line.get("murmure", "…")), Color(0.78, 0.84, 0.95))
+		ch.ui.say(str(line.get("murmure_qui", "Une petite voix")), str(line.get("murmure", "…")), Color(0.78, 0.84, 0.95), true)
 	_pulse(4.0)
 
 
@@ -124,13 +123,13 @@ func _pulse(duration: float) -> void:
 	var t := create_tween()
 	var beats := maxi(1, int(duration / 1.3))
 	for k in beats:
-		t.tween_property(_halo_mat, "albedo_color:a", 0.45, 0.65)
+		t.tween_property(_halo_mat, "shader_parameter/intensity", 0.85, 0.65)
 		t.parallel().tween_property(_light, "light_energy", 1.4, 0.65)
-		t.parallel().tween_property(_halo, "scale", Vector3(1.25, 1, 1.25), 0.65)
-		t.tween_property(_halo_mat, "albedo_color:a", 0.1, 0.65)
+		t.parallel().tween_property(_halo, "scale", Vector3(1.25, 1.25, 1), 0.65)
+		t.tween_property(_halo_mat, "shader_parameter/intensity", 0.25, 0.65)
 		t.parallel().tween_property(_light, "light_energy", 0.3, 0.65)
 		t.parallel().tween_property(_halo, "scale", Vector3.ONE, 0.65)
-	t.tween_property(_halo_mat, "albedo_color:a", 0.0, 0.6)
+	t.tween_property(_halo_mat, "shader_parameter/intensity", 0.0, 0.6)
 	t.parallel().tween_property(_light, "light_energy", 0.0, 0.6)
 
 
@@ -155,7 +154,7 @@ func _on_activated(_node) -> void:
 	if note != "" and not GameState.heard.any(func(h): return h.get("texte", "") == note):
 		GameState.heard.append({"texte": note, "qui": str(line.get("carnet_qui", line.get("qui", "")))})
 		ch.carnet.refresh()
-		ch.ui.toast("Noté dans le carnet : « %s »" % note)
+		ch.notify_learned("Noté dans le carnet : « %s »" % note)
 	# Tous les échos entendus : Tav n'aime pas ça.
 	var heard := 0
 	var total := 0

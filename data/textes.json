@@ -20,7 +20,8 @@
     "_aide": "Petites indications affichées en haut de l'écran (tutoriel).",
     "banquise": "Suis le rongeur : la glace ne tient que sur ses traces.",
     "epaves": "Observe le bloc de glace : après avoir frappé, il lui faut du temps pour se reprendre.",
-    "echo": "Touche une statue pour entendre son écho."
+    "echo": "Touche une statue pour entendre son écho.",
+    "carnet": "Ton carnet garde ce que tu apprends : ouvre-le avec C (ou Tab), ou avec le bouton « Carnet » en haut à droite."
   },
   "echos": {
     "_aide": "Échos des statues : une phrase, sans changer d'époque. « qui » est le nom affiché. Facultatif : « murmure » (bribes entendues de loin, pour une statue cachée), « carnet » (ce qui s'écrit dans le carnet, en langage courant, une fois l'écho entendu en entier) et « carnet_qui ».",

@@ -7,8 +7,8 @@ signal moved(pos: Vector3)      # à chaque pas (pour poser les traces)
 signal arrived(index: int)      # arrivé à un point du chemin
 signal cried                    # petit cri (bruitage)
 
-const SPEED := 3.2
-const WAIT_DISTANCE := 4.5      # l'Âme doit être à cette distance pour qu'il reparte
+const SPEED := 5.0
+const WAIT_DISTANCE := 5.0      # l'Âme doit être à cette distance pour qu'il reparte
 
 var path: Array = []            # points (Vector3) du chemin
 var index := 0                  # dernier point atteint
@@ -28,25 +28,44 @@ func _ready() -> void:
 func _build() -> void:
 	_body = Node3D.new()
 	add_child(_body)
-	scale = Vector3.ONE * 1.6
-	var fur := Decor.flat(Color(0.42, 0.43, 0.46), 1.0)
-	var light_fur := Decor.flat(Color(0.62, 0.62, 0.64), 1.0)
-	var dark := Decor.flat(Color(0.05, 0.05, 0.07), 0.4)
-	# Corps et tête
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 10, 6), Vector3(0, 0.2, 0), fur, Vector3.ZERO, Vector3(0.22, 0.17, 0.32))
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 10, 6), Vector3(0, 0.15, 0.05), light_fur, Vector3.ZERO, Vector3(0.17, 0.1, 0.24))
-	Decor.mesh(_body, Decor.sphere_mesh(1.0, 10, 6), Vector3(0, 0.3, 0.3), fur, Vector3.ZERO, Vector3(0.13, 0.12, 0.15))
-	# Museau, yeux, oreilles
-	Decor.mesh(_body, Decor.sphere_mesh(0.035), Vector3(0, 0.29, 0.45), dark)
+	scale = Vector3.ONE * 1.05
+	var fur := Decor.flat(Color(0.47, 0.47, 0.5), 1.0)
+	var fur_dark := Decor.flat(Color(0.36, 0.36, 0.4), 1.0)
+	var belly := Decor.flat(Color(0.78, 0.76, 0.74), 1.0)
+	var pink := Decor.flat(Color(0.86, 0.62, 0.62), 0.8)
+	var eye := Decor.flat(Color(0.04, 0.04, 0.06), 0.15)
+	var shine := Decor.glow(Color(1, 1, 1), 1.2)
+	# Corps rond en poire, dos plus sombre, ventre clair.
+	Decor.mesh(_body, Decor.sphere_mesh(1.0, 14, 8), Vector3(0, 0.19, -0.03), fur, Vector3.ZERO, Vector3(0.2, 0.17, 0.27))
+	Decor.mesh(_body, Decor.sphere_mesh(1.0, 12, 6), Vector3(0, 0.25, -0.06), fur_dark, Vector3.ZERO, Vector3(0.15, 0.1, 0.2))
+	Decor.mesh(_body, Decor.sphere_mesh(1.0, 12, 6), Vector3(0, 0.13, 0.03), belly, Vector3.ZERO, Vector3(0.15, 0.1, 0.2))
+	# Tête, museau pointu, truffe rose.
+	Decor.mesh(_body, Decor.sphere_mesh(1.0, 12, 8), Vector3(0, 0.29, 0.22), fur, Vector3.ZERO, Vector3(0.13, 0.12, 0.14))
+	Decor.mesh(_body, Decor.sphere_mesh(1.0, 10, 6), Vector3(0, 0.26, 0.33), belly, Vector3(-0.2, 0, 0), Vector3(0.07, 0.065, 0.09))
+	Decor.mesh(_body, Decor.sphere_mesh(0.025, 8, 4), Vector3(0, 0.27, 0.42), pink)
 	for side in [-1.0, 1.0]:
-		Decor.mesh(_body, Decor.sphere_mesh(0.025), Vector3(0.07 * side, 0.35, 0.39), dark)
-		Decor.mesh(_body, Decor.sphere_mesh(1.0, 8, 4), Vector3(0.09 * side, 0.43, 0.25), light_fur,
-				Vector3(0, 0, 0.3 * side), Vector3(0.06, 0.07, 0.025))
-	# Queue : quelques segments qui s'affinent
-	for k in 5:
-		var t := float(k) / 4.0
-		Decor.mesh(_body, Decor.sphere_mesh(1.0, 6, 3), Vector3(0, 0.16 + 0.05 * sin(t * 2.5), -0.3 - t * 0.32), fur,
-				Vector3.ZERO, Vector3.ONE * (0.045 - t * 0.025))
+		# Grands yeux brillants, avec un reflet.
+		Decor.mesh(_body, Decor.sphere_mesh(0.03, 10, 6), Vector3(0.072 * side, 0.33, 0.3), eye)
+		Decor.mesh(_body, Decor.sphere_mesh(0.009, 6, 3), Vector3(0.078 * side, 0.343, 0.325), shine)
+		# Grandes oreilles rondes, intérieur rose.
+		var ear := Node3D.new()
+		ear.position = Vector3(0.085 * side, 0.41, 0.17)
+		ear.rotation = Vector3(-0.25, 0.35 * side, 0.35 * side)
+		_body.add_child(ear)
+		Decor.mesh(ear, Decor.sphere_mesh(1.0, 10, 5), Vector3.ZERO, fur, Vector3.ZERO, Vector3(0.075, 0.08, 0.025))
+		Decor.mesh(ear, Decor.sphere_mesh(1.0, 10, 5), Vector3(0, 0.0, 0.012), pink, Vector3.ZERO, Vector3(0.05, 0.055, 0.015))
+		# Moustaches.
+		for k in 2:
+			Decor.mesh(_body, Decor.box_mesh(Vector3(0.12, 0.004, 0.004)), Vector3(0.09 * side, 0.27 - k * 0.018, 0.38), eye,
+					Vector3(0, -0.25 * side, 0.12 * side * (1 - 2 * k)), Vector3.ONE, false)
+		# Pattes.
+		Decor.mesh(_body, Decor.sphere_mesh(1.0, 8, 4), Vector3(0.09 * side, 0.03, 0.14), pink, Vector3.ZERO, Vector3(0.035, 0.025, 0.05))
+		Decor.mesh(_body, Decor.sphere_mesh(1.0, 8, 4), Vector3(0.11 * side, 0.03, -0.14), fur_dark, Vector3.ZERO, Vector3(0.045, 0.03, 0.06))
+	# Longue queue fine qui ondule.
+	for k in 9:
+		var t := float(k) / 8.0
+		Decor.mesh(_body, Decor.sphere_mesh(1.0, 6, 3), Vector3(0.06 * sin(t * 3.0), 0.1 + 0.07 * sin(t * 2.2), -0.28 - t * 0.38), pink,
+				Vector3.ZERO, Vector3.ONE * (0.024 - t * 0.012))
 
 
 func start(points: Array, follow: Node3D) -> void:

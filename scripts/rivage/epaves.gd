@@ -45,6 +45,7 @@ func setup(chapter: Node, companion: Rongeur) -> void:
 		boule.to = _v(d["a"])
 		boule.speed = float(d.get("vitesse", 3.0))
 		boule.pause = float(d.get("pause", 1.0))
+		boule.curve = float(d.get("courbe", 1.0))
 		add_child(boule)
 		boules.append(boule)
 
@@ -94,7 +95,7 @@ func _on_struck(center: Vector3, reach: float) -> void:
 			if _player_near():
 				ch.sfx.play("epaves.boule_eclate")
 	if _player_here() and _flat(ch.player.global_position, center) < reach:
-		_fail()
+		_hit("griffes", center)
 
 
 func _physics_process(delta: float) -> void:
@@ -107,7 +108,12 @@ func _physics_process(delta: float) -> void:
 	var p: Vector3 = ch.player.global_position
 	for b in boules:
 		if b.active() and _flat(b.global_position, p) < b.radius + 0.3:
-			_fail()
+			var from: Vector3 = b.global_position
+			if ch.hurt("boule", from):
+				b.burst()           # la boule s'écrase sur l'Âme
+				if _player_near():
+					ch.sfx.play("epaves.boule_eclate")
+				_after_hit()
 			return
 
 
@@ -138,8 +144,18 @@ func _sounds(delta: float) -> void:
 			_creak = ch.sfx.random_delay("epaves.bois_craque", Vector2(8, 20))
 
 
-func _fail() -> void:
-	await ch.fail("mort")
+func _hit(kind: String, from: Vector3) -> void:
+	if ch.hurt(kind, from):
+		_after_hit()
+
+
+## Si l'Âme n'a plus de flammes, on attend la fin de l'échec puis on remet
+## le cimetière dans son état de départ.
+func _after_hit() -> void:
+	if not ch.busy:
+		return
+	while ch.busy:
+		await get_tree().process_frame
 	bloc.calm()
 	for b in boules:
 		b.reset()
@@ -235,7 +251,7 @@ func _build_decor() -> void:
 	var snow := Decor.snow(Color(0.66, 0.73, 0.84), 0.0, 0.14, 1.0)
 	var post := Decor.flat(Color(0.33, 0.33, 0.38), 0.95)
 	# Barques échouées, loin des couloirs des boules et du chemin vers le passage.
-	for b in [[-20.0, 51.5, 0.3, true, 0.0], [10.5, 51.5, -0.2, false, 0.15],
+	for b in [[-20.0, 51.5, 0.3, true, 0.0], [12.8, 56.0, -0.2, false, 0.15],
 			[-15.0, 57.6, 1.4, false, -0.2], [8.5, 57.6, 1.7, true, 0.0],
 			[-18.5, 41.0, 0.8, false, 0.2], [-12.0, 42.0, -0.3, true, 0.0],
 			[6.0, 41.0, 1.2, false, -0.15], [11.5, 43.0, 0.2, true, 0.0]]:

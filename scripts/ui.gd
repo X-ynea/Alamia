@@ -6,6 +6,9 @@ extends CanvasLayer
 const TEXT_COLOR := Color(0.92, 0.95, 1.0)
 
 var busy := false
+## Tests automatiques : les répliques passent toutes seules.
+static var auto_advance := false
+var _more: Label                  # petit signe « passer » quand une réplique attend
 
 var _dialog: ColorRect
 var _speaker: Label
@@ -50,6 +53,17 @@ func _ready() -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(_text)
 
+	_more = Label.new()
+	_more.text = "▼"
+	_more.add_theme_font_size_override("font_size", 20)
+	_more.add_theme_color_override("font_color", Color(0.8, 0.88, 1.0, 0.85))
+	_more.anchor_left = 0.97
+	_more.anchor_right = 0.99
+	_more.anchor_top = 0.78
+	_more.anchor_bottom = 0.95
+	_more.visible = false
+	_dialog.add_child(_more)
+
 	_prompt = _make_label(22, Color(1, 1, 1, 0.9))
 	_prompt.anchor_left = 0.0
 	_prompt.anchor_right = 1.0
@@ -90,9 +104,10 @@ func _make_label(size: int, color: Color) -> Label:
 	return l
 
 
-## Affiche une réplique, attend qu'elle soit lue (ou passée avec la touche
-## d'interaction), puis la fait disparaître.
-func say(speaker: String, text: String, color := Color(0.75, 0.85, 1.0)) -> void:
+## Affiche une réplique et attend que le joueur la passe (clic, toucher ou
+## touche d'interaction). `auto` : elle disparaît seule après un temps de
+## lecture (murmures, bribes qu'on entend en passant).
+func say(speaker: String, text: String, color := Color(0.75, 0.85, 1.0), auto := false) -> void:
 	busy = true
 	_skip = false
 	_speaker.text = speaker
@@ -104,9 +119,18 @@ func say(speaker: String, text: String, color := Color(0.75, 0.85, 1.0)) -> void
 	t_in.tween_property(_dialog, "modulate:a", 1.0, 0.3)
 
 	var remaining := 1.8 + text.length() * 0.05
-	while remaining > 0.0 and not _skip:
+	var shown := 0.0
+	while not _skip:
 		await get_tree().process_frame
-		remaining -= get_process_delta_time()
+		var dt := get_process_delta_time()
+		shown += dt
+		remaining -= dt
+		if (auto or auto_advance) and remaining <= 0.0:
+			break
+		# Le petit signe clignote : « clique pour continuer ».
+		_more.visible = not auto and shown > 0.4
+		_more.modulate.a = 0.45 + 0.45 * sin(shown * 5.0)
+	_more.visible = false
 
 	var t_out := create_tween()
 	t_out.tween_property(_dialog, "modulate:a", 0.0, 0.3)

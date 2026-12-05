@@ -8,6 +8,10 @@ var to := Vector3.ZERO
 var speed := 3.0
 var pause := 1.0
 var radius := 0.35
+var curve := 1.2                 # écart maximal à la ligne droite (mètres)
+var _side := 1.0                 # de quel côté elle s'écarte (change à chaque passage)
+var _phase := 0.0
+var _rng := RandomNumberGenerator.new()
 
 var _t := 0.0                    # progression 0 → 1
 var _wait := 0.0
@@ -15,12 +19,15 @@ var _ball: MeshInstance3D
 
 
 func _ready() -> void:
+	_rng.randomize()
 	_ball = Decor.mesh(self, Decor.sphere_mesh(1.0, 16, 10), Vector3.ZERO, Decor.snow(Color(0.8, 0.85, 0.93), 0.0, 0.18, 0.4))
 	reset()
 
 
 func reset() -> void:
 	_t = 0.0
+	_side = -1.0 if _rng.randf() < 0.5 else 1.0
+	_phase = _rng.randf() * TAU
 	_wait = pause
 	_ball.visible = false
 	position = from
@@ -42,13 +49,23 @@ func _process(delta: float) -> void:
 		reset()
 		return
 	radius = lerpf(0.35, 1.0, _t)
-	position = from.lerp(to, _t)
+	var before := position
+	position = path_point(_t)
 	_ball.scale = Vector3.ONE * radius
 	_ball.position.y = radius
 	# Elle roule : rotation autour de l'axe perpendiculaire au mouvement.
+	var step := position - before
+	if step.length() > 0.0001:
+		var dir := step.normalized()
+		_ball.rotate(Vector3(dir.z, 0, -dir.x), step.length() / radius)
+
+
+## Point du trajet (t de 0 à 1) : une grande courbe et de petites déviations.
+func path_point(t: float) -> Vector3:
 	var dir := (to - from).normalized()
-	var axis := Vector3(dir.z, 0, -dir.x)
-	_ball.rotate(axis, speed * delta / radius)
+	var side := Vector3(-dir.z, 0, dir.x)
+	var off := sin(t * PI) * curve * _side + sin(t * TAU * 2.2 + _phase) * 0.3 * sin(t * PI)
+	return from.lerp(to, t) + side * off
 
 
 ## Éclate (frappée par le bloc à griffes) : un nuage de neige, puis elle se reforme.

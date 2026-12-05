@@ -7,6 +7,7 @@ var ch: Node
 
 
 func _ready() -> void:
+	GameUI.auto_advance = true
 	out_dir = OS.get_environment("SHOTS_DIR")
 	if out_dir == "":
 		out_dir = "user://shots"

@@ -1,10 +1,15 @@
 extends Control
-## Écran titre : nouvelle partie, continuer (si une sauvegarde existe), quitter.
+## Écran titre : continuer (dernière partie), choisir une partie parmi les
+## emplacements de sauvegarde (créer, charger, supprimer), quitter.
 
 const CHAPTER_SCENE := "res://scenes/chapitre1.tscn"
 
 var _continue: Button
 var _music: AudioStreamPlayer
+var _menu: VBoxContainer
+var _slots: VBoxContainer
+var _slot_rows: Array = []
+var _confirm_delete := -1        # emplacement dont on attend la confirmation
 
 
 func _ready() -> void:
@@ -15,11 +20,11 @@ func _ready() -> void:
 	add_child(bg)
 
 	var box := VBoxContainer.new()
-	box.anchor_left = 0.3
-	box.anchor_right = 0.7
-	box.anchor_top = 0.2
-	box.anchor_bottom = 0.85
-	box.add_theme_constant_override("separation", 18)
+	box.anchor_left = 0.22
+	box.anchor_right = 0.78
+	box.anchor_top = 0.12
+	box.anchor_bottom = 0.95
+	box.add_theme_constant_override("separation", 16)
 	add_child(box)
 
 	var title := Label.new()
@@ -45,15 +50,39 @@ func _ready() -> void:
 	box.add_child(sub)
 
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 30)
+	spacer.custom_minimum_size = Vector2(0, 20)
 	box.add_child(spacer)
 
-	_continue = _button(box, "Continuer", _on_continue)
+	# Menu principal.
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 14)
+	box.add_child(_menu)
+	_continue = _button(_menu, "Continuer", _on_continue)
 	_continue.visible = GameState.has_save()
-	var new_game := _button(box, "Nouvelle partie", _on_new_game)
+	var parties := _button(_menu, "Parties", _show_slots)
 	if OS.get_name() != "Web":
-		_button(box, "Quitter", func(): get_tree().quit())
-	(_continue if _continue.visible else new_game).grab_focus()
+		_button(_menu, "Quitter", func(): get_tree().quit())
+	(_continue if _continue.visible else parties).grab_focus()
+
+	# Choix de la partie : un rang par emplacement.
+	_slots = VBoxContainer.new()
+	_slots.add_theme_constant_override("separation", 12)
+	_slots.visible = false
+	box.add_child(_slots)
+	for n in range(1, GameState.SLOTS + 1):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_slots.add_child(row)
+		var info := Label.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_font_size_override("font_size", 24)
+		info.add_theme_color_override("font_color", Color(0.85, 0.9, 0.98))
+		row.add_child(info)
+		var play := _button(row, "", _on_slot_play.bind(n), 26, Vector2(220, 56))
+		var del := _button(row, "Supprimer", _on_slot_delete.bind(n), 22, Vector2(170, 56))
+		_slot_rows.append({"info": info, "play": play, "del": del})
+	_button(_slots, "Retour", _show_menu, 26, Vector2(0, 56))
+	_refresh_slots()
 
 	var stream := load("res://assets/audio/theme_principal.ogg") as AudioStreamOggVorbis
 	stream.loop = true
@@ -64,20 +93,82 @@ func _ready() -> void:
 	_music.play()
 
 
-func _button(parent: Control, text: String, cb: Callable) -> Button:
+func _button(parent: Control, text: String, cb: Callable, size := 32, min_size := Vector2(0, 64)) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 32)
-	b.custom_minimum_size = Vector2(0, 64)
+	b.add_theme_font_size_override("font_size", size)
+	b.custom_minimum_size = min_size
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b
 
 
-func _on_new_game() -> void:
+func _refresh_slots() -> void:
+	for i in _slot_rows.size():
+		var n := i + 1
+		var r: Dictionary = _slot_rows[i]
+		var info := GameState.slot_info(n)
+		if info["existe"]:
+			var zone := _zone_name(str(info.get("zone", "")))
+			r["info"].text = "Partie %d — %s\n%s" % [n, zone, _date(str(info.get("date", "")))]
+			r["play"].text = "Charger"
+			r["del"].visible = true
+			r["del"].text = "Confirmer ?" if _confirm_delete == n else "Supprimer"
+		else:
+			r["info"].text = "Partie %d — vide" % n
+			r["play"].text = "Nouvelle partie"
+			r["del"].visible = false
+
+
+func _zone_name(id: String) -> String:
+	for z in Textes.rivage().get("sous_zones", []):
+		if z["id"] == id:
+			return str(z["nom"])
+	return "Le Rivage"
+
+
+## « 2026-12-05 14:32:10 » → « 05/12/2026 à 14:32 ».
+func _date(s: String) -> String:
+	var parts := s.split(" ")
+	if parts.size() < 2:
+		return s
+	var d := parts[0].split("-")
+	if d.size() < 3:
+		return s
+	return "%s/%s/%s à %s" % [d[2], d[1], d[0], parts[1].substr(0, 5)]
+
+
+func _show_slots() -> void:
+	_confirm_delete = -1
+	_refresh_slots()
+	_menu.visible = false
+	_slots.visible = true
+	_slot_rows[0]["play"].grab_focus()
+
+
+func _show_menu() -> void:
+	_slots.visible = false
+	_menu.visible = true
+	_continue.visible = GameState.has_save()
+	(_continue if _continue.visible else _menu.get_child(1)).grab_focus()
+
+
+func _on_slot_play(n: int) -> void:
+	GameState.use_slot(n)
+	if GameState.has_save(n) and GameState.load_save():
+		_start()
+		return
 	GameState.reset()
-	GameState.delete_save()
 	_start()
+
+
+func _on_slot_delete(n: int) -> void:
+	if _confirm_delete != n:
+		_confirm_delete = n      # premier clic : on demande confirmation
+	else:
+		GameState.delete_save(n)
+		_confirm_delete = -1
+	_refresh_slots()
 
 
 func _on_continue() -> void:

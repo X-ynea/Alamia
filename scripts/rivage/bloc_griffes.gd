@@ -20,7 +20,6 @@ var targets: Callable           # () -> Array de Vector3 : ce qu'il peut sentir
 var _timer := 0.0
 var _block: MeshInstance3D
 var _spikes: Array = []
-var _ring_mat: StandardMaterial3D
 var _eye_mat: StandardMaterial3D
 var _block_mat: Material
 
@@ -45,16 +44,7 @@ func _ready() -> void:
 		add_child(pivot)
 		var spike := Decor.mesh(pivot, cone, Vector3(0, 0.3, 0.9), spike_mat, Vector3(1.25, 0, 0))
 		_spikes.append(spike)
-	# Cercle discret au sol : la portée de ses pieux.
-	_ring_mat = Decor.flat(Color(0.75, 0.88, 1.0, 0.18))
-	_ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var ring := CylinderMesh.new()
-	ring.top_radius = reach
-	ring.bottom_radius = reach
-	ring.height = 0.02
-	ring.radial_segments = 40
-	Decor.mesh(self, ring, Vector3(0, 0.13, 0), _ring_mat, Vector3.ZERO, Vector3.ONE, false)
-	_set_spikes(0.0)
+	_set_spikes(REST)
 	# On ne traverse pas le bloc.
 	var body := StaticBody3D.new()
 	var col := CollisionShape3D.new()
@@ -71,16 +61,22 @@ func _ready() -> void:
 func calm() -> void:
 	state = State.IDLE
 	_timer = 0.0
-	_set_spikes(0.0)
+	_set_spikes(REST)
 	_eye_mat.emission_energy_multiplier = 0.6
-	_ring_mat.albedo_color.a = 0.18
 
 
-func _set_spikes(out: float) -> void:
-	# out = 0 : pieux rentrés contre le bloc ; 1 : déployés jusqu'à la portée.
+## Au repos, les griffes dépassent du bloc : on voit tout de suite qu'il est
+## dangereux. Elles ne disparaissent qu'après une attaque, le temps de repousser.
+const REST := 0.3
+
+
+func _set_spikes(out: float, grow := 1.0) -> void:
+	# out = 0 : griffes contre le bloc ; 1 : déployées jusqu'à la portée.
+	# grow = 0 : griffes cassées (repoussent jusqu'à 1).
 	for s in _spikes:
 		s.position.z = lerpf(0.9, reach - 0.4, out)
-		s.scale = Vector3.ONE * lerpf(0.55, 1.3, out)
+		s.scale = Vector3.ONE * lerpf(0.55, 1.3, out) * grow
+		s.visible = grow > 0.02
 
 
 func _process(delta: float) -> void:
@@ -95,8 +91,9 @@ func _process(delta: float) -> void:
 		State.WINDUP:
 			# Il tremble et ses yeux s'allument : avertissement.
 			_block.position.x = sin(Time.get_ticks_msec() * 0.06) * 0.05
-			_eye_mat.emission_energy_multiplier = lerpf(0.6, 4.0, 1.0 - _timer / windup_time)
-			_ring_mat.albedo_color.a = lerpf(0.18, 0.5, 1.0 - _timer / windup_time)
+			var k := 1.0 - _timer / windup_time
+			_eye_mat.emission_energy_multiplier = lerpf(0.6, 4.0, k)
+			_set_spikes(lerpf(REST, 0.05, k))     # il ramasse ses griffes avant de frapper
 			if _timer <= 0.0:
 				state = State.STRIKE
 				_timer = 0.12
@@ -109,13 +106,12 @@ func _process(delta: float) -> void:
 		State.RECOVER:
 			_block.position.x = 0.0
 			var t := 1.0 - _timer / recover_time
-			_set_spikes(1.0 - clampf(t * 2.5, 0.0, 1.0))
+			# Les griffes se brisent après la frappe, puis repoussent lentement.
+			_set_spikes(REST, smoothstep(0.15, 1.0, t))
 			_eye_mat.emission_energy_multiplier = lerpf(0.1, 0.6, t)
-			_ring_mat.albedo_color.a = 0.08
 			if _timer <= 0.0:
 				state = State.IDLE
-				_set_spikes(0.0)
-				_ring_mat.albedo_color.a = 0.18
+				_set_spikes(REST)
 
 
 func _something_near(d: float) -> bool:

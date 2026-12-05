@@ -19,6 +19,12 @@
       "clotures": [[10.6, 3.4, 13.4, 3.4], [13.4, 3.4, 13.4, 6.4], [13.4, 6.4, 10.6, 6.4], [10.6, 6.4, 10.6, 4.7]] },
     { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
   ],
+  "vie": {
+    "_aide": "Les flammes bleues de l'Âme. Chaque danger en éteint quelques-unes ; à 0, c'est l'échec (retour au début de la sous-zone, flammes rallumées). Tomber dans l'eau est un échec immédiat. « invincible_s » : temps de répit après un coup.",
+    "flammes": 5,
+    "degats": { "boule": 1, "griffes": 2 },
+    "invincible_s": 1.4
+  },
   "dangers": [],
   "echos": {
     "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. « cache » : la statue est invisible tant que l'Âme n'est pas entrée dans cette sous-zone ; de plus près que « portee_murmure » mètres, on entend son murmure et un halo pulse à sa place. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",
@@ -33,14 +39,14 @@
     "temps_rupture": 2.4
   },
   "epaves": {
-    "_aide": "Étape 2. Une barrière d'épaves traverse la zone d'ouest en est (à z = barriere_z), avec un seul passage, gardé par le bloc à griffes (A2). Il frappe tout ce qui entre dans sa « detection » : après un temps de préparation, ses pieux jaillissent jusqu'à « portee » ; puis il lui faut « recuperation » secondes avant de pouvoir refrapper. Les boules de neige (A3) roulent de « de » à « a » en grossissant, puis se reforment au départ.",
+    "_aide": "Étape 2. Une barrière d'épaves traverse la zone d'ouest en est (à z = barriere_z), avec un seul passage, gardé par le bloc à griffes (A2). Il frappe tout ce qui entre dans sa « detection » : après un temps de préparation, ses pieux jaillissent jusqu'à « portee » ; puis il lui faut « recuperation » secondes avant de pouvoir refrapper. Les boules de neige (A3) roulent de « de » à « a » en grossissant, puis se reforment au départ ; leur trajet s'écarte de la ligne droite de « courbe » mètres au plus.",
     "barriere_z": 46,
     "passage": [-7.4, -2.6],
     "bloc": { "pos": [-5, 46], "detection": 3.4, "portee": 2.7, "preparation": 0.7, "recuperation": 2.4 },
     "boules": [
-      { "de": [-17, 48.6], "a": [7, 48.6], "vitesse": 3.0, "pause": 1.6 },
-      { "de": [11, 54], "a": [-21, 54], "vitesse": 2.6, "pause": 1.0 }
+      { "de": [-17, 51], "a": [7, 51], "vitesse": 3.0, "pause": 1.6, "courbe": 0.9 },
+      { "de": [11, 54], "a": [-21, 54], "vitesse": 2.6, "pause": 1.0, "courbe": 1.3 }
     ],
-    "echo": { "id": "pecheuse", "pos": [4, 51], "rot": 3.3, "objet": "harpon", "penche": 0.18 }
+    "echo": { "id": "pecheuse", "pos": [10, 49.6], "rot": 3.3, "objet": "harpon", "penche": 0.18 }
   }
 }

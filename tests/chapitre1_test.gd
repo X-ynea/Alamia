@@ -9,6 +9,7 @@ var failed := false
 
 
 func _ready() -> void:
+	GameUI.auto_advance = true
 	Engine.time_scale = 8.0
 	_run()
 
@@ -24,6 +25,7 @@ func _run() -> void:
 	title.queue_free()
 
 	print("[test] Nouvelle partie…")
+	GameState.use_slot(2)
 	GameState.reset()
 	GameState.delete_save()
 	ch = load("res://scenes/chapitre1.tscn").instantiate()
@@ -96,8 +98,19 @@ func _run() -> void:
 	ray = PhysicsRayQueryParameters3D.create(Vector3(-3.0, 0.8, 49), Vector3(-3.0, 0.8, 43))
 	_check(space.intersect_ray(ray).is_empty(), "Le passage est libre à côté du bloc")
 
-	# Une boule de neige écrase l'Âme.
+	# Une boule de neige éteint une flamme.
 	var boule: BouleNeige = ep.boules[1]
+	_check(ch.flames == 5 and ch.flames_hud.flames == 5, "Cinq flammes bleues au départ")
+	waited = 0
+	while ch.flames == 5 and waited < 1200:
+		waited += 1
+		if boule.active():
+			ch.player.global_position = Vector3(boule.global_position.x, 0.1, boule.global_position.z)
+		await get_tree().physics_frame
+	_check(ch.flames == 4 and not ch.busy, "Une boule de neige éteint une flamme")
+	await get_tree().create_timer(2.0, true, false, true).timeout
+	# À la dernière flamme, une boule de plus : échec.
+	ch.flames = 1
 	var f0: int = ch.failures
 	waited = 0
 	while not ch.busy and waited < 1200:
@@ -105,21 +118,23 @@ func _run() -> void:
 		if boule.active():
 			ch.player.global_position = Vector3(boule.global_position.x, 0.1, boule.global_position.z)
 		await get_tree().physics_frame
-	_check(ch.failures == f0 + 1, "Une boule de neige écrase l'Âme")
+	_check(ch.failures == f0 + 1, "Plus de flamme : l'Âme s'éteint")
 	await _wait_idle()
 	_check(ch.zone_id == "epaves" and ch.player.can_move, "Retour au début du cimetière")
+	_check(ch.flames == 5, "Les flammes se rallument")
 
 	# Le bloc frappe l'Âme qui reste à sa portée.
 	for bl in ep.boules:
 		bl.set_process(false)
 		bl.reset()
 	f0 = ch.failures
+	ch.flames = 2
 	waited = 0
 	while not ch.busy and waited < 600:
 		waited += 1
 		ch.player.global_position = Vector3(-5, 0.1, 48.2)
 		await get_tree().physics_frame
-	_check(ch.failures == f0 + 1, "Le bloc à griffes frappe l'Âme à sa portée")
+	_check(ch.failures == f0 + 1, "Le bloc à griffes éteint deux flammes d'un coup")
 	_check("epaves.griffes_prepare" in ch.sfx.played and "epaves.griffes" in ch.sfx.played, "Sons : le bloc grince puis frappe")
 	await _wait_idle()
 	_check(ep.bloc.state == BlocGriffes.State.IDLE, "Le bloc se calme après l'échec")
@@ -187,6 +202,8 @@ func _run() -> void:
 	_check(GameState.flags.get("echo_enfant", false), "Écho de l'enfant entendu")
 	_check(GameState.heard.size() == 1 and GameState.heard[0]["texte"] == "pas regarder", "« pas regarder » noté dans le carnet")
 	_check("pas regarder" in ch.carnet.plain_text(), "Le carnet affiche « pas regarder »")
+	_check(GameState.flags.get("aide_vue_carnet", false), "Aide : comment ouvrir le carnet")
+	_check("village.enfant_appel" in ch.sfx.played, "« mama ? » la première fois près de la cachette")
 	_check(GameState.flags.get("cinq_echos_vu", false), "Les cinq échos : Tav a réagi")
 
 	print("[test] Eau et maison du Gardien…")
@@ -205,6 +222,7 @@ func _run() -> void:
 	ch.toggle_carnet()
 	await get_tree().process_frame
 	_check(ch.carnet.visible and not ch.player.can_move, "Carnet ouvert")
+	_check(ch.carnet_button.visible, "Bouton du carnet à l'écran")
 	_check(ch.carnet.map.visited.size() == Textes.rivage()["sous_zones"].size(), "Carte : tous les lieux visités")
 	ch.carnet.tabs.current_tab = 1
 	await get_tree().process_frame
@@ -228,6 +246,9 @@ func _run() -> void:
 	await get_tree().process_frame
 	GameState.reset()
 	_check(GameState.load_save(), "Sauvegarde relue")
+	var info := GameState.slot_info(2)
+	_check(info.get("existe", false) and info.get("zone", "") == "gardien" and str(info.get("date", "")) != "", "Emplacement 2 : zone et date enregistrées")
+	_check(not GameState.slot_info(3).get("existe", true), "Emplacement 3 vide")
 	_check(GameState.zone == "gardien" and GameState.flags.get("test", false), "Sauvegarde complète")
 	ch = load("res://scenes/chapitre1.tscn").instantiate()
 	add_child(ch)

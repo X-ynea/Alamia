@@ -65,6 +65,32 @@ func play(key: String, index := -1, alternate := false, pitch_jitter := 0.0, vol
 	return p
 
 
+static func has_key(s: Sfx, key: String) -> bool:
+	return s != null and not s.entry(key).get("fichiers", []).is_empty()
+
+
+## Joue un son placé dans le monde (plus fort quand on est près).
+func play_at(key: String, pos: Vector3, max_distance := 14.0) -> AudioStreamPlayer3D:
+	var e := entry(key)
+	var files: Array = e.get("fichiers", [])
+	if files.is_empty():
+		return null
+	var s := _stream(str(files[_rng.randi() % files.size()]))
+	if s == null:
+		return null
+	played.append(key)
+	var p := AudioStreamPlayer3D.new()
+	p.stream = s
+	p.volume_db = -80.0 if muted else float(e.get("volume_db", 0.0)) + 6.0
+	p.max_distance = max_distance
+	p.unit_size = 4.0
+	add_child(p)
+	p.global_position = pos
+	p.play()
+	p.finished.connect(p.queue_free)
+	return p
+
+
 ## Son en boucle (à arrêter soi-même avec stop_loop).
 func loop(key: String) -> AudioStreamPlayer:
 	var e := entry(key)

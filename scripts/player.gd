@@ -52,6 +52,8 @@ func _build_body() -> void:
 	ghost.emission_energy_multiplier = 0.9
 	ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ghost.roughness = 0.6
+	ghost.render_priority = 5       # toujours par-dessus les fissures et l'écume
+	ghost.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
 
 	var cloak := MeshInstance3D.new()
 	var cloak_mesh := CylinderMesh.new()
@@ -75,7 +77,7 @@ func _build_body() -> void:
 	hood.position = Vector3(0, 1.12, 0)
 	_visual.add_child(hood)
 
-	# Sous la capuche : une ombre profonde et deux yeux qui luisent.
+	# Sous la capuche : une ombre profonde, sans visage.
 	var shadow := StandardMaterial3D.new()
 	shadow.albedo_color = Color(0.08, 0.1, 0.16)
 	shadow.roughness = 1.0
@@ -90,20 +92,6 @@ func _build_body() -> void:
 	face.position = Vector3(0, 1.1, 0.17)
 	face.scale = Vector3(1.0, 1.0, 0.55)
 	_visual.add_child(face)
-	var eye_mat := StandardMaterial3D.new()
-	eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	eye_mat.albedo_color = Color(0.75, 0.92, 1.0)
-	for side in [-1.0, 1.0]:
-		var eye := MeshInstance3D.new()
-		var eye_mesh := SphereMesh.new()
-		eye_mesh.radius = 0.028
-		eye_mesh.height = 0.05
-		eye_mesh.radial_segments = 6
-		eye_mesh.rings = 3
-		eye.mesh = eye_mesh
-		eye.material_override = eye_mat
-		eye.position = Vector3(0.055 * side, 1.11, 0.255)
-		_visual.add_child(eye)
 	# Ourlet de la cape : des pointes qui flottent un peu.
 	for k in 8:
 		var a := TAU * k / 8.0
@@ -254,6 +242,26 @@ func play_fall() -> void:
 	t.tween_property(_light, "light_energy", 0.0, 0.8)
 	t.tween_property(_heart_mat, "emission_energy_multiplier", 0.0, 0.8)
 	await t.finished
+
+
+## Un coup : l'Âme recule un peu et clignote.
+func play_hurt(from := Vector3.INF) -> void:
+	if from != Vector3.INF:
+		var away := global_position - from
+		away.y = 0.0
+		if away.length() > 0.01:
+			velocity = away.normalized() * 6.0
+			var target := global_position + away.normalized() * 0.9
+			if walkable.is_null() or walkable.call(target):
+				create_tween().tween_property(self, "global_position", target, 0.18)
+	var t := create_tween()
+	for k in 4:
+		t.tween_callback(_visual.hide)
+		t.tween_interval(0.08)
+		t.tween_callback(_visual.show)
+		t.tween_interval(0.08)
+	_heart_mat.emission_energy_multiplier = 5.0
+	create_tween().tween_property(_heart_mat, "emission_energy_multiplier", 1.0 + power * 1.5, 0.6)
 
 
 ## L'Âme réapparaît, intacte.
