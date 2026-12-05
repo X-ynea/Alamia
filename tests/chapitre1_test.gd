@@ -23,9 +23,9 @@ func _run() -> void:
 	title._show_credits()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var back: Button = title._credits.get_child(0)
-	_check(back.is_visible_in_tree() and back.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y, "Crédits : le bouton Retour est visible")
-	back.pressed.emit()
+	var credits_back: Button = title._credits.get_child(0)
+	_check(credits_back.is_visible_in_tree() and credits_back.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y, "Crédits : le bouton Retour est visible")
+	credits_back.pressed.emit()
 	_check(title._menu.visible and not title._credits.visible, "Crédits : retour au menu")
 	title._music.stop()
 	title._music.stream = null
