@@ -392,8 +392,10 @@ func _build_shorelines() -> void:
 	for z in zones:
 		if z.get("interieur", false):
 			continue
+		# Sentier tordu et cachette : bords à peine ondulés (sinon raccourcis).
+		var amp := 0.12 if z.has("chemin") or z["id"] == "filets" else 1.0
 		for r in zone_rects(z):
-			_shore_rect(r, rng, snow, ice, foam)
+			_shore_rect(r, rng, snow, ice, foam, amp)
 
 
 ## Côte d'une sous-zone : on fait le tour du rectangle (coins arrondis) et, là
@@ -402,7 +404,7 @@ func _build_shorelines() -> void:
 ## qui descend sous la mer. Plus de blocs rectangulaires.
 const SHORE_STEP := 0.45
 
-func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Material, foam: Material) -> void:
+func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Material, foam: Material, amp := 1.0) -> void:
 	var x0: float = r[0]
 	var z0: float = r[1]
 	var x1: float = r[2]
@@ -451,7 +453,7 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 		var w: float = smooth[i]
 		# Grandes anses et caps (jusqu'à 3,5 m), plus de petites dentelures.
 		var big := clampf(0.5 + 0.8 * noise.get_noise_2d(p.x, p.y), 0.0, 1.0)
-		var d := maxf(0.0, w * (0.3 + 3.2 * big + 0.45 * detail.get_noise_2d(p.x, p.y)))
+		var d := maxf(0.0, w * amp * (0.3 + 3.2 * big + 0.45 * detail.get_noise_2d(p.x, p.y)))
 		# Jamais trop près d'un autre lieu : il reste de l'eau entre les deux
 		# (sinon on croirait pouvoir passer, ex. le port et la cachette).
 		while d > 0.0 and _in_rects(Vector3(p.x + n.x * (d + 1.4), 0, p.y + n.y * (d + 1.4)), r):
