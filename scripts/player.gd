@@ -125,6 +125,16 @@ func _build_model() -> bool:
 	var model := scene.instantiate() as Node3D
 	model.scale = Vector3.ONE * MODEL_SCALE
 	_visual.add_child(model)
+	# Les couleurs du manteau sont dans les sommets : on s'assure qu'elles servent d'albédo.
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with("coeur"):
+			continue
+		for k in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(k)
+			if m is BaseMaterial3D:
+				var m2 := m.duplicate() as BaseMaterial3D
+				m2.vertex_color_use_as_albedo = true
+				mi.set_surface_override_material(k, m2)
 	var flame := model.find_child("coeur_flamme", true, false)
 	if flame is MeshInstance3D:
 		flame.material_override = _heart_mat
