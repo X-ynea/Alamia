@@ -56,8 +56,8 @@ func _ready() -> void:
 		Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(-0.3, 0.45, 0.81), _eye_mat)
 		Decor.mesh(_block, Decor.sphere_mesh(0.09), Vector3(0.3, 0.45, 0.81), _eye_mat)
 	var spike_mat := Decor.snow(Color(0.7, 0.84, 0.96), 1.0, 0.05)
-	for k in 10:
-		var ang := TAU * k / 10.0
+	for k in 8:
+		var ang := TAU * k / 8.0
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.0
 		cone.bottom_radius = 0.22
@@ -66,6 +66,12 @@ func _ready() -> void:
 		var pivot := Node3D.new()
 		pivot.rotation.y = ang
 		_root.add_child(pivot)
+		# Les griffes de l'autrice, penchées vers l'extérieur ; sinon un pic de glace.
+		var claw := Models.spawn(pivot, "personnages/griffes_glace.glb", Vector3(0, 0.0, 0.9), 0.0, 0.7)
+		if claw:
+			claw.rotation.x = 0.55
+			_spikes.append(claw)
+			continue
 		var spike := Decor.mesh(pivot, cone, Vector3(0, 0.3, 0.9), spike_mat, Vector3(1.25, 0, 0))
 		_spikes.append(spike)
 	_set_spikes(REST)
