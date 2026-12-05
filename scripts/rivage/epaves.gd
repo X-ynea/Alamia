@@ -233,8 +233,8 @@ func _build_barrier() -> void:
 			# Barques de l'autrice, couchées en travers (la collision est la boîte ci-dessus).
 			var model: String = ["objets/barque_a.glb", "objets/barque_retournee.glb", "objets/barque_b.glb"][_rng.randi() % 3]
 			var roll := (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(0.2, 0.5)
-			var boat := Models.spawn(self, model, Vector3(x, 0.1, z + _rng.randf_range(-0.25, 0.25)),
-					PI / 2.0 + _rng.randf_range(-0.12, 0.12), 0.72 if model.ends_with("barque_b.glb") else 1.0)
+			var boat := Models.snow(Models.spawn(self, model, Vector3(x, 0.1, z + _rng.randf_range(-0.25, 0.25)),
+					PI / 2.0 + _rng.randf_range(-0.12, 0.12), 0.72 if model.ends_with("barque_b.glb") else 1.0))
 			if boat:
 				boat.rotation.z = roll
 			else:
@@ -278,7 +278,7 @@ func _build_decor() -> void:
 		var b: Array = spots[i]
 		var w: Array = wrecks[i]
 		var at := Vector3(b[0], 0.1, b[1])
-		if Models.spawn(self, w[0], at, b[2], w[1], w[2], 1.6) == null:
+		if Models.snow(Models.spawn(self, w[0], at, b[2], w[1], w[2], 1.6)) == null:
 			Decor.boat(self, Vector3(b[0], 0.0, b[1]), b[2], b[3], true, b[4])
 		# Glace prise autour de la coque.
 		for k in 3:
@@ -292,8 +292,8 @@ func _build_decor() -> void:
 		if _rng.randf() < 0.6:
 			Decor.mesh(self, Decor.box_mesh(Vector3(0.25, 0.06, _rng.randf_range(1.2, 2.4))), p + Vector3(0, 0.15, 0), post,
 					Vector3(_rng.randf_range(-0.1, 0.1), _rng.randf() * TAU, _rng.randf_range(-0.15, 0.15)))
-		elif Models.spawn(self, "objets/caisse.glb" if _rng.randf() < 0.6 else "objets/caisse_ouverte.glb",
-				p + Vector3(0, 0.1, 0), _rng.randf() * TAU, _rng.randf_range(0.9, 1.2)) == null:
+		elif Models.snow(Models.spawn(self, "objets/caisse.glb",
+				p + Vector3(0, 0.1, 0), _rng.randf() * TAU, _rng.randf_range(0.9, 1.2))) == null:
 			var s := _rng.randf_range(0.5, 0.8)
 			Decor.mesh(self, Decor.box_mesh(Vector3(s, s * 0.8, s)), p + Vector3(0, s * 0.35, 0), post,
 					Vector3(0, _rng.randf() * TAU, _rng.randf_range(-0.2, 0.2)))
@@ -307,32 +307,23 @@ func _build_decor() -> void:
 		var roll := _rng.randf()
 		var rot := _rng.randf() * TAU
 		var at := p + Vector3(0, 0.1, 0)
-		if roll < 0.2:
-			Models.spawn(self, "objets/rame.glb", at + Vector3(0, 0.03, 0), rot)
-		elif roll < 0.4:
-			Models.spawn(self, "objets/tonneau.glb", at, rot, _rng.randf_range(0.85, 1.1))
-		elif roll < 0.55:
-			Models.spawn(self, "objets/cordage_enroule.glb", at + Vector3(0, 0.08, 0), rot, 1.5)
-		elif roll < 0.75:
-			Models.spawn(self, "deco/planche.glb", at, rot)
-		elif roll < 0.88:
-			Models.spawn(self, "deco/buche.glb", at, rot, _rng.randf_range(0.7, 1.0))
+		# (pas de bûches ni de branches : le monde gelé n'a plus de végétation)
+		if roll < 0.25:
+			Models.snow(Models.spawn(self, "objets/rame.glb", at + Vector3(0, 0.03, 0), rot))
+		elif roll < 0.5:
+			Models.snow(Models.spawn(self, "objets/tonneau.glb", at, rot, _rng.randf_range(0.85, 1.1)))
+		elif roll < 0.68:
+			Models.snow(Models.spawn(self, "objets/cordage_enroule.glb", at + Vector3(0, 0.08, 0), rot, 1.5))
 		else:
-			Models.spawn(self, "deco/branche_epineuse.glb", at, rot, _rng.randf_range(0.7, 1.0))
+			Models.snow(Models.spawn(self, "deco/planche.glb", at, rot))
 	# Rochers enneigés et herbes sèches prises dans le givre.
 	for k in 22:
 		var p := _free_spot()
 		if p == Vector3.INF:
 			continue
 		if _rng.randf() < 0.4:
-			Models.spawn(self, "rochers/rochers_%d.glb" % _rng.randi_range(1, 4), p + Vector3(0, 0.1, 0),
-					_rng.randf() * TAU, _rng.randf_range(0.5, 0.9))
-			if _rng.randf() < 0.4:
-				Models.spawn(self, "vegetation/herbe_%d.glb" % _rng.randi_range(1, 5),
-						p + Vector3(_rng.randf_range(-0.8, 0.8), 0.1, _rng.randf_range(-0.8, 0.8)), _rng.randf() * TAU, 0.8)
-		else:
-			for t in _rng.randi_range(1, 3):
-				Decor.tuft(self, p + Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5)), _rng, _rng.randf_range(1.0, 1.6))
+			Models.snow(Models.spawn(self, "rochers/rochers_%d.glb" % _rng.randi_range(1, 4), p + Vector3(0, 0.1, 0),
+					_rng.randf() * TAU, _rng.randf_range(0.5, 0.9)))
 	# Congères et éclats de glace.
 	for k in 18:
 		var p := _free_spot()

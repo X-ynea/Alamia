@@ -93,6 +93,7 @@ func _physics_process(delta: float) -> void:
 		_current = {}
 		return
 	stress = minf(1.0, stress + delta / break_time)
+	_crack_steps(pos, delta)
 	if _current.is_empty() or pos.distance_to(_current["pos"]) > 1.1:
 		_current = _new_crack(pos)
 	_grow(_current, stress)
@@ -118,8 +119,6 @@ func _new_crack(pos: Vector3) -> Dictionary:
 	var c := {"mesh": mi, "mat": mat, "pos": pos, "amount": 0.0}
 	_cracks.append(c)
 	# La glace craque de plus en plus fort tant que l'Âme reste hors des traces.
-	if not ch.sfx.is_playing("banquise.glace_craque"):    # jamais deux à la fois
-		ch.sfx.play("banquise.glace_craque", -1, true, 0.05)
 	if _cracks.size() > MAX_CRACKS:
 		var old: Dictionary = _cracks.pop_front()
 		old["mesh"].queue_free()
@@ -184,8 +183,6 @@ var _wait_call := 0.0
 
 ## Le rongeur attend l'Âme : si elle tarde, il pousse un petit cri et fait un bond.
 func _process(delta: float) -> void:
-	if ch != null:
-		_rongeur_steps()
 	if ch == null or rongeur == null or not rongeur.active or rongeur.at_end() or ch.busy or not ch.player.can_move:
 		_wait_call = 0.0
 		return
@@ -201,17 +198,23 @@ func _process(delta: float) -> void:
 		rongeur.call_hop()
 
 
-var _steps: AudioStreamPlayer
+var _last_step := Vector3.INF
+var _walked := 0.0
+var _still := 0.0
 
 
-## Pas du rongeur : une boucle qui ne joue que pendant qu'il court.
-func _rongeur_steps() -> void:
-	var running := rongeur != null and rongeur.visible and rongeur.is_running()
-	if running and _steps == null and Sfx.has_key(ch.sfx, "banquise.rongeur_pas"):
-		_steps = ch.sfx.loop("banquise.rongeur_pas")
-	elif not running and _steps != null:
-		ch.sfx.fade_out(_steps, 0.25)
-		_steps = null
+## Un petit craquement à chaque pas hors des traces (et de temps en temps si
+## l'Âme reste immobile), de plus en plus fort à mesure que la glace cède.
+func _crack_steps(pos: Vector3, delta: float) -> void:
+	if _last_step == Vector3.INF:
+		_last_step = pos
+	_walked += pos.distance_to(_last_step)
+	_last_step = pos
+	_still += delta
+	if _walked >= 0.55 or _still >= 0.9:
+		_walked = 0.0
+		_still = 0.0
+		ch.sfx.play("banquise.glace_craque", -1, false, 0.08, lerpf(-6.0, 2.0, stress))
 
 
 func _on_rongeur_cry() -> void:
@@ -267,7 +270,7 @@ func _build_decor() -> void:
 			continue
 		var g: Node3D = Models.spawn(self, ["glace/glace_1.glb", "glace/glace_2.glb", "glace/glace_5.glb",
 				"glace/glace_3_pics.glb", "glace/stalagmite.glb", "glace/bloc_glace_2.glb"][_rng.randi() % 6],
-				p + Vector3(0, 0.08, 0), _rng.randf() * TAU, _rng.randf_range(0.45, 0.8))
+				p + Vector3(0, 0.08, 0), _rng.randf() * TAU, _rng.randf_range(0.22, 0.4))
 		if g:
 			g.rotation.x = _rng.randf_range(-0.2, 0.2)
 			continue

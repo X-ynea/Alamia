@@ -39,6 +39,42 @@ static func spawn(parent: Node3D, path: String, pos: Vector3, rot_y := 0.0, scal
 	return n
 
 
+static var _snow_mat: ShaderMaterial
+
+
+## De la neige sur le dessus du modèle (toutes ses pièces).
+static func snow(n: Node3D, amount := 1.0) -> Node3D:
+	if n == null:
+		return null
+	if _snow_mat == null:
+		_snow_mat = ShaderMaterial.new()
+		_snow_mat.shader = load("res://shaders/snow_cap.gdshader")
+	var m := _snow_mat
+	if amount != 1.0:
+		m = _snow_mat.duplicate()
+		m.set_shader_parameter("amount", amount)
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		mi.material_overlay = m
+	return n
+
+
+## Statue : on retire la dalle de glace (qui ne va pas avec le sol) et on ne
+## garde que deux cristaux à ses pieds.
+static func clean_statue(n: Node3D) -> Node3D:
+	if n == null:
+		return null
+	var crystals := 0
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var nm := str(mi.name).to_lower()
+		if "socle" in nm:
+			mi.visible = false
+		elif "cristal" in nm:
+			crystals += 1
+			if crystals > 2:
+				mi.visible = false
+	return n
+
+
 ## Un obstacle invisible (cylindre).
 static func solid(parent: Node3D, pos: Vector3, radius: float, height := 2.0) -> void:
 	var body := StaticBody3D.new()

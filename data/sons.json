@@ -3,12 +3,50 @@
   "banquise": {
     "glace_craque": {
       "fichiers": [
-        "res://assets/audio/rivage/glace_craque_1.ogg",
-        "res://assets/audio/rivage/glace_craque_2.ogg",
-        "res://assets/audio/rivage/glace_craque_3.ogg"
+        "res://assets/audio/rivage/craque/craque_01.ogg",
+        "res://assets/audio/rivage/craque/craque_02.ogg",
+        "res://assets/audio/rivage/craque/craque_03.ogg",
+        "res://assets/audio/rivage/craque/craque_04.ogg",
+        "res://assets/audio/rivage/craque/craque_05.ogg",
+        "res://assets/audio/rivage/craque/craque_06.ogg",
+        "res://assets/audio/rivage/craque/craque_07.ogg",
+        "res://assets/audio/rivage/craque/craque_08.ogg",
+        "res://assets/audio/rivage/craque/craque_09.ogg",
+        "res://assets/audio/rivage/craque/craque_10.ogg",
+        "res://assets/audio/rivage/craque/craque_11.ogg",
+        "res://assets/audio/rivage/craque/craque_12.ogg",
+        "res://assets/audio/rivage/craque/craque_13.ogg",
+        "res://assets/audio/rivage/craque/craque_14.ogg",
+        "res://assets/audio/rivage/craque/craque_15.ogg",
+        "res://assets/audio/rivage/craque/craque_16.ogg",
+        "res://assets/audio/rivage/craque/craque_17.ogg",
+        "res://assets/audio/rivage/craque/craque_18.ogg",
+        "res://assets/audio/rivage/craque/craque_19.ogg",
+        "res://assets/audio/rivage/craque/craque_20.ogg",
+        "res://assets/audio/rivage/craque/craque_21.ogg",
+        "res://assets/audio/rivage/craque/craque_22.ogg",
+        "res://assets/audio/rivage/craque/craque_23.ogg",
+        "res://assets/audio/rivage/craque/craque_24.ogg",
+        "res://assets/audio/rivage/craque/craque_25.ogg",
+        "res://assets/audio/rivage/craque/craque_26.ogg",
+        "res://assets/audio/rivage/craque/craque_27.ogg",
+        "res://assets/audio/rivage/craque/craque_28.ogg",
+        "res://assets/audio/rivage/craque/craque_29.ogg",
+        "res://assets/audio/rivage/craque/craque_30.ogg",
+        "res://assets/audio/rivage/craque/craque_31.ogg",
+        "res://assets/audio/rivage/craque/craque_32.ogg",
+        "res://assets/audio/rivage/craque/craque_33.ogg",
+        "res://assets/audio/rivage/craque/craque_34.ogg",
+        "res://assets/audio/rivage/craque/craque_35.ogg",
+        "res://assets/audio/rivage/craque/craque_36.ogg",
+        "res://assets/audio/rivage/craque/craque_37.ogg",
+        "res://assets/audio/rivage/craque/craque_38.ogg",
+        "res://assets/audio/rivage/craque/craque_39.ogg",
+        "res://assets/audio/rivage/craque/craque_40.ogg",
+        "res://assets/audio/rivage/craque/craque_41.ogg"
       ],
-      "volume_db": -15,
-      "note": "Quand Aël s'écarte des traces du rongeur : un des trois à tour de rôle, joué en entier ; pas de nouveau craquement tant que le précédent n'est pas fini ; tout s'arrête net quand la glace cède (S1, S15)."
+      "volume_db": -12,
+      "note": "Petits craquements isolés (découpés dans les trois bandes de l'autrice) : un à chaque pas d'Aël hors des traces, un peu plus fort à mesure que la glace cède ; tout s'arrête net quand elle cède (S1, S15)."
     },
     "glace_cede": {
       "fichiers": [
@@ -36,14 +74,6 @@
       ],
       "volume_db": -10,
       "note": "Petits cris du rongeur guide (S3), un au hasard ; pitch ±10 % pour varier."
-    },
-    "rongeur_pas": {
-      "fichiers": [
-        "res://assets/audio/rivage/rongeur_pas.ogg"
-      ],
-      "volume_db": -14,
-      "boucle": true,
-      "note": "Pas du rongeur dans la neige, pendant qu'il court (son de l'autrice)."
     }
   },
   "epaves": {
@@ -193,7 +223,7 @@
         "res://assets/audio/tav/fredonne_2.ogg",
         "res://assets/audio/tav/fredonne_3.ogg"
       ],
-      "volume_db": -22,
+      "volume_db": -10,
       "hasard_s": [
         180,
         420
@@ -230,11 +260,11 @@
     },
     "voix_fond": {
       "fichiers": [
-        "res://assets/audio/tav/chant_sirene.ogg"
+        "res://assets/audio/tav/chant_sirene_boucle.ogg"
       ],
-      "volume_db": -22,
+      "volume_db": -16,
       "boucle": true,
-      "note": "Chant de sirène tout bas, sous les répliques de Tav au réveil (idée de l'autrice)."
+      "note": "Chant de sirène (bouclé sans silence) pendant les premières répliques de Tav ; la musique et le vent se taisent pendant ce temps."
     }
   },
   "reserve": {

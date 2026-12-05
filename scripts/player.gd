@@ -75,6 +75,7 @@ func _build_body() -> void:
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(halo)
 	_halo = halo
+	halo.visible = false     # plus de disque bleu au sol : seule la lumière douce reste
 
 	# Petites lueurs qui montent autour de l'Âme, comme une braise froide.
 	var motes := CPUParticles3D.new()

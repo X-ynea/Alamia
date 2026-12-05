@@ -24,12 +24,11 @@ func setup(chapter: Node) -> void:
 		var rot := deg_to_rad(float(h.get("rot", 0)))
 		var cells := int(h.get("modules", 2))
 		Models.house(self, pos, rot, cells)
-		_plants_around(pos, 2.2 + cells * 0.6)
 	for s in d.get("statues", []):
 		var p: Array = s["pos"]
 		var pos := Vector3(p[0], 0.1, p[1])
 		var rot := deg_to_rad(float(s.get("rot", 0)))
-		var st := Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0)
+		var st := Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
 		if st and s.has("objet"):
 			# L'objet tenu (rame, harpon) : posé contre la statue.
 			var o := Models.spawn(st, str(s["objet"]), Vector3(0.35, 0.9, -0.1), 0.0)
@@ -40,6 +39,9 @@ func setup(chapter: Node) -> void:
 		var pos := Vector3(p[0], 0.1 + float(o.get("y", 0.0)), p[1])
 		var n := Models.spawn(self, str(o["modele"]), pos, deg_to_rad(float(o.get("rot", 0))),
 				float(o.get("echelle", 1.0)), float(o.get("rayon", 0.0)), 2.5)
+		var path := str(o["modele"])
+		if n and not (path.begins_with("glace/") or path.begins_with("personnages/")):
+			Models.snow(n, float(o.get("neige", 1.0)))
 		if n and o.has("lumiere"):
 			var l := OmniLight3D.new()
 			l.light_color = Color(1.0, 0.6, 0.3)
@@ -51,7 +53,6 @@ func setup(chapter: Node) -> void:
 		var pos := Vector3(a[0], 0.1, a[1])
 		Models.spawn(self, "vegetation/arbre_%d.glb" % _rng.randi_range(1, 3), pos, _rng.randf() * TAU,
 				_rng.randf_range(0.8, 1.0), 0.45, 3.0)
-		_plants_around(pos, 1.6)
 	var c: Dictionary = d.get("crabe", {})
 	if not c.is_empty():
 		var p: Array = c["pos"]

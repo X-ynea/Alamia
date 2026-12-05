@@ -64,7 +64,7 @@ func _build_statue(d: Dictionary) -> Node3D:
 	_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	var holder := Node3D.new()
 	add_child(holder)
-	var st := Models.spawn(holder, model, Vector3.ZERO, float(d.get("rot", 0.0)) + PI)
+	var st := Models.clean_statue(Models.spawn(holder, model, Vector3.ZERO, float(d.get("rot", 0.0)) + PI))
 	if st == null:
 		holder.queue_free()
 		var m := Decor.flat(Color(0.62, 0.78, 0.95, 0.85), 0.2)

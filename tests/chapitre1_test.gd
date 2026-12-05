@@ -199,7 +199,7 @@ func _run() -> void:
 	_check(not space2.intersect_ray(ray2).is_empty(), "Depuis le village, les filets cachent l'enfant")
 	ray2 = PhysicsRayQueryParameters3D.create(Vector3(8, 0.8, 5.5), Vector3(11.5, 0.8, 5.5))
 	_check(not space2.intersect_ray(ray2).is_empty(), "Les filets ferment aussi le côté ouest")
-	_check(not ch.is_walkable(Vector3(16.5, 0, 4)), "Pas de passage entre le port et le sentier")
+	_check(not ch.is_walkable(Vector3(9.0, 0, 4.5)), "De l'eau sépare le village du sentier")
 	_check(ch.is_walkable(Vector3(18.5, 0, -3.7)) and ch.is_walkable(Vector3(5, 0, 0)) and ch.is_walkable(Vector3(9, 0, 3.0)) and not ch.is_walkable(Vector3(9, 0, -1.5)), "Le sentier tordu relie la porte de glace à la cachette")
 	for k in ["pecheuse", "vieil_homme", "gardien", "rameuse"]:
 		GameState.flags["echo_" + k] = true

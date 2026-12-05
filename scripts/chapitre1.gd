@@ -428,7 +428,7 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 	var water: Array = []
 	for e in pts:
 		var probe: Vector2 = e[0] + e[1] * 1.0
-		water.append(0.0 if is_walkable(Vector3(probe.x, 0, probe.y)) else 1.0)
+		water.append(0.0 if _in_rects(Vector3(probe.x, 0, probe.y)) else 1.0)
 	var smooth: Array = []
 	for i in count_all:
 		var acc := 0.0
@@ -451,7 +451,11 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 		var w: float = smooth[i]
 		# Grandes anses et caps (jusqu'à 3,5 m), plus de petites dentelures.
 		var big := clampf(0.5 + 0.8 * noise.get_noise_2d(p.x, p.y), 0.0, 1.0)
-		var d := w * (0.3 + 3.2 * big + 0.45 * detail.get_noise_2d(p.x, p.y))
+		var d := maxf(0.0, w * (0.3 + 3.2 * big + 0.45 * detail.get_noise_2d(p.x, p.y)))
+		# Jamais trop près d'un autre lieu : il reste de l'eau entre les deux
+		# (sinon on croirait pouvoir passer, ex. le port et la cachette).
+		while d > 0.0 and _in_rects(Vector3(p.x + n.x * (d + 1.4), 0, p.y + n.y * (d + 1.4)), r):
+			d = maxf(0.0, d - 0.2)
 		var bump := noise.get_noise_2d(p.x * 3.1 + 40.0, p.y * 3.1) * 0.35 * w
 		var o := p + n * d
 		rings.append([
@@ -481,6 +485,22 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 		mi.mesh = mesh
 		mi.material_override = ground_mat
 		world.add_child(mi)
+		# On marche jusqu'au vrai bord : le rebord a un sol, et compte dans la zone praticable.
+		var body := StaticBody3D.new()
+		var col := CollisionShape3D.new()
+		col.shape = mesh.create_trimesh_shape()
+		body.add_child(col)
+		world.add_child(body)
+		var outline := PackedVector2Array()
+		for i in count_all:
+			var o: Vector3 = rings[i][1]
+			var n: Vector2 = pts[i][1]
+			# Un peu en retrait du bord, pour que l'Âme ne dépasse pas dans le vide.
+			var back := minf(0.3, Vector2(o.x, o.z).distance_to(pts[i][0]))
+			outline.append(Vector2(o.x, o.z) - n * back)
+		_shores.append({"rect": Rect2(outline[0], Vector2.ZERO).expand(Vector2(r[0], r[1])).expand(Vector2(r[2], r[3])), "poly": outline})
+		for q in outline:
+			_shores[-1]["rect"] = (_shores[-1]["rect"] as Rect2).expand(q)
 	# Écume, blocs de glace et rochers au pied de la falaise.
 	var since := 99.0
 	for i in count_all:
@@ -583,25 +603,21 @@ func _scatter_props() -> void:
 			var icy: bool = z["id"] in ["greve", "baie", "porte", "phare", "recif"]
 			if roll < 0.3:
 				# Rochers (modèles de l'autrice), parfois une herbe à leur pied.
-				var vege := not icy and rng.randf() < 0.3
-				var rock := "rochers/rochers_vege_%d.glb" % rng.randi_range(1, 3) if vege \
-						else "rochers/rochers_%d.glb" % rng.randi_range(1, 4)
-				if Models.spawn(world, rock, p, rng.randf() * TAU, rng.randf_range(0.5, 1.0)) == null:
+				# Rochers nus (pas de mousse dans le monde gelé), avec de la neige dessus.
+				var rock := "rochers/rochers_%d.glb" % rng.randi_range(1, 4)
+				if Models.snow(Models.spawn(world, rock, p, rng.randf() * TAU, rng.randf_range(0.5, 1.0))) == null:
 					Decor.rock(world, p, rng.randf_range(0.4, 1.0), rng)
-				elif not icy and rng.randf() < 0.35:
-					Models.spawn(world, "vegetation/herbe_%d.glb" % rng.randi_range(1, 5),
-							p + Vector3(rng.randf_range(-0.9, 0.9), 0, rng.randf_range(-0.9, 0.9)), rng.randf() * TAU, 0.8)
 			elif icy and roll < 0.42:
 				# Glace : blocs, pics, stalagmites, sur la grève et la côte gelée.
 				Models.spawn(world, ["glace/glace_1.glb", "glace/glace_2.glb", "glace/glace_2_eclats.glb",
 						"glace/glace_3_pics.glb", "glace/stalagmite.glb", "glace/glace_4_cubes.glb",
 						"glace/bloc_glace_1.glb", "glace/glace_5.glb"][rng.randi() % 8], p, rng.randf() * TAU,
-						rng.randf_range(0.5, 0.9))
+						rng.randf_range(0.25, 0.45))
 			elif roll < 0.5:
 				Decor.drift(world, p, rng.randf_range(0.6, 1.3), drift_mat, rng)
-			else:
-				for t in rng.randi_range(2, 5):
-					Decor.tuft(world, p + Vector3(rng.randf_range(-0.7, 0.7), 0, rng.randf_range(-0.7, 0.7)), rng, rng.randf_range(1.0, 1.6))
+			elif roll < 0.62:
+				# (plus d'herbes sèches : pas de végétation dans le monde gelé)
+				Decor.drift(world, p, rng.randf_range(0.4, 0.8), drift_mat, rng)
 
 
 ## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.
@@ -790,7 +806,25 @@ static func zone_rects(z: Dictionary) -> Array:
 
 
 ## On ne marche que sur les sous-zones (pas sur l'eau autour).
+var _shores: Array = []        # contours réels des rives : {rect (boîte), poly}
+
+
+## Dans un rectangle de sous-zone (`skip` : sauf celui-ci).
+func _in_rects(pos: Vector3, skip: Array = []) -> bool:
+	for z in zones:
+		for r in zone_rects(z):
+			if r == skip:
+				continue
+			if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
+				return true
+	return false
+
+
 func is_walkable(pos: Vector3) -> bool:
+	var q := Vector2(pos.x, pos.z)
+	for s in _shores:
+		if (s["rect"] as Rect2).has_point(q) and Geometry2D.is_point_in_polygon(q, s["poly"]):
+			return true
 	for z in zones:
 		for r in zone_rects(z):
 			if pos.x >= r[0] and pos.x <= r[2] and pos.z >= r[1] and pos.z <= r[3]:
@@ -923,18 +957,27 @@ func fail(kind := "mort") -> void:
 
 func _intro() -> void:
 	busy = true
+	music.volume_db = -80.0          # le thème attend la fin des premiers mots de Tav
 	banquise.rongeur.active = false     # il attend la fin de la rencontre
 	banquise.rongeur.visible = false    # on ne le voit pas pendant que Tav parle
 	ui.set_fade_instant(1.0)
 	await get_tree().create_timer(0.5).timeout
 	await ui.fade(0.0, 2.5)
 	await ui.title(str(Textes.rivage().get("titre", "")), 2.0)
-	# Sous la voix de Tav, tout bas : son chant de sirène.
+	# Le chant de sirène de Tav commence juste avant ses premiers mots ; la
+	# musique et le vent se taisent pendant qu'elle parle.
 	var bed := sfx.loop("tav.voix_fond")
+	create_tween().tween_property(wind, "volume_db", -60.0, 1.0)
+	await get_tree().create_timer(0.8).timeout
 	for line in Textes.tav("reveil"):
 		await ui.say("Voix", line, TAV_VOICE)
-	sfx.fade_out(bed, 2.0)
 	await ui.say("Voix", Textes.tav("premier_ordre"), TAV_VOICE)
+	sfx.fade_out(bed, 2.5)
+	# Puis le thème revient en fondu, et le vent un peu après.
+	var back := create_tween()
+	back.tween_property(music, "volume_db", MUSIC_DB, 3.0).from(-50.0)
+	back.tween_interval(1.5)
+	back.tween_property(wind, "volume_db", WIND_DB, 3.0).from(-50.0)
 	await _meet_rongeur()
 	ui.toast(str(Textes.data().get("aide", {}).get("banquise", "")))
 	GameState.flags["reveil_vu"] = true
