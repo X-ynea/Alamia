@@ -32,7 +32,7 @@ Un groupe de révoltés = plusieurs instances (poing_leve, marche, se_protege) c
 
 ## Personnages (personnages/ et rat.glb)
 
-- ael.glb (1 m) : Aël, manteau blanc dégradé vers le bleu, légèrement émissif. Le cœur est fait de deux nœuds émissifs, « coeur_flamme » (bleu) et « coeur_noyau » (presque blanc), en forme de flamme sur la poitrine, comme la flamme du HUD. Une OmniLight bleue faible au même endroit le fera rayonner.
+- ael.glb (1 m) : Aël, manteau blanc dégradé vers le bleu (couleurs de sommets COLOR_0), intérieur de capuche et visage dans l'ombre. Le cœur est fait de deux nœuds émissifs, « coeur_flamme » (bleu) et « coeur_noyau » (presque blanc), en forme de flamme sur la poitrine, comme la flamme du HUD. Une OmniLight bleue faible au même endroit le fera rayonner.
 - noeud.glb (2,5 m) : le Nœud, pierre bleu-gris avec des fissures lumineuses (texture d'émission conservée).
 - glace_griffe.glb (bloc avec griffe, 1,5 m) et griffes_glace.glb (griffes seules).
 - rat.glb (0,5 m de long) : le rat Meshy, statique.
