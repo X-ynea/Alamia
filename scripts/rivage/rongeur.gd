@@ -26,7 +26,7 @@ func _ready() -> void:
 
 
 const MODEL := "res://assets/models/rivage/rat.glb"   # « Low Poly Rat », Mathilde_Lea, CC-BY 4.0
-const MODEL_SCALE := 1.35
+const MODEL_SCALE := 2.2
 
 var _model: Node3D               # le modèle, dans _body (qui saute, se penche…)
 var _gait := 0.0                 # 0 : à l'arrêt, 1 : en pleine course (pour adoucir)
