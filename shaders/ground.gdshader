@@ -86,10 +86,10 @@ void fragment() {
 	col = mix(col, earth, patch * 0.8);
 	// Plaques de glace : cellules un peu différentes, joints plus clairs.
 	float cell_id;
-	float edge = cells(p * 0.32 + (fbm(p * 0.5) - 0.5) * 0.6, cell_id);
+	float edge = cells(p * 0.2 + (fbm(p * 0.5) - 0.5) * 0.5, cell_id);
 	vec3 ice_col = col * vec3(0.84, 0.94, 1.1) + vec3(0.0, 0.02, 0.05);
 	ice_col *= 0.93 + 0.12 * cell_id;
-	ice_col = mix(ice_col, vec3(0.86, 0.93, 1.0), (1.0 - smoothstep(0.015, 0.07, edge)) * 0.55);
+	ice_col = mix(ice_col, vec3(0.84, 0.92, 1.0), (1.0 - smoothstep(0.008, 0.035, edge)) * 0.22 * smoothstep(0.35, 0.6, fbm(p * 0.3)));
 	col = mix(col, ice_col, ice);
 	// Petit relief (bosses de neige, plaques un peu inclinées).
 	float h0 = fbm(p * 1.1);

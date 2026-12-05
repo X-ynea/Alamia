@@ -694,7 +694,7 @@ func _apply_light(id: String, smooth: bool) -> void:
 	var l: Dictionary = zone_data(id).get("lumiere", {})
 	var c: Array = l.get("soleil", [1.0, 0.86, 0.72])
 	var col := Color(c[0], c[1], c[2])
-	var energy := float(l.get("energie", 1.2))
+	var energy := float(l.get("energie", 1.08))
 	var fog := float(l.get("brume", 0.0018))
 	if not smooth:
 		sun.light_color = col
