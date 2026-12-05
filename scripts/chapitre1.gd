@@ -25,6 +25,7 @@ var epaves: Epaves
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
 var snow_fx: CPUParticles3D
 var sfx: Sfx                       # bruitages (data/sons.json)
+var ground_mat: ShaderMaterial      # sol d'un seul tenant (couleurs des sous-zones fondues)
 var in_flash := false              # pendant un flash, Tav ne fredonne pas
 var _hum_timer := 0.0
 
@@ -283,10 +284,12 @@ func _build_greybox() -> void:
 	# bordé de falaises (roche en couches, ou glace) et parcouru de veines de givre.
 	var height := 0.0
 	var bottom := SEA_Y - 1.2
+	ground_mat = _make_ground()
 	for z in zones:
-		var c: Array = z["sol"]
-		var ice := 1.0 if z["id"] in ["banquise", "baie", "porte"] else 0.0
-		var mat := Decor.ground(Color(c[0], c[1], c[2]) * (0.72 if ice > 0.0 else 0.8), ice)
+		var mat: Material = ground_mat
+		if z.get("interieur", false):
+			var c: Array = z["sol"]
+			mat = _mat(Color(c[0], c[1], c[2]))
 		for r in zone_rects(z):
 			height += 0.002  # évite le scintillement entre dalles qui se chevauchent
 			var top := 0.1 + height
@@ -310,6 +313,29 @@ func _build_greybox() -> void:
 	for b in [[Vector3(220, 6, 1), Vector3(10, 3, 110)], [Vector3(220, 6, 1), Vector3(10, 3, -90)],
 			[Vector3(1, 6, 220), Vector3(-90, 3, 10)], [Vector3(1, 6, 220), Vector3(110, 3, 10)]]:
 		_box(b[0], b[1], _mat(Color(0.6, 0.66, 0.75)), true)
+
+
+## Le sol de tout le Rivage : une seule matière, qui connaît les rectangles et
+## les couleurs des sous-zones et passe de l'une à l'autre en douceur.
+func _make_ground() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/ground.gdshader")
+	var rects: Array = []
+	var cols: Array = []
+	for z in zones:
+		if z.get("interieur", false):
+			continue
+		var c: Array = z["sol"]
+		var ice := 1.0 if z["id"] in ["banquise", "baie", "porte"] else 0.0
+		var col := Color(c[0], c[1], c[2]) * (0.72 if ice > 0.0 else 0.8)
+		for r in zone_rects(z):
+			rects.append(Vector4(r[0], r[1], r[2], r[3]))
+			cols.append(Vector4(col.r, col.g, col.b, ice))
+	m.set_shader_parameter("zone_rects", rects)
+	m.set_shader_parameter("zone_cols", cols)
+	m.set_shader_parameter("zone_count", rects.size())
+	m.set_shader_parameter("sea_y", SEA_Y)
+	return m
 
 
 ## Bords irréguliers : des blocs de neige et de glace le long des rives,
@@ -345,6 +371,17 @@ func _shore_rect(r: Array, rng: RandomNumberGenerator, snow: Material, ice: Mate
 			var probe := p + out * 1.0
 			if is_walkable(Vector3(probe.x, 0, probe.y)):
 				continue  # bord partagé avec une autre sous-zone
+			# Avancées de terrain : la côte n'est plus une ligne droite.
+			if rng.randf() < 0.55:
+				var depth := rng.randf_range(0.5, 1.6)
+				var along := rng.randf_range(1.0, 2.8)
+				var top := 0.1 - rng.randf_range(0.0, 0.14)
+				var low := SEA_Y - 1.2
+				var size := Vector3(along, top - low, depth) if absf(out.y) > 0.5 else Vector3(depth, top - low, along)
+				var c := p + out * (depth * 0.5 - 0.05)
+				Decor.mesh(world, Decor.box_mesh(size), Vector3(c.x, (top + low) * 0.5, c.y), ground_mat,
+						Vector3(0, rng.randf_range(-0.12, 0.12), 0))
+				p += out * depth * 0.8
 			# Écume au pied de la falaise.
 			var fm := PlaneMesh.new()
 			fm.size = Vector2(2.4, 1.3)
@@ -645,9 +682,29 @@ func _enter_zone(id: String, announce: bool) -> void:
 	if not (id in GameState.visited):
 		GameState.visited.append(id)
 	GameState.save()
+	_apply_light(id, announce)
 	if announce:
 		ui.toast(zone_data(id).get("nom", id))
 		_first_help(id, 3.2)
+
+
+## Chaque lieu a sa lumière (data/rivage.json → « lumiere ») ; sans réglage,
+## on garde la lumière dorée par défaut. Transition douce en changeant de lieu.
+func _apply_light(id: String, smooth: bool) -> void:
+	var l: Dictionary = zone_data(id).get("lumiere", {})
+	var c: Array = l.get("soleil", [1.0, 0.86, 0.72])
+	var col := Color(c[0], c[1], c[2])
+	var energy := float(l.get("energie", 1.2))
+	var fog := float(l.get("brume", 0.0018))
+	if not smooth:
+		sun.light_color = col
+		sun.light_energy = energy
+		env.fog_density = fog
+		return
+	var t := create_tween().set_parallel(true)
+	t.tween_property(sun, "light_color", col, 2.5)
+	t.tween_property(sun, "light_energy", energy, 2.5)
+	t.tween_property(env, "fog_density", fog, 2.5)
 
 
 ## Petite aide (tutoriel) affichée une seule fois par partie.

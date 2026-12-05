@@ -258,6 +258,20 @@ func _build_decor() -> void:
 					Vector3(0, _rng.randf() * TAU, _rng.randf_range(-0.2, 0.2)))
 			Decor.mesh(self, Decor.sphere_mesh(1.0, 10, 5), p + Vector3(0, s * 0.78, 0), snow, Vector3.ZERO,
 					Vector3(s * 0.55, 0.08, s * 0.55))
+	# Débris du naufrage : rames, tonneaux, cordages, planches plantées.
+	for k in 26:
+		var p := _free_spot()
+		if p == Vector3.INF:
+			continue
+		var roll := _rng.randf()
+		if roll < 0.25:
+			Decor.oar(self, p, _rng)
+		elif roll < 0.5:
+			Decor.barrel(self, p, _rng)
+		elif roll < 0.68:
+			Decor.rope_coil(self, p, _rng)
+		else:
+			Decor.plank(self, p, _rng)
 	# Rochers enneigés et herbes sèches prises dans le givre.
 	for k in 22:
 		var p := _free_spot()

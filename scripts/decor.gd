@@ -245,22 +245,65 @@ static func _stones() -> Array:
 	return _stone_mats
 
 
-## Un rocher sombre coiffé de neige.
+static var _rock_meshes: Array = []
+static var _rock_mat: ShaderMaterial
+
+
+## Forme de rocher irrégulière : une sphère grossière déformée, à facettes.
+static func _rock_mesh(seed: int) -> ArrayMesh:
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.5
+	sphere.height = 1.0
+	sphere.radial_segments = 8
+	sphere.rings = 5
+	var arrays := sphere.get_mesh_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var noise := FastNoiseLite.new()
+	noise.seed = seed
+	noise.frequency = 1.6
+	var moved := PackedVector3Array()
+	for v in verts:
+		var k := 1.0 + noise.get_noise_3dv(v * 2.0) * 0.45
+		var w := v * k
+		w.y = maxf(w.y, -0.22)              # base aplatie, posée au sol
+		w.y *= 0.8
+		moved.append(w)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in idx:
+		st.add_vertex(moved[i])          # sommets séparés : facettes nettes
+	st.generate_normals()
+	return st.commit()
+
+
+## Un rocher sculpté, pierre veinée et neige sur le dessus.
 static func rock(parent: Node3D, pos: Vector3, size: float, rng: RandomNumberGenerator) -> Node3D:
-	var mats := _stones()
+	if _rock_meshes.is_empty():
+		for k in 5:
+			_rock_meshes.append(_rock_mesh(300 + k * 17))
+		_rock_mat = ShaderMaterial.new()
+		_rock_mat.shader = load("res://shaders/rock.gdshader")
 	var root := Node3D.new()
 	root.position = pos
 	root.rotation.y = rng.randf() * TAU
 	parent.add_child(root)
-	var s := Vector3(rng.randf_range(0.8, 1.4), rng.randf_range(0.5, 0.9), rng.randf_range(0.7, 1.2)) * size
-	mesh(root, box_mesh(Vector3.ONE), Vector3(0, s.y * 0.35, 0), mats[rng.randi() % mats.size()],
-			Vector3(rng.randf_range(-0.2, 0.2), 0, rng.randf_range(-0.2, 0.2)), s)
-	if rng.randf() < 0.6:   # un petit caillou à côté
-		var s2 := s * rng.randf_range(0.35, 0.55)
-		mesh(root, box_mesh(Vector3.ONE), Vector3(s.x * 0.6, s2.y * 0.3, s.z * 0.3), mats[rng.randi() % mats.size()],
-				Vector3(0.2, rng.randf() * TAU, 0.15), s2)
-	mesh(root, sphere_mesh(1.0, 10, 5), Vector3(0, s.y * 0.82, 0), _cap_mat, Vector3.ZERO,
-			Vector3(s.x * 0.55, s.y * 0.18, s.z * 0.55))
+	var s := Vector3(rng.randf_range(0.9, 1.5), rng.randf_range(0.6, 1.1), rng.randf_range(0.8, 1.3)) * size
+	var m := MeshInstance3D.new()
+	m.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
+	m.material_override = _rock_mat
+	m.scale = s
+	m.position.y = s.y * 0.12
+	m.rotation = Vector3(rng.randf_range(-0.15, 0.15), 0, rng.randf_range(-0.15, 0.15))
+	root.add_child(m)
+	if rng.randf() < 0.6:   # un caillou à côté
+		var m2 := MeshInstance3D.new()
+		m2.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
+		m2.material_override = _rock_mat
+		m2.scale = s * rng.randf_range(0.3, 0.5)
+		m2.position = Vector3(s.x * 0.6, 0.0, s.z * 0.35)
+		m2.rotation.y = rng.randf() * TAU
+		root.add_child(m2)
 	return root
 
 
@@ -303,4 +346,101 @@ static func icicles(parent: Node3D, pos: Vector3, length: float, rng: RandomNumb
 		c.height = rng.randf_range(0.12, 0.4)
 		c.radial_segments = 4
 		mesh(root, c, Vector3(-length * 0.5 + k * 0.18, -c.height * 0.5, 0), _icicle_mat, Vector3.ZERO, Vector3.ONE, false)
+	return root
+
+
+# ---------------------------------------------------------------- Épaves
+
+static var _wood_mat: StandardMaterial3D
+static var _dark_mat: StandardMaterial3D
+static var _rope_mat: StandardMaterial3D
+static var _snowcap_mat: ShaderMaterial
+
+
+static func _wreck_mats() -> void:
+	if _wood_mat:
+		return
+	_wood_mat = flat(Color(0.36, 0.27, 0.2), 0.95)
+	_dark_mat = flat(Color(0.18, 0.17, 0.18), 0.6)
+	_rope_mat = flat(Color(0.58, 0.5, 0.36), 0.95)
+	_snowcap_mat = snow(Color(0.8, 0.85, 0.93), 0.0, 0.1)
+
+
+## Une rame abandonnée, à moitié dans la neige.
+static func oar(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> Node3D:
+	_wreck_mats()
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation = Vector3(rng.randf_range(-0.15, 0.15), rng.randf() * TAU, rng.randf_range(-0.12, 0.12))
+	parent.add_child(root)
+	mesh(root, box_mesh(Vector3(0.07, 0.07, 2.0)), Vector3(0, 0.08, 0), _wood_mat)
+	mesh(root, box_mesh(Vector3(0.22, 0.04, 0.55)), Vector3(0, 0.07, 1.2), _wood_mat)
+	mesh(root, sphere_mesh(1.0, 8, 4), Vector3(0, 0.1, 0.5), _snowcap_mat, Vector3.ZERO, Vector3(0.12, 0.04, 0.5))
+	return root
+
+
+## Un tonneau, debout ou couché, cerclé de fer, un peu de neige dessus.
+static func barrel(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> Node3D:
+	_wreck_mats()
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rng.randf() * TAU
+	parent.add_child(root)
+	var lying := rng.randf() < 0.45
+	var body := Node3D.new()
+	body.position.y = 0.3 if lying else 0.36
+	body.rotation.z = PI / 2.0 if lying else 0.0
+	root.add_child(body)
+	var c := CylinderMesh.new()
+	c.top_radius = 0.26
+	c.bottom_radius = 0.26
+	c.height = 0.72
+	c.radial_segments = 10
+	mesh(body, c, Vector3.ZERO, _wood_mat)
+	var bulge := CylinderMesh.new()
+	bulge.top_radius = 0.3
+	bulge.bottom_radius = 0.3
+	bulge.height = 0.36
+	bulge.radial_segments = 10
+	mesh(body, bulge, Vector3.ZERO, _wood_mat)
+	for y in [-0.27, 0.27]:
+		var hoop := CylinderMesh.new()
+		hoop.top_radius = 0.285
+		hoop.bottom_radius = 0.285
+		hoop.height = 0.05
+		hoop.radial_segments = 10
+		mesh(body, hoop, Vector3(0, y, 0), _dark_mat)
+	mesh(root, sphere_mesh(1.0, 10, 4), Vector3(0, 0.62 if lying else 0.73, 0), _snowcap_mat, Vector3.ZERO,
+			Vector3(0.25, 0.06, 0.25 if not lying else 0.33))
+	return root
+
+
+## Un rouleau de cordage gelé.
+static func rope_coil(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> Node3D:
+	_wreck_mats()
+	var root := Node3D.new()
+	root.position = pos
+	parent.add_child(root)
+	for k in 3:
+		var t := TorusMesh.new()
+		t.inner_radius = 0.16 + k * 0.03
+		t.outer_radius = 0.24 + k * 0.03
+		t.rings = 12
+		t.ring_segments = 5
+		mesh(root, t, Vector3(rng.randf_range(-0.03, 0.03), 0.04 + k * 0.06, rng.randf_range(-0.03, 0.03)), _rope_mat,
+				Vector3(rng.randf_range(-0.1, 0.1), 0, rng.randf_range(-0.1, 0.1)))
+	return root
+
+
+## Une planche ou un morceau de coque planté de travers dans la neige.
+static func plank(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> Node3D:
+	_wreck_mats()
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation = Vector3(rng.randf_range(0.5, 1.0), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))
+	parent.add_child(root)
+	var l := rng.randf_range(0.8, 1.6)
+	mesh(root, box_mesh(Vector3(0.28, 0.05, l)), Vector3(0, 0, l * 0.3), _wood_mat)
+	if rng.randf() < 0.5:
+		mesh(root, box_mesh(Vector3(0.28, 0.05, l * 0.8)), Vector3(0.3, 0, l * 0.25), _wood_mat, Vector3(0, 0.1, 0))
 	return root
