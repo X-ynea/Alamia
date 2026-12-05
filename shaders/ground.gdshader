@@ -9,14 +9,24 @@ shader_type spatial;
 uniform vec4 zone_rects[MAX_ZONES];   // x_min, z_min, x_max, z_max
 uniform vec4 zone_cols[MAX_ZONES];    // r, g, b, glace (0 ou 1)
 uniform int zone_count = 0;
-uniform float blend = 2.2;
+uniform float blend = 3.0;
 uniform float cliff = 1.0;
 uniform float veins = 1.0;
 uniform vec2 node_pos = vec2(1.0, -52.0);
 uniform float sea_y = -1.0;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-vec2 hash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+// Hasard sans sinus (stable sur toutes les cartes graphiques : le sinus de
+// grands nombres est imprécis sur certaines et fait apparaître des carreaux).
+float hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+vec2 hash2(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.xx + p3.yz) * p3.zy);
+}
 // Bruit de valeur : interpolation quintique et grille tournée, pour ne pas
 // laisser voir de carreaux alignés sur les axes.
 float vnoise(vec2 p) {
@@ -69,7 +79,8 @@ void vertex() {
 void fragment() {
 	vec2 p = world_pos.xz;
 	// Mélange des sous-zones, avec une frontière irrégulière.
-	float wob = (fbm(p * 0.22) - 0.5) * 3.5;
+	// Bord très irrégulier : grandes avancées + petites dentelures.
+	float wob = (fbm(p * 0.13) - 0.5) * 6.0 + (fbm(p * 0.55 + vec2(7.0, 2.0)) - 0.5) * 1.8;
 	vec3 base = vec3(0.0); float ice = 0.0; float wsum = 0.0;
 	for (int i = 0; i < MAX_ZONES; i++) {
 		if (i >= zone_count) { break; }

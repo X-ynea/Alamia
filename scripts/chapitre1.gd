@@ -805,8 +805,7 @@ func fail(kind := "mort") -> void:
 	if not lines.is_empty():
 		var line: String = lines[_fail_lines_used % lines.size()]
 		_fail_lines_used += 1
-		sfx.play("tav.cri_echec")
-		await get_tree().create_timer(0.7).timeout
+		sfx.play("tav.cri_echec")          # le cri en même temps que le texte
 		await ui.say("Voix", line, Color(1.0, 0.6, 0.6))
 	await ui.fade(1.0, 0.8)
 	_place_at_zone(zone_id)
@@ -829,8 +828,11 @@ func _intro() -> void:
 	await get_tree().create_timer(0.5).timeout
 	await ui.fade(0.0, 2.5)
 	await ui.title(str(Textes.rivage().get("titre", "")), 2.0)
+	# Sous la voix de Tav, tout bas : son chant de sirène.
+	var bed := sfx.loop("tav.voix_fond")
 	for line in Textes.tav("reveil"):
 		await ui.say("Voix", line, TAV_VOICE)
+	sfx.fade_out(bed, 2.0)
 	await ui.say("Voix", Textes.tav("premier_ordre"), TAV_VOICE)
 	await _meet_rongeur()
 	ui.toast(str(Textes.data().get("aide", {}).get("banquise", "")))

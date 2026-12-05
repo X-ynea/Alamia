@@ -118,7 +118,8 @@ func _new_crack(pos: Vector3) -> Dictionary:
 	var c := {"mesh": mi, "mat": mat, "pos": pos, "amount": 0.0}
 	_cracks.append(c)
 	# La glace craque de plus en plus fort tant que l'Âme reste hors des traces.
-	ch.sfx.play("banquise.glace_craque", -1, true, 0.05)
+	if not ch.sfx.is_playing("banquise.glace_craque"):    # jamais deux à la fois
+		ch.sfx.play("banquise.glace_craque", -1, true, 0.05)
 	if _cracks.size() > MAX_CRACKS:
 		var old: Dictionary = _cracks.pop_front()
 		old["mesh"].queue_free()
@@ -183,6 +184,8 @@ var _wait_call := 0.0
 
 ## Le rongeur attend l'Âme : si elle tarde, il pousse un petit cri et fait un bond.
 func _process(delta: float) -> void:
+	if ch != null:
+		_rongeur_steps()
 	if ch == null or rongeur == null or not rongeur.active or rongeur.at_end() or ch.busy or not ch.player.can_move:
 		_wait_call = 0.0
 		return
@@ -196,6 +199,19 @@ func _process(delta: float) -> void:
 		_wait_call = 0.0
 		_on_rongeur_cry()
 		rongeur.call_hop()
+
+
+var _steps: AudioStreamPlayer
+
+
+## Pas du rongeur : une boucle qui ne joue que pendant qu'il court.
+func _rongeur_steps() -> void:
+	var running := rongeur != null and rongeur.visible and rongeur.is_running()
+	if running and _steps == null and Sfx.has_key(ch.sfx, "banquise.rongeur_pas"):
+		_steps = ch.sfx.loop("banquise.rongeur_pas")
+	elif not running and _steps != null:
+		ch.sfx.fade_out(_steps, 0.25)
+		_steps = null
 
 
 func _on_rongeur_cry() -> void:

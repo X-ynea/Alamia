@@ -28,10 +28,10 @@ static func _make_buses() -> void:
 		lp.cutoff_hz = 1500.0
 		AudioServer.add_bus_effect(i, lp)
 		var rv := AudioEffectReverb.new()
-		rv.room_size = 0.85
-		rv.damping = 0.6
-		rv.wet = 0.55
-		rv.dry = 0.55
+		rv.room_size = 0.5
+		rv.damping = 0.7
+		rv.wet = 0.22
+		rv.dry = 0.8
 		AudioServer.add_bus_effect(i, rv)
 	if AudioServer.get_bus_index("Echo") < 0:
 		var j := AudioServer.bus_count
@@ -60,6 +60,23 @@ func stop_key(key: String) -> void:
 		if c.has_meta("key") and c.get_meta("key") == key:
 			c.stop()
 			c.queue_free()
+
+
+## Un son de cette clé est-il en train de jouer ?
+func is_playing(key: String) -> bool:
+	for c in get_children():
+		if c.has_meta("key") and c.get_meta("key") == key and c.playing:
+			return true
+	return false
+
+
+## Arrête une boucle en fondu.
+func fade_out(p: AudioStreamPlayer, time := 1.0) -> void:
+	if p == null or not is_instance_valid(p):
+		return
+	var t := create_tween()
+	t.tween_property(p, "volume_db", -60.0, time)
+	t.tween_callback(p.queue_free)
 
 
 func entry(key: String) -> Dictionary:
@@ -161,6 +178,8 @@ func loop(key: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = s
 	p.volume_db = -80.0 if muted else float(e.get("volume_db", 0.0))
+	p.bus = _bus_for(e)
+	p.set_meta("key", key)
 	add_child(p)
 	p.play()
 	return p

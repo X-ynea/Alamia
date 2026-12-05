@@ -3,7 +3,13 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 // Écume au pied des falaises : une frange blanche qui va et vient.
 // UV.y = 0 contre la rive, 1 au large.
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Hasard sans sinus (stable sur toutes les cartes graphiques : le sinus de
+// grands nombres est imprécis sur certaines et fait apparaître des carreaux).
+float hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
 // Bruit de valeur : interpolation quintique et grille tournée, pour ne pas
 // laisser voir de carreaux alignés sur les axes.
 float vnoise(vec2 p) {

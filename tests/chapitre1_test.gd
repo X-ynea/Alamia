@@ -20,6 +20,13 @@ func _run() -> void:
 	add_child(title)
 	await get_tree().process_frame
 	_check(title.get_child_count() > 0, "Écran titre affiché")
+	title._show_credits()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var back: Button = title._credits.get_child(0)
+	_check(back.is_visible_in_tree() and back.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y, "Crédits : le bouton Retour est visible")
+	back.pressed.emit()
+	_check(title._menu.visible and not title._credits.visible, "Crédits : retour au menu")
 	title._music.stop()
 	title._music.stream = null
 	title.queue_free()

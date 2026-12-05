@@ -4,7 +4,13 @@ shader_type spatial;
 uniform vec4 stone : source_color = vec4(0.34, 0.35, 0.4, 1.0);
 uniform float snow_amount = 1.0;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Hasard sans sinus (stable sur toutes les cartes graphiques : le sinus de
+// grands nombres est imprécis sur certaines et fait apparaître des carreaux).
+float hash(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
 // Bruit de valeur : interpolation quintique et grille tournée, pour ne pas
 // laisser voir de carreaux alignés sur les axes.
 float vnoise(vec2 p) {

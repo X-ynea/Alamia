@@ -58,7 +58,7 @@ func _draw() -> void:
 		var c: Array = z["sol"]
 		var col := Color(c[0], c[1], c[2]) * 0.8
 		col.a = 0.9
-		var border := Color(1, 0.86, 0.4) if z["id"] == current else Color(0.15, 0.2, 0.3)
+		var border := Color(0.75, 0.3, 0.2) if z["id"] == current else Color(0.3, 0.24, 0.18)
 		var rects: Array = [z["rect"]]
 		rects.append_array(z.get("chemin", []))
 		for q in rects:
@@ -73,11 +73,11 @@ func _draw() -> void:
 		var mid: Vector2 = to_px.call((q[0] + q[2]) * 0.5, (q[1] + q[3]) * 0.5)
 		var label: String = z["nom"]
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		draw_string_outline(font, mid + Vector2(-w * 0.5, 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.05, 0.07, 0.1))
-		draw_string(font, mid + Vector2(-w * 0.5, 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.97, 1.0))
+		draw_string_outline(font, mid + Vector2(-w * 0.5, 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0.93, 0.89, 0.8))
+		draw_string(font, mid + Vector2(-w * 0.5, 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.16, 0.17, 0.26))
 	if shown == 0:
 		draw_string(font, Vector2(MARGIN, size.y * 0.5), "Les lieux apparaissent ici quand l'Âme les découvre.",
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.7, 0.76, 0.85))
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.4, 0.38, 0.34))
 		return
 	var dot: Vector2 = to_px.call(player_pos.x, player_pos.z)
 	draw_circle(dot, 9.0, Color(0.35, 0.7, 1.0, 0.45))

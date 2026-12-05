@@ -19,6 +19,7 @@ var _body: Node3D
 var _acting := false            # petite scène en cours : _process ne touche à rien
 var _moving := false
 var _hop := 0.0
+var _still := 0.0               # depuis combien de temps il est arrêté
 
 
 func _ready() -> void:
@@ -81,6 +82,17 @@ func jump_to(i: int) -> void:
 	_moving = false
 
 
+func is_running() -> bool:
+	return _moving or (_gait > 0.5 and not _acting)
+
+
+func _player_near() -> bool:
+	if target_node == null:
+		return false
+	var d := Vector2(target_node.global_position.x - global_position.x, target_node.global_position.z - global_position.z).length()
+	return d < WAIT_DISTANCE
+
+
 func at_end() -> bool:
 	return index >= path.size() - 1 and not _moving
 
@@ -91,10 +103,8 @@ func _process(delta: float) -> void:
 		return
 	if not active or path.is_empty():
 		return
-	if not _moving and index < path.size() - 1 and target_node:
-		var d := Vector2(target_node.global_position.x - global_position.x, target_node.global_position.z - global_position.z).length()
-		if d < WAIT_DISTANCE:
-			_moving = true
+	if not _moving and index < path.size() - 1 and _player_near():
+		_moving = true
 	if _moving:
 		var goal: Vector3 = path[index + 1]
 		var to := goal - position
@@ -103,7 +113,9 @@ func _process(delta: float) -> void:
 		if to.length() <= step:
 			position = goal
 			index += 1
-			_moving = false
+			# L'Âme est toujours là : il enchaîne sans s'arrêter (pas d'à-coup).
+			_moving = index < path.size() - 1 and _player_near()
+			_still = 0.0
 			arrived.emit(index)
 		else:
 			position += to.normalized() * step
@@ -111,8 +123,9 @@ func _process(delta: float) -> void:
 		moved.emit(position)
 		_animate_run(delta, true)
 	else:
-		# À l'arrêt : il se tourne vers l'Âme et frémit.
-		if target_node:
+		# À l'arrêt : après un instant, il se tourne vers l'Âme et frémit.
+		_still += delta
+		if target_node and _still > 0.6:
 			var look := target_node.global_position - global_position
 			_face(look, delta, 3.0)
 		_animate_run(delta, false)

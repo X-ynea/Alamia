@@ -90,7 +90,15 @@ func _ready() -> void:
 	_credits.add_theme_constant_override("separation", 8)
 	_credits.visible = false
 	box.add_child(_credits)
+	# Le bouton Retour d'abord (toujours visible), puis le texte qui défile.
+	_button(_credits, "Retour", _show_menu, 26, Vector2(0, 56))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 360)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_credits.add_child(scroll)
 	var text := RichTextLabel.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.add_theme_font_size_override("normal_font_size", 20)
@@ -102,8 +110,7 @@ func _ready() -> void:
 			bb += "%s\n" % l
 		bb += "\n"
 	text.text = bb
-	_credits.add_child(text)
-	_button(_credits, "Retour", _show_menu, 26, Vector2(0, 56))
+	scroll.add_child(text)
 	_refresh_slots()
 
 	var stream := load("res://assets/audio/theme_principal.ogg") as AudioStreamOggVorbis
@@ -171,7 +178,7 @@ func _show_slots() -> void:
 func _show_credits() -> void:
 	_menu.visible = false
 	_credits.visible = true
-	_credits.get_child(1).grab_focus()
+	_credits.get_child(0).grab_focus()
 
 
 func _show_menu() -> void:
@@ -180,6 +187,13 @@ func _show_menu() -> void:
 	_menu.visible = true
 	_continue.visible = GameState.has_save()
 	(_continue if _continue.visible else _menu.get_child(1)).grab_focus()
+
+
+## Échap (ou B sur la manette) : retour au menu principal.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not _menu.visible:
+		_show_menu()
+		get_viewport().set_input_as_handled()
 
 
 func _on_slot_play(n: int) -> void:

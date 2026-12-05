@@ -26,19 +26,30 @@ func _ready() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.12, 0.92)
-	style.border_color = Color(0.55, 0.7, 0.9, 0.5)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(28)
-	panel.add_theme_stylebox_override("panel", style)
-	panel.anchor_left = 0.08
-	panel.anchor_right = 0.92
-	panel.anchor_top = 0.08
-	panel.anchor_bottom = 0.92
-	add_child(panel)
+	# Couverture de cuir, et le papier des deux pages par-dessus.
+	var cover := PanelContainer.new()
+	var leather := StyleBoxFlat.new()
+	leather.bg_color = Color(0.3, 0.18, 0.11)
+	leather.border_color = Color(0.18, 0.1, 0.06)
+	leather.set_border_width_all(3)
+	leather.set_corner_radius_all(16)
+	leather.set_content_margin_all(14)
+	leather.shadow_color = Color(0, 0, 0, 0.5)
+	leather.shadow_size = 18
+	cover.add_theme_stylebox_override("panel", leather)
+	cover.anchor_left = 0.06
+	cover.anchor_right = 0.94
+	cover.anchor_top = 0.06
+	cover.anchor_bottom = 0.94
+	add_child(cover)
+	var sheet := Control.new()
+	cover.add_child(sheet)
+	sheet.add_child(_full(CarnetPaper.new()))
+	var panel := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		panel.add_theme_constant_override("margin_" + side, 26)
+	panel.add_theme_constant_override("margin_left", 70)
+	sheet.add_child(_full(panel))
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 14)
@@ -47,30 +58,59 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "Carnet"
 	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
+	title.add_theme_color_override("font_color", INK)
 	vbox.add_child(title)
 
 	# Deux onglets : les mots et inscriptions, puis la carte.
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", 22)
+	_style_tabs(tabs)
 	vbox.add_child(tabs)
 	var cols := HBoxContainer.new()
 	cols.name = "Mots et inscriptions"
-	cols.add_theme_constant_override("separation", 40)
+	cols.add_theme_constant_override("separation", 110)     # la reliure passe entre les deux pages
 	tabs.add_child(cols)
 	map = CarnetMap.new()
 	map.name = "Carte"
 	tabs.add_child(map)
-	_words_text = _column(cols, "Mots", 0.8)
-	_ins_text = _column(cols, "Inscriptions", 1.6)
+	_words_text = _column(cols, "Mots", 1.0)
+	_ins_text = _column(cols, "Inscriptions", 1.0)
 
 	var hint := Label.new()
 	hint.text = "C / Tab : fermer     ← → : changer d'onglet"
 	hint.add_theme_font_size_override("font_size", 18)
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	hint.add_theme_color_override("font_color", Color(INK, 0.5))
 	vbox.add_child(hint)
 	refresh()
+
+
+const INK := Color(0.16, 0.17, 0.26)      # encre
+const HEAD := Color(0.46, 0.22, 0.15)     # titres, à l'encre brune
+
+
+func _full(c: Control) -> Control:
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return c
+
+
+## Onglets en forme de marque-pages de papier.
+func _style_tabs(t: TabContainer) -> void:
+	var on := StyleBoxFlat.new()
+	on.bg_color = Color(0.85, 0.78, 0.64)
+	on.set_corner_radius_all(6)
+	on.set_content_margin_all(8)
+	on.content_margin_left = 16
+	on.content_margin_right = 16
+	var off := on.duplicate() as StyleBoxFlat
+	off.bg_color = Color(0.85, 0.78, 0.64, 0.35)
+	t.add_theme_stylebox_override("tab_selected", on)
+	t.add_theme_stylebox_override("tab_unselected", off)
+	t.add_theme_stylebox_override("tab_hovered", on)
+	t.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	t.add_theme_color_override("font_selected_color", INK)
+	t.add_theme_color_override("font_unselected_color", Color(INK, 0.6))
+	t.add_theme_color_override("font_hovered_color", INK)
 
 
 func _column(parent: Control, heading: String, ratio: float) -> RichTextLabel:
@@ -81,14 +121,14 @@ func _column(parent: Control, heading: String, ratio: float) -> RichTextLabel:
 	var h := Label.new()
 	h.text = heading
 	h.add_theme_font_size_override("font_size", 26)
-	h.add_theme_color_override("font_color", Color(0.65, 0.78, 0.95))
+	h.add_theme_color_override("font_color", HEAD)
 	col.add_child(h)
 	var rt := RichTextLabel.new()
 	rt.bbcode_enabled = true
 	rt.scroll_active = true
 	rt.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rt.add_theme_font_size_override("normal_font_size", 22)
-	rt.add_theme_color_override("default_color", Color(0.9, 0.93, 0.98))
+	rt.add_theme_color_override("default_color", INK)
 	col.add_child(rt)
 	return rt
 
@@ -158,31 +198,31 @@ func refresh() -> void:
 	for word in known_words:
 		w += "%s    %s\n" % [_glyph(word, 64), Inscriptions.word_fr(word)]
 	if not heard.is_empty():
-		w += "\n[color=#a9bcd6]Entendu[/color]\n"
+		w += "\n[color=#7a3a26]Entendu[/color]\n"
 		for h in heard:
-			w += "« %s »\n[color=#8896a8][i]%s[/i][/color]\n" % [h.get("texte", ""), h.get("qui", "")]
-	_words_text.text = w if w != "" else "[i][color=#8896a8]Aucun mot pour l'instant.[/color][/i]"
+			w += "« %s »\n[color=#7a7368][i]%s[/i][/color]\n" % [h.get("texte", ""), h.get("qui", "")]
+	_words_text.text = w if w != "" else "[i][color=#7a7368]Aucun mot pour l'instant.[/color][/i]"
 
 	var t := ""
 	for id in read:
 		var e := Inscriptions.entry(id)
-		t += "[color=#a9bcd6]%s[/color]\n" % e.get("nom", id)
+		t += "[color=#7a3a26]%s[/color]\n" % e.get("nom", id)
 		t += _glyph(str(e.get("glyphes", "")), 56) + "\n"
 		var g := Inscriptions.gloss(str(e.get("glyphes", "")), known_words)
 		if g != "":
-			t += "[color=#9fb0c6]%s[/color]\n" % g
+			t += "[color=#4a5a72]%s[/color]\n" % g
 		if id in heard_tav:
 			var tav := "Tav : « %s »" % e.get("tav", "")
 			if tav_contradicted(id):
-				t += "[s][color=#7d8796]%s[/color][/s]\n" % tav
+				t += "[s][color=#8a8478]%s[/color][/s]\n" % tav
 			else:
-				t += "[color=#b9d4f5]%s[/color]\n" % tav
+				t += "[color=#2f4f86]%s[/color]\n" % tav
 		if real_known(id):
 			t += "« %s »\n" % e.get("vraie", "")
 		if not (id in heard_tav) and not real_known(id):
-			t += "[i][color=#8896a8]Pas encore traduite.[/color][/i]\n"
+			t += "[i][color=#7a7368]Pas encore traduite.[/color][/i]\n"
 		t += "\n"
-	_ins_text.text = t if t != "" else "[i][color=#8896a8]Aucune inscription notée.[/color][/i]"
+	_ins_text.text = t if t != "" else "[i][color=#7a7368]Aucune inscription notée.[/color][/i]"
 
 
 ## Texte brut du carnet (pour les tests).

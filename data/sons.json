@@ -8,8 +8,7 @@
         "res://assets/audio/rivage/glace_craque_3.ogg"
       ],
       "volume_db": -15,
-      "note": "Quand Aël s'écarte des traces du rongeur, à chaque nouvelle fissure : un des trois à tour de rôle, coupé après « duree_max » secondes ; tout s'arrête net quand la glace cède (S1, S15).",
-      "duree_max": 1.1
+      "note": "Quand Aël s'écarte des traces du rongeur : un des trois à tour de rôle, joué en entier ; pas de nouveau craquement tant que le précédent n'est pas fini ; tout s'arrête net quand la glace cède (S1, S15)."
     },
     "glace_cede": {
       "fichiers": [
@@ -37,6 +36,14 @@
       ],
       "volume_db": -10,
       "note": "Petits cris du rongeur guide (S3), un au hasard ; pitch ±10 % pour varier."
+    },
+    "rongeur_pas": {
+      "fichiers": [
+        "res://assets/audio/rivage/rongeur_pas.ogg"
+      ],
+      "volume_db": -14,
+      "boucle": true,
+      "note": "Pas du rongeur dans la neige, pendant qu'il court (son de l'autrice)."
     }
   },
   "epaves": {
@@ -134,8 +141,8 @@
       "fichiers": [
         "res://assets/audio/rivage/enfant_appel.ogg"
       ],
-      "volume_db": -3,
-      "note": "Chuchotement d'enfant « mama ? » (deux fois) : la toute première fois qu'on passe près de la cachette de l'enfant figé (son placé dans le monde, doux)."
+      "volume_db": -20,
+      "note": "Chuchotement d'enfant « mama ? » (une seule fois), la toute première fois qu'on passe près de la cachette de l'enfant figé."
     }
   },
   "flash_ilo": {
@@ -186,7 +193,7 @@
         "res://assets/audio/tav/fredonne_2.ogg",
         "res://assets/audio/tav/fredonne_3.ogg"
       ],
-      "volume_db": -12,
+      "volume_db": -22,
       "hasard_s": [
         180,
         420
@@ -220,6 +227,14 @@
         ],
         "note": "Quand Tav essaie d'attirer Aël (fin Sommeil, quand elle supplie ?)."
       }
+    },
+    "voix_fond": {
+      "fichiers": [
+        "res://assets/audio/tav/chant_sirene.ogg"
+      ],
+      "volume_db": -22,
+      "boucle": true,
+      "note": "Chant de sirène tout bas, sous les répliques de Tav au réveil (idée de l'autrice)."
     }
   },
   "reserve": {
@@ -233,6 +248,15 @@
       "fichiers": [
         "res://assets/audio/reserve/rire_fillette.ogg"
       ]
+    }
+  },
+  "ames": {
+    "murmure": {
+      "fichiers": [
+        "res://assets/audio/rivage/murmure_ames.ogg"
+      ],
+      "volume_db": -8,
+      "note": "Chuchotement quand les glyphes d'un murmure d'âme apparaissent (son de l'autrice)."
     }
   }
 }
