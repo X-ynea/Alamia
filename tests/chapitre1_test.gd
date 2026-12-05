@@ -219,6 +219,18 @@ func _run() -> void:
 	_check("village.enfant_appel" in ch.sfx.played, "« mama ? » la première fois près de la cachette")
 	_check(GameState.flags.get("cinq_echos_vu", false), "Les cinq échos : Tav a réagi")
 
+	print("[test] Murmure d'une âme…")
+	var mur := Murmure.new()
+	ch.world.add_child(mur)
+	mur.setup(ch, {"id": "test", "pos": [ch.player.global_position.x + 1.0, ch.player.global_position.z]})
+	mur.glyphs = "la nur Ea"
+	for k in 3:
+		await get_tree().physics_frame
+	_check(mur.heard == 1, "Près d'une statue, un murmure de glyphes")
+	await get_tree().process_frame
+	_check(mur.get_child_count() == 3, "Trois glyphes qui flottent")
+	mur.queue_free()
+
 	print("[test] Eau et maison du Gardien…")
 	_check(not ch.is_walkable(Vector3(-60, 0, 0)), "On ne marche pas sur l'eau")
 	_check(ch.is_walkable(Vector3(-30, 0, 20)), "Seuil de la maison praticable")

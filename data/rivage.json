@@ -25,6 +25,10 @@
     "degats": { "boule": 1, "griffes": 2 },
     "invincible_s": 1.4
   },
+  "murmures": {
+    "_aide": "Murmures des âmes : près de ces points, un chuchotement et des glyphes qui flottent puis s'effacent (jamais traduits). « id » renvoie à data/textes.json → murmures. Placés au fur et à mesure que les lieux sont construits.",
+    "liste": []
+  },
   "dangers": [],
   "echos": {
     "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. « cache » : la statue est invisible tant que l'Âme n'est pas entrée dans cette sous-zone ; de plus près que « portee_murmure » mètres, on entend son murmure et un halo pulse à sa place. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",

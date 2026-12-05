@@ -65,6 +65,10 @@ func _ready() -> void:
 	epaves.setup(self, banquise.rongeur)
 	if epaves.echo_statue:
 		echos[epaves.echo_statue.id] = epaves.echo_statue
+	for d in Textes.rivage().get("murmures", {}).get("liste", []):
+		var m := Murmure.new()
+		world.add_child(m)
+		m.setup(self, d)
 	for d in Textes.rivage().get("echos", {}).get("liste", []):
 		var statue := EchoStatue.new()
 		world.add_child(statue)

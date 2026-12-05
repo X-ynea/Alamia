@@ -31,6 +31,14 @@
     "enfant": { "qui": "Un enfant, caché derrière des filets", "texte": "Maman nous a dit de pas regarder le monsieur.", "murmure": "Maman… pas… regarder…", "murmure_qui": "Une petite voix", "carnet": "pas regarder", "carnet_qui": "un enfant, derrière les filets" },
     "rameuse": { "qui": "Une femme, une rame à la main", "texte": "Pour une fois, c'est moi qui choisis." }
   },
+  "murmures": {
+    "_aide": "Murmures des âmes (jamais traduits) : « glyphes » = le texte à taper avec la police Originel, comme pour les inscriptions. « fr » sert seulement de mémoire. Vides tant que la transcription n'est pas faite.",
+    "M1": { "fr": "Elle nous regarde.", "glyphes": "" },
+    "M2": { "fr": "Il fait si froid.", "glyphes": "" },
+    "M3": { "fr": "Nous voulions seulement choisir.", "glyphes": "" },
+    "M4": { "fr": "Ne la réveille pas.", "glyphes": "" },
+    "M5": { "fr": "Elle a faim.", "glyphes": "" }
+  },
   "tav": {
     "reveil": [
       "… Tu m'entends ?",
