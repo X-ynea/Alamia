@@ -44,6 +44,7 @@ Modèles Meshy de l'autrice, texture de couleur seule, refroidie pour la maison 
 
 | Fichier | Objet | Taille (L × P × H) |
 |---|---|---|
+| pupitre | pupitre en bois avec le registre ouvert dessus (le livre fait partie du modèle) | 0,85 × 0,8 × 1,2 m |
 | lit | lit simple en bois, drap et couverture | 1,3 × 1,9 × 0,9 m |
 | bibliotheque | grande bibliothèque ferrée, pleine de registres | 1,2 × 0,6 × 2 m |
 | caisse_livres | petite bibliothèque basse, livres tombés devant | 1,3 × 1,4 × 0,9 m |
