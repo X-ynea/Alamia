@@ -13,13 +13,14 @@ var _refreshing := false
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	anchor_left = 0.12
-	anchor_right = 0.88
-	anchor_top = 0.08
-	anchor_bottom = 0.92
+	# Grand panneau au centre de l'écran (ancres + marges à zéro).
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	set_anchor_and_offset(SIDE_LEFT, 0.08, 0.0)
+	set_anchor_and_offset(SIDE_RIGHT, 0.92, 0.0)
+	set_anchor_and_offset(SIDE_TOP, 0.06, 0.0)
+	set_anchor_and_offset(SIDE_BOTTOM, 0.94, 0.0)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.09, 0.14, 0.96)
+	style.bg_color = Color(0.07, 0.09, 0.14, 1.0)
 	style.border_color = Color(0.5, 0.65, 0.85, 0.5)
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(8)
@@ -57,6 +58,7 @@ func _page(title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = title
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 10)
