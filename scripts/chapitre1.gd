@@ -6,7 +6,7 @@ extends Node3D
 
 const TAV_VOICE := Color(0.7, 0.85, 1.0)
 const MUSIC_DB := -6.0
-const WIND_DB := -12.0
+const WIND_DB := -21.0
 const SEA_Y := -1.0              # niveau de la mer : le Rivage la domine d'une petite falaise
 
 var env: Environment

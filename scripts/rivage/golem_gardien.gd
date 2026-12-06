@@ -142,6 +142,13 @@ func _build_body() -> void:
 		_spikes.append(m)
 
 
+var _skel: Skeleton3D
+var _bones := {}                  # nom → [index, rotation de repos]
+var chasing := false
+const CHASE_SEE := 7.0            # il repère l'Âme à cette distance…
+const CHASE_LOSE := 12.0          # … et la lâche au-delà
+const CHASE_SPEED := 1.7          # plus lent que l'Âme (4,5 m/s) : on peut fuir
+const CHASE_LEASH := 13.0         # il ne s'éloigne pas trop de sa maison
 var _anim: AnimationPlayer
 var _anim_name := ""
 var _scream_cd := 4.0
@@ -151,6 +158,14 @@ var _scream_cd := 4.0
 ## première image de son cri (il crie quand l'Âme approche, ou en mangeant).
 func _setup_monster(m: Node3D) -> void:
 	# Le fichier fait déjà 6 m (racine à 0,024 : armature Mixamo en centimètres).
+	var sks := m.find_children("*", "Skeleton3D", true, false)
+	if not sks.is_empty():
+		_skel = sks[0]
+		for bn in ["Hips", "LeftUpLeg", "LeftLeg", "RightUpLeg", "RightLeg", "LeftArm", "RightArm",
+				"LeftForeArm", "RightForeArm", "Spine", "Spine01", "Head"]:
+			var i := _skel.find_bone(bn)
+			if i >= 0:
+				_bones[bn] = [i, _skel.get_bone_rest(i).basis.get_rotation_quaternion()]
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty():
 		_anim = aps[0]
@@ -277,10 +292,22 @@ func _process(delta: float) -> void:
 
 
 func _walk(delta: float) -> void:
+	# Poursuite : il repère l'Âme de près et la suit, lentement.
+	var p: Vector3 = ch.player.global_position
+	var dp := Vector2(p.x - position.x, p.z - position.z).length()
+	var in_zone: bool = ch.zone_id in ZONES and not ch.busy
+	if not chasing and in_zone and dp < CHASE_SEE and _food.is_empty():
+		chasing = true
+		scream()
+	elif chasing and (not in_zone or dp > CHASE_LOSE or position.distance_to(home) > CHASE_LEASH):
+		chasing = false
+		_pick_target()
+	if chasing:
+		_target = Vector3(p.x, position.y, p.z)
 	var to := _target - position
 	to.y = 0.0
 	var reach := 1.6 if not _food.is_empty() else 0.4
-	if to.length() < reach:
+	if to.length() < reach and not chasing:
 		if not _food.is_empty():
 			eating = true
 			_eat_timer = 4.0
@@ -288,41 +315,56 @@ func _walk(delta: float) -> void:
 			return
 		_pick_target()
 		return
-	var step := minf(speed * delta, to.length())
-	position += to.normalized() * step
-	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), delta * 1.2)
-	# Pas lourds : il tangue d'un pied sur l'autre.
-	_step += delta * speed * 2.2
-	_body.rotation.z = sin(_step) * 0.05
-	_body.position.y = absf(sin(_step)) * 0.08
+	var v := CHASE_SPEED if chasing else speed
+	var step := minf(v * delta, maxf(to.length() - (body_radius * 0.6 if chasing else 0.0), 0.0))
+	if step > 0.0:
+		position += to.normalized() * step
+	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), delta * (2.5 if chasing else 1.2))
+	# Pas lourds : jambes et bras animés sur son squelette.
+	_step += delta * v * 2.4
+	_pose_walk(_step, 1.0)
 	_walked += step
-	if _walked > 0.9:
+	if _walked > 1.1:
 		_walked = 0.0
 		_drop_trail()
 
 
+## Marche faite en code sur le squelette (le modèle n'a qu'un cri) :
+## cuisses et bras qui balancent, genoux qui plient, buste qui tangue.
+func _pose_walk(phase: float, amount: float) -> void:
+	if _skel == null or (_anim and _anim.is_playing()):
+		_body.rotation.z = sin(phase) * 0.05 * amount
+		_body.position.y = absf(sin(phase)) * 0.08 * amount
+		return
+	var s := sin(phase) * amount
+	var c := cos(phase) * amount
+	_bone("LeftUpLeg", Vector3.RIGHT, -0.45 * s)
+	_bone("RightUpLeg", Vector3.RIGHT, 0.45 * s)
+	_bone("LeftLeg", Vector3.RIGHT, 0.55 * maxf(0.0, c))
+	_bone("RightLeg", Vector3.RIGHT, 0.55 * maxf(0.0, -c))
+	_bone("LeftArm", Vector3.RIGHT, 0.3 * s)
+	_bone("RightArm", Vector3.RIGHT, -0.3 * s)
+	_bone("LeftForeArm", Vector3.RIGHT, -0.2 - 0.1 * s)
+	_bone("RightForeArm", Vector3.RIGHT, -0.2 + 0.1 * s)
+	_bone("Spine", Vector3.UP, 0.08 * s)
+	_bone("Hips", Vector3.FORWARD, 0.04 * s)
+	_body.position.y = absf(s) * 0.06
+
+
+func _bone(bone_name: String, axis: Vector3, angle: float) -> void:
+	if not _bones.has(bone_name):
+		return
+	var b: Array = _bones[bone_name]
+	_skel.set_bone_pose_rotation(b[0], b[1] * Quaternion(axis, angle))
+
+
+## Un pic s'use (rien ne tombe : on ne voit que sa faim grandir) ; trop de
+## pics usés, et il part manger de la glace.
 func _shed() -> void:
-	var visible_spikes := _spikes.filter(func(s): return s.visible)
+	var visible_spikes := _spikes.filter(func(sp): return sp.visible)
 	if visible_spikes.is_empty():
 		return
-	var s: Node3D = visible_spikes[_rng.randi() % visible_spikes.size()]
-	s.visible = false
-	# Le pic tombe et se brise au sol.
-	var shard := s.duplicate() as Node3D
-	shard.visible = true
-	if shard is GeometryInstance3D:
-		(shard as GeometryInstance3D).transparency = 0.0
-	get_parent().add_child(shard)
-	shard.global_transform = s.global_transform
-	var land := Vector3(shard.global_position.x + _rng.randf_range(-1, 1), 0.3, shard.global_position.z + _rng.randf_range(-1, 1))
-	var tw := create_tween()
-	tw.tween_property(shard, "global_position", land, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.parallel().tween_property(shard, "rotation:x", 1.4, 0.7)
-	tw.tween_interval(6.0)
-	tw.tween_property(shard, "scale", shard.scale * 0.01, 1.5)
-	tw.tween_callback(shard.queue_free)
-	if ch.sfx and _near_player(10.0):
-		ch.sfx.play("banquise.glace_craque", -1, false, 0.1, -4.0)
+	(visible_spikes[_rng.randi() % visible_spikes.size()] as Node3D).visible = false
 
 
 func _nearest_food() -> Dictionary:
@@ -369,21 +411,29 @@ func regrow() -> void:
 			k += 1
 
 
+var _foot := 1.0
+var _print_mat: ShaderMaterial
+
+
+## Une empreinte de givre à chaque pas, à gauche puis à droite.
 func _drop_trail() -> void:
+	if _print_mat == null:
+		_print_mat = ShaderMaterial.new()
+		_print_mat.shader = load("res://shaders/givre_pas.gdshader")
+	_foot = -_foot
 	var q := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = _rng.randf_range(0.7, 1.0)
-	disc.bottom_radius = disc.top_radius
-	disc.height = 0.02
-	disc.radial_segments = 9
-	q.mesh = disc
-	q.material_override = _trail_mat.duplicate()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.1, 1.4)
+	q.mesh = quad
+	q.material_override = _print_mat
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_parent().add_child(q)
-	q.global_position = Vector3(global_position.x, 0.125, global_position.z)
-	q.rotation.y = _rng.randf() * TAU
+	var side := global_transform.basis.x.normalized() * 0.75 * _foot
+	q.global_position = Vector3(global_position.x + side.x, 0.118, global_position.z + side.z)
+	q.rotation = Vector3(-PI / 2.0, rotation.y + _rng.randf_range(-0.2, 0.2), 0)
+	q.set_instance_shader_parameter("amount", 1.0)
 	_trail.append({"node": q, "age": 0.0})
-	if _trail.size() > 40:
+	if _trail.size() > 30:
 		_trail.pop_front()["node"].queue_free()
 
 
@@ -391,8 +441,8 @@ func _fade_trail(delta: float) -> void:
 	for i in range(_trail.size() - 1, -1, -1):
 		var e: Dictionary = _trail[i]
 		e["age"] += delta
-		var a := clampf(1.0 - (float(e["age"]) - 20.0) / 10.0, 0.0, 1.0)
-		(e["node"].material_override as StandardMaterial3D).albedo_color.a = 0.55 * a
+		var a := clampf(1.0 - (float(e["age"]) - 14.0) / 8.0, 0.0, 1.0)
+		(e["node"] as GeometryInstance3D).set_instance_shader_parameter("amount", a)
 		if a <= 0.0:
 			e["node"].queue_free()
 			_trail.remove_at(i)

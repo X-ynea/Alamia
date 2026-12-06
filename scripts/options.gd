@@ -27,6 +27,9 @@ const ACTIONS := [
 ]
 
 const BUSES := ["Musique", "Effets", "Voix"]
+## Niveau de base de chaque catégorie (le curseur à 100 % donne ce niveau) :
+## l'autrice trouvait tous les sons trop forts.
+const BASE_DB := {"Master": -4.0, "Musique": -5.0, "Effets": -6.0, "Voix": -2.0}
 
 var data := {
 	"preset": "haute",
@@ -133,7 +136,7 @@ func _bus_volume(bus: String, linear) -> void:
 	if i < 0:
 		return
 	var v := clampf(float(linear), 0.0, 1.0)
-	AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+	AudioServer.set_bus_volume_db(i, float(BASE_DB.get(bus, 0.0)) + linear_to_db(maxf(v, 0.0001)))
 	AudioServer.set_bus_mute(i, v <= 0.001)
 
 

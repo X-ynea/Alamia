@@ -70,7 +70,25 @@ static func clean_statue(n: Node3D) -> Node3D:
 			mi.visible = false
 		elif "cristal" in nm:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			_tint_ice(mi)
 	return n
+
+
+## Teinte bleu glace (comme les blocs de glace) sur une statue.
+static func _tint_ice(mi: MeshInstance3D) -> void:
+	if mi.mesh == null:
+		return
+	for k in mi.mesh.get_surface_count():
+		var m: Material = mi.get_active_material(k)
+		if m is BaseMaterial3D:
+			var m2 := m.duplicate() as BaseMaterial3D
+			m2.albedo_color = Color(0.58, 0.78, 1.0)
+			m2.emission_enabled = true
+			m2.emission = Color(0.18, 0.32, 0.55)
+			m2.emission_energy_multiplier = 0.35
+			m2.roughness = 0.35
+			mi.set_surface_override_material(k, m2)
 
 
 ## Distances d'affichage (depuis la caméra, qui est à ~25 m de l'Âme).

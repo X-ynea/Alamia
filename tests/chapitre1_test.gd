@@ -42,7 +42,7 @@ func _run() -> void:
 	Options.reset_keys()
 	_check("E" in Options.describe("interact"), "Touches par défaut")
 	Options.set_value("volume_musique", 0.5)
-	_check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musique")) - linear_to_db(0.5)) < 0.01, "Volume de la musique")
+	_check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musique")) - (Options.BASE_DB["Musique"] + linear_to_db(0.5))) < 0.01, "Volume de la musique")
 	Options.set_value("volume_musique", 1.0)
 	_check(FileAccess.file_exists(Options.PATH), "Options sauvegardées")
 	title._options.closed.emit()
