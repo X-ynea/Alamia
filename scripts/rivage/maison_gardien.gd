@@ -75,6 +75,18 @@ func _build_walls(r: Array) -> void:
 				var p := Models.spawn(self, "maison/mur_fenetre.glb", pos, sd[4])
 				if p:
 					p.scale = Vector3(w / 2.0, 2.3, 1.0)
+	# Soubassement en pierre tout autour, à l'extérieur des murs.
+	var stone := Decor.flat(Color(0.46, 0.47, 0.5), 0.95)
+	var x0: float = r[0]
+	var x1: float = r[2]
+	var z0: float = r[1]
+	var z1: float = r[3]
+	for b in [[Vector3((x0 + x1) * 0.5, 0.0, z0 - 0.28), Vector3(x1 - x0 + 1.1, 0.5, 0.45)],
+			[Vector3((x0 + x1) * 0.5, 0.0, z1 + 0.28), Vector3(x1 - x0 + 1.1, 0.5, 0.45)],
+			[Vector3(x0 - 0.28, 0.0, (z0 + z1) * 0.5), Vector3(0.45, 0.5, z1 - z0 + 0.2)],
+			[Vector3(x1 + 0.28, 0.0, (z0 + door_z - door_w * 0.5) * 0.5), Vector3(0.45, 0.5, door_z - door_w * 0.5 - z0)],
+			[Vector3(x1 + 0.28, 0.0, (z1 + door_z + door_w * 0.5) * 0.5), Vector3(0.45, 0.5, z1 - door_z - door_w * 0.5)]]:
+		Decor.mesh(self, Decor.box_mesh(b[1]), b[0] + Vector3(0, b[1].y * 0.5 - 0.05, 0), stone)
 	# Linteau au-dessus de la porte, et la porte restée grande ouverte, rabattue
 	# contre le mur extérieur : le Gardien est sorti en hâte.
 	var lin := Models.spawn(self, "maison/mur_fenetre.glb", Vector3(r[2], 2.5, door_z), PI / 2.0)

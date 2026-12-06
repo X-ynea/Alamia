@@ -978,7 +978,7 @@ func _first_help(key: String, delay := 0.0) -> void:
 
 # ---------------------------------------------------------------- Échec
 
-## Un danger touche l'Âme : elle perd des flammes (« boule », « griffes »…).
+## Un danger touche l'Âme : l'Âme perd des flammes (« boule », « griffes »…).
 ## Renvoie vrai si le coup a porté. À 0 flamme, c'est l'échec.
 func hurt(kind: String, from := Vector3.INF) -> bool:
 	if busy or _invincible > 0.0 or not player.can_move:
@@ -997,7 +997,7 @@ func hurt(kind: String, from := Vector3.INF) -> bool:
 
 ## Aël échoue : Tav hurle sa déception, fondu au blanc, retour au début
 ## de la sous-zone.
-## `kind` : « mort » (l'Âme s'effondre) ou « chute » (elle tombe dans l'eau).
+## `kind` : « mort » (l'Âme s'effondre) ou « chute » (dans l'eau).
 func fail(kind := "mort") -> void:
 	if busy:
 		return

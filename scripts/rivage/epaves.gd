@@ -58,7 +58,7 @@ func _v(p: Array) -> Vector3:
 	return Vector3(p[0], 0.0, p[1])
 
 
-## Ce que le bloc peut sentir : l'Âme (si elle est là) et les boules qui roulent.
+## Ce que le bloc peut sentir : l'Âme (si l'Âme est là) et les boules qui roulent.
 func _bloc_targets() -> Array:
 	var list: Array = []
 	if _player_here():
@@ -69,7 +69,7 @@ func _bloc_targets() -> Array:
 	return list
 
 
-## Ce que les boules poursuivent : l'Âme, quand elle est dans le cimetière.
+## Ce que les boules poursuivent : l'Âme, dans le cimetière.
 func _boule_target() -> Variant:
 	return ch.player.global_position if _player_here() else null
 
@@ -170,7 +170,7 @@ func _after_hit() -> void:
 
 
 ## Une fois la banquise traversée, le rongeur suit l'Âme à quelques pas,
-## en marchant dans ses traces (il passe donc par où elle est passée).
+## en marchant dans ses traces (il passe donc par le même chemin).
 func _follow(delta: float) -> void:
 	if rongeur == null or not GameState.flags.get("banquise_finie", false):
 		return

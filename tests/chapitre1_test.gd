@@ -317,13 +317,13 @@ func _run() -> void:
 		waited += 1
 		ch.player.global_position = Vector3(gp.x + golem.body_radius + 0.6, 0.1, gp.z)
 		await get_tree().physics_frame
-	_check(ch.failures == gf + 1, "Gelée tout à fait plusieurs fois : l'Âme s'éteint")
+	_check(ch.failures == gf + 1, "Gel complet plusieurs fois : l'Âme s'éteint")
 	await _wait_idle()
 	gf = ch.failures
 	ch.player.global_position = Vector3(gp.x + 0.5, 0.1, gp.z)
 	for k in 5:
 		await get_tree().physics_frame
-	_check(ch.failures == gf + 1, "S'il la touche, elle gèle aussitôt")
+	_check(ch.failures == gf + 1, "S'il touche l'Âme : gel immédiat")
 	await _wait_idle()
 	golem.set_physics_process(false)
 	golem.freeze = 0.0
@@ -339,6 +339,12 @@ func _run() -> void:
 	for k in 5:
 		await get_tree().process_frame
 	_check(golem.spikes_left() == 14 and not golem.eating, "Il mange un bloc de glace : ses pics repoussent")
+	golem.chasing = true
+	var lure_food: Dictionary = golem._foods[1]
+	lure_food["node"].visible = true
+	golem.lure(lure_food)
+	_check(not golem.chasing and golem._food == lure_food, "Faire craquer la glace détourne le Gardien")
+	golem._food = {}
 	# Retour dans la maison (la suite des tests y sauvegarde la partie).
 	ch.player.global_position = Vector3(-31.5, 0.1, 20.0)
 	for k in 3:

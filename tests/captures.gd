@@ -49,7 +49,7 @@ func _run() -> void:
 		ch.player.global_position = Vector3(t.x, 0.1, t.z)
 		await _wait(1.2)
 	await _shot("2-rongeur")
-	# L'Âme s'écarte des traces en marchant : les fissures restent derrière elle.
+	# L'Âme s'écarte des traces en marchant : les fissures restent derrière.
 	var off: Vector3 = ch.player.global_position + Vector3(3.5, 0, 0)
 	for k in 4:
 		ch.player.global_position = off + Vector3(0.0, 0, -1.3 * k)

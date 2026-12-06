@@ -1,8 +1,8 @@
 class_name BouleNeige
 extends Node3D
 ## Boule de neige (A3) : elle roule d'un point à un autre en grossissant,
-## puis s'effrite et se reforme au départ. Elle écrase l'Âme si elle la touche.
-## Quand l'Âme est proche, elle dévie lentement vers elle (elle la « sent »),
+## puis s'effrite et se reforme au départ. Elle écrase l'Âme au contact.
+## Quand l'Âme est proche, elle dévie lentement vers l'Âme (elle « sent » sa présence),
 ## mais elle ne peut pas tourner vite : on l'esquive en changeant de côté.
 
 var from := Vector3.ZERO

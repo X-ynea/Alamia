@@ -181,7 +181,7 @@ func _on_rongeur_moved(pos: Vector3) -> void:
 var _wait_call := 0.0
 
 
-## Le rongeur attend l'Âme : si elle tarde, il pousse un petit cri et fait un bond.
+## Le rongeur attend l'Âme : si l'Âme tarde, il pousse un petit cri et fait un bond.
 func _process(delta: float) -> void:
 	if ch == null or rongeur == null or not rongeur.active or rongeur.at_end() or ch.busy or not ch.player.can_move:
 		_wait_call = 0.0

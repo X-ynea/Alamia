@@ -1,6 +1,6 @@
 class_name Rongeur
 extends Node3D
-## Le rongeur gris (A10). Il guide l'Âme : il attend qu'elle approche, puis
+## Le rongeur gris (A10). Il guide l'Âme : il attend que l'Âme approche, puis
 ## file jusqu'au point suivant de son chemin en laissant des traces.
 
 signal moved(pos: Vector3)      # à chaque pas (pour poser les traces)

@@ -3,10 +3,10 @@ extends Node3D
 ## A4 : l'âme du Gardien de la Vertu, corrompue par Tav après la Léthargie.
 ## Un grand golem de glace (environ 6 m), couvert de pics. Il erre lentement
 ## autour de la maison du Gardien en laissant une traînée de glace.
-## - À moins de « aura » mètres (2 m), l'Âme gèle peu à peu : elle ralentit, le
-##   givre gagne l'écran ; plus elle est près, plus ça va vite. Gelée tout à
-##   fait : elle perd des flammes (« gel » dans rivage.json → vie → degats).
-## - S'il touche une créature, elle gèle aussitôt (l'Âme : échec ; le rongeur :
+## - À moins de « aura » mètres (2 m), l'Âme gèle peu à peu : ses pas ralentissent,
+##   le givre gagne l'écran ; plus l'Âme est près, plus ça va vite. Au gel complet,
+##   l'Âme perd des flammes (« gel » dans rivage.json → vie → degats).
+## - S'il touche une créature, la créature gèle aussitôt (l'Âme : échec ; le rongeur :
 ##   figé un moment).
 ## - Il n'attaque pas : il vagabonde, et de temps en temps un pic se détache.
 ##   Quand il lui en manque trop, il va manger un bloc de glace pour les
@@ -60,7 +60,16 @@ func setup(chapter: Node, d: Dictionary) -> void:
 		var n := Models.spawn(get_parent(), "glace/bloc_glace_1.glb", fp, _rng.randf() * TAU, 0.75)
 		if n == null:
 			n = Decor.chunk(get_parent(), fp, 0.8, _ice_mat, _rng)
-		_foods.append({"node": n, "pos": fp, "ready_at": 0.0})
+		var f := {"node": n, "pos": fp, "ready_at": 0.0}
+		_foods.append(f)
+		# Le joueur peut faire craquer le bloc : le bruit attire le Gardien,
+		# qui vient le manger au lieu de poursuivre l'Âme.
+		var it := Interactable.new()
+		it.id = "glace_appat"
+		it.prompt = "Faire craquer la glace"
+		it.position = Vector3(0, 0.8, 0)
+		n.add_child(it)
+		it.activated.connect(func(_x): lure(f))
 	_pick_target()
 	_build_frost_overlay()
 
@@ -146,7 +155,7 @@ var _skel: Skeleton3D
 var _bones := {}                  # nom → [index, rotation de repos]
 var chasing := false
 const CHASE_SEE := 7.0            # il repère l'Âme à cette distance…
-const CHASE_LOSE := 12.0          # … et la lâche au-delà
+const CHASE_LOSE := 12.0          # … et abandonne au-delà
 const CHASE_SPEED := 1.7          # plus lent que l'Âme (4,5 m/s) : on peut fuir
 const CHASE_LEASH := 13.0         # il ne s'éloigne pas trop de sa maison
 var _anim: AnimationPlayer
@@ -358,6 +367,20 @@ func _bone(bone_name: String, axis: Vector3, angle: float) -> void:
 	_skel.set_bone_pose_rotation(b[0], b[1] * Quaternion(axis, angle))
 
 
+## Attirer le Gardien vers un bloc de glace : il lâche la poursuite et vient manger.
+func lure(f: Dictionary) -> void:
+	if not f["node"].visible or eating:
+		return
+	chasing = false
+	_food = f
+	_target = f["pos"]
+	scream()
+	if ch.sfx:
+		ch.sfx.play("banquise.glace_craque", -1, false, 0.1, 2.0)
+	if ch.has_method("notify_learned") and not GameState.flags.get("aide_golem_appat", false):
+		GameState.flags["aide_golem_appat"] = true
+
+
 ## Un pic s'use (rien ne tombe : on ne voit que sa faim grandir) ; trop de
 ## pics usés, et il part manger de la glace.
 func _shed() -> void:
@@ -463,7 +486,7 @@ func _physics_process(delta: float) -> void:
 	var p: Vector3 = ch.player.global_position
 	var d := Vector2(p.x - position.x, p.z - position.z).length() - body_radius
 	if active and d < 0.0:
-		# Il touche l'Âme : elle gèle aussitôt.
+		# Il touche l'Âme : gel immédiat.
 		freeze = 1.0
 		_apply_freeze()
 		ch.hurt("gardien", global_position)
