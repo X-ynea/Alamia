@@ -53,9 +53,9 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- Onglets
 
-func _page(name: String) -> VBoxContainer:
+func _page(title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
-	scroll.name = name
+	scroll.name = title
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -161,11 +161,11 @@ func _keys_tab() -> Control:
 	for a in Options.ACTIONS:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 16)
-		var name := Label.new()
-		name.text = a[1]
-		name.custom_minimum_size = Vector2(220, 0)
-		name.add_theme_font_size_override("font_size", 20)
-		h.add_child(name)
+		var lbl := Label.new()
+		lbl.text = a[1]
+		lbl.custom_minimum_size = Vector2(220, 0)
+		lbl.add_theme_font_size_override("font_size", 20)
+		h.add_child(lbl)
 		var keys := Label.new()
 		keys.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		keys.add_theme_font_size_override("font_size", 20)

@@ -71,12 +71,12 @@ func set_value(key: String, value) -> void:
 	apply_all()
 
 
-func set_preset(name: String) -> void:
-	if not PRESETS.has(name):
+func set_preset(preset: String) -> void:
+	if not PRESETS.has(preset):
 		return
-	for k in PRESETS[name]:
-		data[k] = PRESETS[name][k]
-	data["preset"] = name
+	for k in PRESETS[preset]:
+		data[k] = PRESETS[preset][k]
+	data["preset"] = preset
 	save()
 	apply_all()
 
@@ -101,7 +101,7 @@ func apply_all() -> void:
 		_:
 			vp.msaa_3d = Viewport.MSAA_4X
 			vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-	var q := [RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
+	var q: RenderingServer.ShadowQuality = [RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
 			RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][clampi(int(data["ombres"]) - 1, 0, 2)]
 	RenderingServer.directional_soft_shadow_filter_set_quality(q)
 	RenderingServer.positional_soft_shadow_filter_set_quality(q)
@@ -138,12 +138,12 @@ func _bus_volume(bus: String, linear) -> void:
 
 
 static func _make_buses() -> void:
-	for name in BUSES:
-		if AudioServer.get_bus_index(name) >= 0:
+	for bus in BUSES:
+		if AudioServer.get_bus_index(bus) >= 0:
 			continue
 		var i := AudioServer.bus_count
 		AudioServer.add_bus(i)
-		AudioServer.set_bus_name(i, name)
+		AudioServer.set_bus_name(i, bus)
 		AudioServer.set_bus_send(i, "Master")
 
 
