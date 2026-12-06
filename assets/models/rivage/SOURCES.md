@@ -14,7 +14,7 @@ Origine au centre de la base, posé au sol (y = 0), mesures en mètres. Textures
 
 ## Statues (statues/)
 
-La statue de l'autrice, posée dans Blender puis figée en maillage statique (sans squelette : les corps figés ne bougent jamais). Teinte bleutée de la glace. Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »), pour qu'on lise tout de suite que ce sont des statues de glace. Face vers −Z dans Godot.
+La statue de l'autrice, posée dans Blender puis figée en maillage statique (sans squelette : les corps figés ne bougent jamais). Teinte bleutée de la glace. Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »), pour qu'on lise tout de suite que ce sont des statues de glace. Face vers +Z dans Godot.
 
 | Fichier | Pose | Hauteur |
 |---|---|---|
