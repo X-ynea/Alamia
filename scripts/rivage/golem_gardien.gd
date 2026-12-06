@@ -39,6 +39,8 @@ var _step := 0.0
 var _rng := RandomNumberGenerator.new()
 var _frost: ColorRect
 var _rongeur_frozen := 0.0
+var _core_light: OmniLight3D
+var _prisoner: Node3D              # le Gardien pris dans la glace (modèle)
 
 
 func setup(chapter: Node, d: Dictionary) -> void:
@@ -88,6 +90,24 @@ func _build_body() -> void:
 
 	_body = Node3D.new()
 	add_child(_body)
+	var l := OmniLight3D.new()
+	l.light_color = Color(0.55, 0.75, 1.0)
+	l.light_energy = 0.8
+	l.omni_range = 5.0
+	l.position = Vector3(0, 3.5, 1.5)
+	add_child(l)
+	_core_light = l
+	# Le modèle (assemblé par la session scénario avec la statue de l'autrice
+	# prise dans le torse) ; sinon, le golem en code ci-dessous.
+	var model := Models.spawn(_body, "personnages/golem_gardien.glb", Vector3.ZERO)
+	if model:
+		for k in range(1, 15):
+			var p := model.find_child("pic_%d" % k, true, false) as Node3D
+			if p:
+				p.set_meta("base_scale", p.scale)
+				_spikes.append(p)
+		_prisoner = model.find_child("gardien_prisonnier", true, false) as Node3D
+		return
 	# Jambes, bassin, torse massif, épaules, tête enfoncée, bras qui pendent.
 	_chunk(Vector3(-0.75, 0.75, 0), Vector3(1.0, 1.6, 1.0), dark, 11)
 	_chunk(Vector3(0.75, 0.75, 0), Vector3(1.0, 1.6, 1.0), dark, 12)
@@ -121,13 +141,8 @@ func _build_body() -> void:
 		pivot.rotation = Vector3(s[3], 0, -s[4])
 		_body.add_child(pivot)
 		var m := Decor.mesh(pivot, cone, Vector3(0, cone.height * 0.45, 0), spike_mat)
+		m.set_meta("base_scale", Vector3.ONE)
 		_spikes.append(m)
-	var l := OmniLight3D.new()
-	l.light_color = Color(0.55, 0.75, 1.0)
-	l.light_energy = 0.8
-	l.omni_range = 5.0
-	l.position = Vector3(0, 3.5, 1.5)
-	add_child(l)
 
 
 func _chunk(pos: Vector3, size: Vector3, mat: Material, seed: int) -> MeshInstance3D:
@@ -190,6 +205,8 @@ func _process(delta: float) -> void:
 	# Respiration lente, lueur des yeux.
 	_body.scale = Vector3(1.0, 1.0 + sin(t * 0.9) * 0.012, 1.0)
 	_ice_mat.emission_energy_multiplier = 0.25 + 0.1 * sin(t * 1.3)
+	# Quand il mange, le Gardien prisonnier luit plus fort dans la glace.
+	_core_light.light_energy = move_toward(_core_light.light_energy, 2.2 if eating else 0.8, delta * 1.5)
 	for f in _foods:
 		if not f["node"].visible and t >= float(f["ready_at"]):
 			f["node"].visible = true
@@ -228,12 +245,11 @@ func _shed() -> void:
 	var visible_spikes := _spikes.filter(func(s): return s.visible)
 	if visible_spikes.is_empty():
 		return
-	var s: MeshInstance3D = visible_spikes[_rng.randi() % visible_spikes.size()]
+	var s: Node3D = visible_spikes[_rng.randi() % visible_spikes.size()]
 	s.visible = false
 	# Le pic tombe et se brise au sol.
-	var shard := MeshInstance3D.new()
-	shard.mesh = s.mesh
-	shard.material_override = s.material_override
+	var shard := s.duplicate() as Node3D
+	shard.visible = true
 	get_parent().add_child(shard)
 	shard.global_transform = s.global_transform
 	var land := Vector3(shard.global_position.x + _rng.randf_range(-1, 1), 0.3, shard.global_position.z + _rng.randf_range(-1, 1))
@@ -241,7 +257,7 @@ func _shed() -> void:
 	tw.tween_property(shard, "global_position", land, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(shard, "rotation:x", 1.4, 0.7)
 	tw.tween_interval(6.0)
-	tw.tween_property(shard, "scale", Vector3.ONE * 0.01, 1.5)
+	tw.tween_property(shard, "scale", shard.scale * 0.01, 1.5)
 	tw.tween_callback(shard.queue_free)
 	if ch.sfx and _near_player(10.0):
 		ch.sfx.play("banquise.glace_craque", -1, false, 0.1, -4.0)
@@ -284,9 +300,10 @@ func regrow() -> void:
 	var k := 0
 	for s in _spikes:
 		if not s.visible:
+			var base: Vector3 = s.get_meta("base_scale", Vector3.ONE)
 			s.visible = true
-			s.scale = Vector3.ONE * 0.05
-			create_tween().tween_property(s, "scale", Vector3.ONE, 1.2).set_delay(k * 0.25)
+			s.scale = base * 0.05
+			create_tween().tween_property(s, "scale", base, 1.2).set_delay(k * 0.25)
 			k += 1
 
 
