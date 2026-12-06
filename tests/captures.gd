@@ -138,9 +138,9 @@ func _run() -> void:
 	golem._armed = [true, true]
 	golem.position = Vector3(-15.0, 0.1, 19.0)
 	ch.player.global_position = Vector3(-2.5, 0.1, 13.0)
-	var guard := 0
-	while not golem.running and guard < 2000:
-		guard += 1
+	var tries := 0
+	while not golem.running and tries < 2000:
+		tries += 1
 		await get_tree().process_frame
 	await _wait(0.5)
 	await _shot("7-poursuite")
