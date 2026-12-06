@@ -280,6 +280,7 @@ func _run() -> void:
 	_check(ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place")
 
 	print("[test] Le Gardien corrompu (A4)…")
+	golem.regrow()
 	_check(golem != null and golem.spikes_left() == 14, "Le golem de glace erre, couvert de pics")
 	golem.set_process(false)
 	golem.set_physics_process(true)
@@ -306,6 +307,7 @@ func _run() -> void:
 	golem.set_physics_process(false)
 	golem.freeze = 0.0
 	golem._apply_freeze()
+	golem.regrow()
 	for k in 8:
 		golem._shed()
 	_check(golem.spikes_left() == 6, "Il perd ses pics")
@@ -316,6 +318,10 @@ func _run() -> void:
 	for k in 5:
 		await get_tree().process_frame
 	_check(golem.spikes_left() == 14 and not golem.eating, "Il mange un bloc de glace : ses pics repoussent")
+	# Retour dans la maison (la suite des tests y sauvegarde la partie).
+	ch.player.global_position = Vector3(-31.5, 0.1, 20.0)
+	for k in 3:
+		await get_tree().process_frame
 
 	print("[test] Carnet…")
 	ch.toggle_carnet()

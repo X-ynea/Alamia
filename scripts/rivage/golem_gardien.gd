@@ -275,14 +275,19 @@ func _eat(delta: float) -> void:
 		_food = {}
 		eating = false
 		_body.rotation.x = 0.0
-		var k := 0
-		for s in _spikes:
-			if not s.visible:
-				s.visible = true
-				s.scale = Vector3.ONE * 0.05
-				create_tween().tween_property(s, "scale", Vector3.ONE, 1.2).set_delay(k * 0.25)
-				k += 1
+		regrow()
 		_pick_target()
+
+
+## Tous ses pics repoussent, un à un.
+func regrow() -> void:
+	var k := 0
+	for s in _spikes:
+		if not s.visible:
+			s.visible = true
+			s.scale = Vector3.ONE * 0.05
+			create_tween().tween_property(s, "scale", Vector3.ONE, 1.2).set_delay(k * 0.25)
+			k += 1
 
 
 func _drop_trail() -> void:
