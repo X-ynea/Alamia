@@ -33,8 +33,10 @@ func setup(chapter: Node) -> void:
 	var x0: float = r[0]
 	var zc := (float(r[1]) + float(r[3])) * 0.5
 	_build_frost(r)
-	_build_lectern(Vector3(x0 + 3.4, 0.1, zc + 0.4))
-	_build_fresco(Vector3(x0 + 0.22, 0.1, zc), float(r[3]) - float(r[1]))
+	_build_lectern(Vector3(x0 + 3.6, 0.1, zc))
+	# La fresque sur le mur nord (bien visible depuis la caméra) ; sa partie
+	# gelée est du côté de la porte, par où le froid est entré.
+	_build_fresco(Vector3((float(r[0]) + float(r[2])) * 0.5, 0.1, float(r[1]) + 0.22), float(r[2]) - float(r[0]))
 	_build_walls(r)
 	_build_furniture(r)
 
@@ -92,7 +94,10 @@ func _build_walls(r: Array) -> void:
 	var lin := Models.spawn(self, "maison/mur_fenetre.glb", Vector3(r[2], 2.5, door_z), PI / 2.0)
 	if lin:
 		lin.scale = Vector3(door_w / 2.0, 0.4, 1.0)
-	Models.spawn(self, "maison/porte.glb", Vector3(r[2] + 0.2, 0.1, door_z + door_w * 0.5 + 0.6), PI / 2.0)
+	# La porte arrachée de son chambranle, projetée à plat devant le seuil.
+	var broken := Models.spawn(self, "maison/porte_cassee.glb", Vector3(r[2] + 1.5, 0.1, door_z + 0.3), PI / 2.0 + deg_to_rad(28.0))
+	if broken:
+		Models.snow(broken, 0.6)
 
 
 ## L'intérieur, figé à l'instant où le Gardien est sorti affronter la foule.
@@ -118,17 +123,17 @@ func _build_furniture(r: Array) -> void:
 	if shelf:
 		Models.snow(shelf, 0.0)
 	_put("maison/lampe_suspendue.glb", Vector3(x0 + 3.9, 2.05, z0 + 2.4), 0.3)
-	# Mur nord : la bibliothèque, les livres tombés, le lit dans le coin, la porte
-	# de placard arrachée posée contre le mur.
-	_put("maison/bibliotheque.glb", Vector3(x0 + 1.0, 0.1, z0 + 0.32), 0.0, 1.0, Vector3(1.2, 2.0, 0.6))
-	_put("maison/caisse_livres.glb", Vector3(x0 + 2.65, 0.1, z0 + 0.75), 0.0, 1.0, Vector3(1.3, 0.9, 1.0))
-	var door := _put("maison/porte_placard.glb", Vector3(x0 + 4.2, 0.1, z0 + 0.2), 0.0)
+	# Mur ouest : bibliothèque, caisse de livres, lit, porte de placard arrachée.
+	var east := PI / 2.0
+	_put("maison/bibliotheque.glb", Vector3(x0 + 0.32, 0.1, z0 + 0.9), east, 1.0, Vector3(0.6, 2.0, 1.2))
+	_put("maison/caisse_livres.glb", Vector3(x0 + 0.75, 0.1, z0 + 2.45), east, 1.0, Vector3(1.0, 0.9, 1.3))
+	_put("maison/lit.glb", Vector3(x0 + 0.97, 0.1, z0 + 4.4), east, 1.0, Vector3(1.92, 0.9, 1.32))
+	figurine = _put("maison/figurine_interdite.glb", Vector3(x0 + 2.15, 0.1, z0 + 4.95), -2.2)
+	if figurine:
+		figurine.set_meta("objet_interdit", true)    # cachée au pied du lit, à inspecter plus tard
+	var door := _put("maison/porte_placard.glb", Vector3(x0 + 0.2, 0.1, z0 + 5.9), east)
 	if door:
 		door.rotation.x = -0.18              # posée contre le mur
-	_put("maison/lit.glb", Vector3(x1 - 0.7, 0.1, z0 + 0.97), 0.0, 1.0, Vector3(1.32, 0.9, 1.92))
-	figurine = _put("maison/figurine_interdite.glb", Vector3(x1 - 0.2, 0.1, z0 + 2.15), -2.2)
-	if figurine:
-		figurine.set_meta("objet_interdit", true)    # à inspecter plus tard
 	# Coin repas (sud-est) : la table, le repas interrompu, la chaise renversée.
 	_put("objets/table.glb", Vector3(x1 - 1.4, 0.1, z1 - 0.75), 0.05, 1.0, Vector3(1.76, 1.0, 1.13))
 	_put("maison/plateau_repas.glb", Vector3(x1 - 1.5, 1.09, z1 - 0.75), 0.2)
@@ -142,7 +147,7 @@ func _build_furniture(r: Array) -> void:
 	var beam := _put("maison/poutre_cassee.glb", Vector3(x0 + 5.0, 0.1, z0 + 2.6), 0.9)
 	if beam:
 		beam.rotation.z = 0.12
-	_put("maison/chaise_cassee.glb", Vector3(x0 + 1.9, 0.1, z0 + 2.3), 0.6)
+	_put("maison/chaise_cassee.glb", Vector3(x1 - 1.0, 0.1, z0 + 1.1), 0.6)
 
 
 ## Le plancher (pièce « Floor_Floor » du kit du village, 4 m × 4 m), avec un
@@ -197,32 +202,27 @@ func _build_frost(r: Array) -> void:
 
 ## Pupitre de pierre gelé et registre ouvert.
 func _build_lectern(pos: Vector3) -> void:
-	var stone := Decor.flat(Color(0.42, 0.42, 0.46), 0.95)
-	var ice := Decor.flat(Color(0.7, 0.84, 0.97, 0.75), 0.15)
 	var root := Node3D.new()
 	root.position = pos
-	root.rotation.y = PI / 2.0          # le lecteur se tient côté porte (est)
+	root.rotation.y = PI / 2.0          # face avant vers l'entrée (est) : on le lit en arrivant
 	add_child(root)
-	Decor.mesh(root, Decor.box_mesh(Vector3(0.7, 1.0, 0.5)), Vector3(0, 0.5, 0), stone)
-	var top := Decor.mesh(root, Decor.box_mesh(Vector3(0.9, 0.08, 0.7)), Vector3(0, 1.05, 0), stone, Vector3(-0.35, 0, 0))
-	# Le livre ouvert : deux pages crème, un peu de givre.
-	var page := Decor.flat(Color(0.86, 0.82, 0.72), 0.9)
-	Decor.mesh(top, Decor.box_mesh(Vector3(0.36, 0.03, 0.5)), Vector3(-0.19, 0.06, 0), page, Vector3(0, 0, 0.06))
-	Decor.mesh(top, Decor.box_mesh(Vector3(0.36, 0.03, 0.5)), Vector3(0.19, 0.06, 0), page, Vector3(0, 0, -0.06))
-	Decor.mesh(top, Decor.box_mesh(Vector3(0.8, 0.02, 0.56)), Vector3(0, 0.08, 0), ice)
-	Models.snow(root, 0.6)
-	# Lignes d'écriture sur les pages (le registre, lu dans la vue rapprochée).
-	var ins := Inscriptions.entry("registre")
-	var line := _glyph_label(str(ins.get("glyphes", "")), 0.0016, Color(0.2, 0.18, 0.22, 0.9))
-	line.position = Vector3(0.19, 0.09, 0.0)
-	line.rotation = Vector3(-PI / 2.0, 0, 0)
-	top.add_child(line)
-	# Texte caché B, griffonné dans la marge (jamais traduit).
+	var book_y := 1.15
+	var desk := Models.spawn(root, "maison/pupitre.glb", Vector3.ZERO, 0.0)
+	if desk:
+		Models.snow(desk, 0.35)
+		Models.solid_box(self, Vector3(pos.x, 0.1, pos.z), Vector3(0.8, 1.2, 0.85), PI / 2.0)
+	else:
+		# Pupitre de secours (pierre et livre ouvert), si le modèle manque.
+		var stone := Decor.flat(Color(0.42, 0.42, 0.46), 0.95)
+		Decor.mesh(root, Decor.box_mesh(Vector3(0.7, 1.0, 0.5)), Vector3(0, 0.5, 0), stone)
+		var page := Decor.flat(Color(0.86, 0.82, 0.72), 0.9)
+		Decor.mesh(root, Decor.box_mesh(Vector3(0.8, 0.04, 0.55)), Vector3(0, 1.08, 0), page, Vector3(-0.35, 0, 0))
+	# Texte caché B, griffonné dans la marge du registre (jamais traduit).
 	var b := str(Inscriptions.data().get("textes_caches", {}).get("B", {}).get("glyphes", ""))
 	var margin := _glyph_label(b, 0.0011, Color(0.32, 0.2, 0.2, 0.0))
-	margin.position = Vector3(-0.2, 0.09, 0.0)
-	margin.rotation = Vector3(-PI / 2.0, PI / 2.0, 0)
-	top.add_child(margin)
+	margin.position = Vector3(-0.3, book_y + 0.02, 0.05)
+	margin.rotation = Vector3(-PI / 2.0 + 0.35, PI / 2.0, 0)
+	root.add_child(margin)
 	_hidden_labels.append(margin)
 	registre = Interactable.new()
 	registre.id = "registre"
@@ -239,12 +239,13 @@ func _build_lectern(pos: Vector3) -> void:
 	root.add_child(l)
 
 
-## Fresque des rites, peinte sur le mur ouest, à moitié prise dans la glace.
-func _build_fresco(pos: Vector3, room_depth: float) -> void:
-	var w := minf(6.0, room_depth - 2.0)
+## Fresque des rites, peinte sur le mur nord, à moitié prise dans la glace
+## (côté est, vers la porte).
+func _build_fresco(pos: Vector3, room_width: float) -> void:
+	var w := minf(6.0, room_width - 2.0)
 	var root := Node3D.new()
 	root.position = pos
-	root.rotation.y = PI / 2.0          # face à l'est (vers la porte)
+	root.rotation.y = 0.0               # face au sud, vers la pièce et la caméra
 	add_child(root)
 	var paint := StandardMaterial3D.new()
 	paint.albedo_texture = _fresco_texture()
