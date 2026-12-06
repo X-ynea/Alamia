@@ -147,20 +147,10 @@ var _anim_name := ""
 var _scream_cd := 4.0
 
 
-## Le modèle de l'autrice : texture de couleur, mis à 6 m de haut, figé sur la
+## Le modèle de l'autrice (6 m de haut), figé sur la
 ## première image de son cri (il crie quand l'Âme approche, ou en mangeant).
 func _setup_monster(m: Node3D) -> void:
-	var box := AABB()
-	var first := true
-	var inv := m.global_transform.affine_inverse()
-	for mi in m.find_children("*", "MeshInstance3D", true, false):
-		var b: AABB = (inv * mi.global_transform) * mi.get_aabb()
-		box = b if first else box.merge(b)
-		first = false
-	if not first and box.size.y > 0.01:
-		var k := HEIGHT / box.size.y
-		m.scale *= k
-		m.position.y = -box.position.y * k
+	# Le fichier fait déjà 6 m (racine à 0,024 : armature Mixamo en centimètres).
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty():
 		_anim = aps[0]
