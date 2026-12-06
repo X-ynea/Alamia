@@ -22,6 +22,7 @@ Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme,
 | statue_pecheuse | pêcheuse, filet et seau | 1,75 m |
 | statue_garde | garde (lance, bouclier) : les Gardiens de la Vertu | 1,75 m |
 | statue_garde_femme | garde femme (lance, bouclier) | 1,75 m |
+| statue_gardien_vide | le Gardien de la Vertu (modèle du garde), poitrine ouverte de l'intérieur : cavité bleu nuit, 8 éclats de glace tournés vers l'extérieur (« glace_eclat_N »), fissures sombres en couleurs de sommets (COLOR_0). Son âme en est sortie : c'est le golem (tools/blender/gardien_vide.py) | 1,75 m |
 | statue_villageois | villageois | 1,75 m |
 | statue_villageoise | villageoise | 1,75 m |
 | statue_enfant_debout | enfant debout, modèle Meshy de l'autrice | 1,15 m |
