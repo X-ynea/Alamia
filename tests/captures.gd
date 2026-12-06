@@ -153,13 +153,14 @@ func _run() -> void:
 	await _shot("7-arrivee")
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
+	print("[captures] (arrivée terminée)")
 	# Une poursuite : l'Âme près du corps du Gardien, il rugit puis court.
 	golem._armed = [true, true]
-	golem.position = Vector3(-9.5, 0.1, 18.0)
-	ch.player.global_position = Vector3(-1.5, 0.1, 13.0)
-	var tries := 0
-	while not golem.running and tries < 2000:
-		tries += 1
+	golem._recover_t = 0.0
+	golem.position = Vector3(-11.0, 0.1, 17.0)
+	ch.player.global_position = Vector3(-3.0, 0.1, 12.0)     # à 4 m du corps du Gardien
+	var until := Time.get_ticks_msec() + 20000
+	while not golem.running and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
 	await _wait(0.5)
 	await _shot("7-poursuite")
@@ -183,11 +184,10 @@ func _run() -> void:
 	golem.position = Vector3(-12.0, 0.1, 31.5)
 	golem.rotation.y = PI / 2.0
 	ch.player.global_position = Vector3(-8.4, 0.1, 31.5)
-	var tries2 := 0
-	while not golem.is_attacking() and tries2 < 2000:
-		tries2 += 1
+	var until2 := Time.get_ticks_msec() + 20000
+	while not golem.is_attacking() and Time.get_ticks_msec() < until2:
 		await get_tree().process_frame
-	while golem.is_attacking() and golem._attack_t < 1.15:
+	while golem.is_attacking() and golem._attack_t < 1.15 and Time.get_ticks_msec() < until2:
 		await get_tree().process_frame
 	await _shot("7-attaque")
 	await _wait(1.0)
