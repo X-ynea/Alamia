@@ -101,6 +101,11 @@ func _build_body() -> void:
 	# prise dans le torse) ; sinon, le golem en code ci-dessous.
 	var model := Models.spawn(_body, "personnages/golem_gardien.glb", Vector3.ZERO)
 	if model:
+		# La racine du fichier est à l'échelle 6 alors que ses pièces sont déjà
+		# en mètres : on ramène le golem à ses 6 m.
+		var root := model.find_child("golem_gardien", true, false) as Node3D
+		if root and root.scale.y > 2.0:
+			root.scale = Vector3.ONE
 		for k in range(1, 15):
 			var p := model.find_child("pic_%d" % k, true, false) as Node3D
 			if p:
