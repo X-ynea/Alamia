@@ -368,6 +368,8 @@ func _run() -> void:
 	golem.set_physics_process(false)        # pas de gel pendant ces tests
 	golem.set_process(true)
 	golem._armed = [false, false]
+	while golem.is_screaming():             # le cri de l'appât finit d'abord
+		await get_tree().process_frame
 	golem.position = Vector3(-14.0, 0.1, 31.0)
 	ch.player.global_position = Vector3(-2.0, 0.1, 31.0)
 	await get_tree().process_frame
@@ -376,6 +378,7 @@ func _run() -> void:
 	var g0: Vector3 = golem.position
 	await _wait(0.5)
 	var moved := golem.position.distance_to(g0)
+	print("    (marche : %.2f m en 0,5 s)" % moved)
 	_check(golem.position.x > g0.x and moved > 0.6 and moved < 2.6 * 0.5 + 0.3 and not golem.running, "Il marche vers l'Âme, moins vite qu'elle")
 	# Point sensible : le corps du Gardien. Il rugit (figé), puis court.
 	golem._armed = [true, true]
