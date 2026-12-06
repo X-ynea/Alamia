@@ -1,5 +1,5 @@
 {
-  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune).",
+  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos).",
   "maisons": [],
   "statues": [
     {
@@ -9,7 +9,8 @@
         10.0
       ],
       "rot": -90,
-      "note": "Le vieil homme, regard bas, là où était le seuil de sa maison (écho à venir)."
+      "note": "Le vieil homme, regard bas, là où était le seuil de sa maison (écho à venir).",
+      "echo": "vieil_homme"
     },
     {
       "modele": "statues/statue_poing_leve.glb",
@@ -18,7 +19,8 @@
         9.5
       ],
       "rot": 180,
-      "note": "Le Gardien de la Vertu, main levée, face à la foule (écho à venir)."
+      "note": "Le Gardien de la Vertu, main levée, face à la foule (écho à venir).",
+      "echo": "gardien"
     },
     {
       "modele": "statues/statue_rameuse.glb",
@@ -28,7 +30,8 @@
       ],
       "rot": 8,
       "objet": "objets/rame.glb",
-      "note": "La femme qui tient une rame comme une arme (écho à venir)."
+      "note": "La femme qui tient une rame comme une arme (écho à venir).",
+      "echo": "rameuse"
     },
     {
       "modele": "statues/statue_marche.glb",

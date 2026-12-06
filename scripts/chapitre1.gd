@@ -22,6 +22,7 @@ var wind: AudioStreamPlayer
 var world: Node3D
 var banquise: Banquise
 var epaves: Epaves
+var maison: MaisonGardien
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
 var snow_fx: CPUParticles3D
 var sfx: Sfx                       # bruitages (data/sons.json)
@@ -113,6 +114,9 @@ func _ready() -> void:
 	flames_hud.set_flames(flames)
 	view = InscriptionView.new()
 	add_child(view)
+	maison = MaisonGardien.new()
+	world.add_child(maison)
+	maison.setup(self)
 	if TouchControls.is_wanted():
 		touch = TouchControls.new()
 		add_child(touch)
@@ -266,6 +270,34 @@ func stop_audio() -> void:
 			p.stream = null
 	if sfx:
 		sfx.stop_all()
+
+
+## Lire une inscription : vue rapprochée des glyphes, puis, selon ce qu'Aël
+## sait, la vraie traduction, ou la version de Tav (notée dans le carnet).
+## `wear` : usure forcée (< 0 : celle des données) ; `caption` : texte sous les glyphes.
+func read_inscription(id: String, wear := -1.0, caption := "") -> void:
+	var e := Inscriptions.entry(id)
+	if e.is_empty():
+		return
+	busy = true
+	var could_move: bool = player.can_move
+	player.can_move = false
+	var real := carnet.real_known(id)
+	var translation := ("« %s »" % e.get("vraie", "")) if real else caption
+	carnet.note_read(id)
+	GameState.read = carnet.read
+	var glyphs := str(e.get("glyphes", ""))
+	await view.show_text(str(e.get("nom", "")), glyphs, Inscriptions.gloss(glyphs, carnet.known_words),
+			translation, in_flash, wear if wear >= 0.0 else float(e.get("usure", 0.5)))
+	var tav := str(e.get("tav", ""))
+	if not real and tav != "" and not e.get("cache", false):
+		await ui.say("Voix", "Laisse-moi te la lire… « %s »" % tav, TAV_VOICE)
+		if carnet.note_tav(id) and e.get("carnet", false):
+			GameState.heard_tav = carnet.heard_tav
+			notify_learned("Noté dans le carnet : « %s » (lu par Tav)" % tav)
+	GameState.save()
+	busy = false
+	player.can_move = could_move
 
 
 func _exit_tree() -> void:

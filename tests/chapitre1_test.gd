@@ -254,6 +254,26 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check(ch.zone_id == "gardien", "Entrée dans la maison du Gardien par la porte")
+	var mg: MaisonGardien = ch.maison
+	_check(mg != null and mg.registre != null and mg.fresque != null, "Registre et fresque dans la maison")
+	await _go(mg.registre.global_position + Vector3(0.8, -0.8, 0.0))
+	_check(ch.player.current_target == mg.registre, "Le registre est à portée")
+	mg.registre.interact()
+	await get_tree().process_frame
+	_check(ch.view.is_open, "Vue rapprochée du registre")
+	ch.view.close()
+	await _wait_idle()
+	_check("registre" in ch.carnet.heard_tav and "registre" in ch.carnet.read, "Le registre est noté dans le carnet (version de Tav)")
+	_check(GameState.flags.get("tav_registre", false), "Tav : « Ce ne sont que des noms. »")
+	await _go(mg.fresque.global_position + Vector3(0.3, -0.9, 0.0))
+	_check(ch.player.current_target == mg.fresque, "La fresque est à portée")
+	mg.fresque.interact()
+	await get_tree().process_frame
+	_check(ch.view.is_open, "Vue rapprochée de la fresque")
+	ch.view.close()
+	await _wait_idle()
+	_check(not ("tal" in ch.carnet.known_words), "La fresque gelée n'apprend pas encore les mots")
+	_check(ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place")
 
 	print("[test] Carnet…")
 	ch.toggle_carnet()

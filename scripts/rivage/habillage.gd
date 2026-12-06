@@ -30,7 +30,18 @@ func setup(chapter: Node) -> void:
 		# Les modèles de statue regardent vers +Z (le sud) : on les retourne pour
 		# que « rot » = 0 les fasse regarder vers le nord.
 		var rot := deg_to_rad(float(s.get("rot", 0))) + PI
-		var st := Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
+		var st: Node3D
+		if s.has("echo"):
+			# Statue d'écho : on la touche pour entendre sa phrase.
+			var echo := EchoStatue.new()
+			add_child(echo)
+			echo.setup(ch, {"id": s["echo"], "pos": [p[0], p[1]], "rot": rot, "modele": s["modele"]})
+			echo.position.y = 0.1
+			ch.echos[echo.id] = echo
+			Models.solid(self, pos, 0.45, 2.0)
+			st = echo._figure
+		else:
+			st = Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
 		if st and s.has("objet"):
 			# L'objet tenu (rame, harpon) : posé contre la statue.
 			var o := Models.spawn(st, str(s["objet"]), Vector3(0.35, 0.9, -0.1), 0.0)

@@ -25,19 +25,53 @@
   },
   "echos": {
     "_aide": "Échos des statues : une phrase, sans changer d'époque. « qui » est le nom affiché. Facultatif : « murmure » (bribes entendues de loin, pour une statue cachée), « carnet » (ce qui s'écrit dans le carnet, en langage courant, une fois l'écho entendu en entier) et « carnet_qui ».",
-    "pecheuse": { "qui": "Une pêcheuse, harpon à la main", "texte": "L'étranger a raison. Ce soir, on ira au sanctuaire." },
-    "vieil_homme": { "qui": "Un vieil homme, sur son seuil", "texte": "Si Tav le savait… Mais elle sait tout, non ?" },
-    "gardien": { "qui": "Un Gardien de la Vertu, main levée", "texte": "Rentrez chez vous. La Vertu vous protège." },
-    "enfant": { "qui": "Un enfant, caché derrière des filets", "texte": "Maman nous a dit de pas regarder le monsieur.", "murmure": "Maman… pas… regarder…", "murmure_qui": "Une petite voix", "carnet": "pas regarder", "carnet_qui": "un enfant, derrière les filets" },
-    "rameuse": { "qui": "Une femme, une rame à la main", "texte": "Pour une fois, c'est moi qui choisis." }
+    "pecheuse": {
+      "qui": "Une pêcheuse, harpon à la main",
+      "texte": "L'étranger a raison. Ce soir, on ira au sanctuaire."
+    },
+    "vieil_homme": {
+      "qui": "Un vieil homme, sur son seuil",
+      "texte": "Si Tav le savait… Mais elle sait tout, non ?"
+    },
+    "gardien": {
+      "qui": "Un Gardien de la Vertu, main levée",
+      "texte": "Rentrez chez vous. La Vertu vous protège."
+    },
+    "enfant": {
+      "qui": "Un enfant, caché derrière des filets",
+      "texte": "Maman nous a dit de pas regarder le monsieur.",
+      "murmure": "Maman… pas… regarder…",
+      "murmure_qui": "Une petite voix",
+      "carnet": "pas regarder",
+      "carnet_qui": "un enfant, derrière les filets"
+    },
+    "rameuse": {
+      "qui": "Une femme, une rame à la main",
+      "texte": "Pour une fois, c'est moi qui choisis."
+    }
   },
   "murmures": {
     "_aide": "Murmures des âmes (jamais traduits) : « glyphes » = le texte à taper avec la police Originel, comme pour les inscriptions. « fr » sert seulement de mémoire. Vides tant que la transcription n'est pas faite.",
-    "M1": { "fr": "Elle nous regarde.", "glyphes": "la nur Éa" },
-    "M2": { "fr": "Il fait si froid.", "glyphes": "Lo tan" },
-    "M3": { "fr": "Nous voulions seulement choisir.", "glyphes": "nur ira Naazra Loota" },
-    "M4": { "fr": "Ne la réveille pas.", "glyphes": "Na MRséNl la" },
-    "M5": { "fr": "Elle a faim.", "glyphes": "la nél laNra" }
+    "M1": {
+      "fr": "Elle nous regarde.",
+      "glyphes": "la nur Éa"
+    },
+    "M2": {
+      "fr": "Il fait si froid.",
+      "glyphes": "Lo tan"
+    },
+    "M3": {
+      "fr": "Nous voulions seulement choisir.",
+      "glyphes": "nur ira Naazra Loota"
+    },
+    "M4": {
+      "fr": "Ne la réveille pas.",
+      "glyphes": "Na MRséNl la"
+    },
+    "M5": {
+      "fr": "Elle a faim.",
+      "glyphes": "la nél laNra"
+    }
   },
   "tav": {
     "reveil": [
@@ -51,6 +85,7 @@
       "J'avais mis tous mes espoirs en toi !",
       "Quelle déception…",
       "Comment ai-je pu faire confiance à une âme humaine…"
-    ]
+    ],
+    "maison_gardien": "Ce ne sont que des noms. N'y pense plus."
   }
 }
