@@ -14,7 +14,7 @@ Origine au centre de la base, posé au sol (y = 0), mesures en mètres. Textures
 
 ## Statues (statues/)
 
-Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme, villageois, villageoise), recolorés en tons de glace (tools/blender/hum_ice_tex.py). Les tissus clairs deviennent du givre, le cuir et le bois un bleu plus profond, les verts un bleu froid, de sorte que les vêtements et les accessoires restent lisibles. Ils sont dans leur pose d'origine, avec leurs accessoires (filet, seau, lance, bouclier). Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »). Maillages statiques, face vers +Z dans Godot, environ 12 000 triangles chacune.
+Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme, villageois, villageoise), recolorés en tons de glace (tools/blender/hum_ice_tex.py). Les tissus clairs deviennent du givre, le cuir et le bois un bleu plus profond, les verts un bleu froid, de sorte que les vêtements et les accessoires restent lisibles. Ils sont dans leur pose d'origine, avec leurs accessoires (filet, seau, lance, bouclier). Au pied de chaque statue, des éléments de glace simples (tools/blender/statue_ice2.py) : une dalle à 7 facettes (« glace_socle ») et 3 à 5 cristaux prismatiques à pointe (« glace_cristal_N »), en aplat bleu glace, quelques dizaines de triangles en tout. Maillages statiques, face vers +Z dans Godot, environ 5 000 triangles chacune (tools/blender/statue_lod.py). Les petits objets (moins de 1,6 m) ont des textures de 512 px (tools/blender/small_tex.py).
 
 | Fichier | Personnage | Hauteur |
 |---|---|---|
@@ -24,14 +24,14 @@ Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme,
 | statue_garde_femme | garde femme (lance, bouclier) | 1,75 m |
 | statue_villageois | villageois | 1,75 m |
 | statue_villageoise | villageoise | 1,75 m |
-| statue_enfant_debout | enfant debout (ancienne statue, faute de modèle d'enfant) | 1,15 m |
-| statue_accroupi | enfant accroupi (ancienne statue) | 0,75 m |
+| statue_enfant_debout | enfant debout, modèle Meshy de l'autrice | 1,15 m |
+| statue_accroupi | enfant accroupi (ancienne statue, en attendant une pose accroupie) | 0,75 m |
 
 Pour une foule, varier les modèles, la rotation et l'échelle (0,95 à 1,05).
 
 ## Personnages (personnages/ et rat.glb)
 
-- ael.glb (1 m) : Aël, manteau blanc dégradé vers le bleu (couleurs de sommets COLOR_0), intérieur de capuche et visage dans l'ombre. Le cœur est fait de deux nœuds émissifs, « coeur_flamme » (bleu) et « coeur_noyau » (presque blanc), en forme de flamme sur la poitrine, comme la flamme du HUD. Une OmniLight bleue faible au même endroit le fera rayonner.
+- ael.glb (1 m) : Aël, l'esprit encapuchonné Meshy de l'autrice (texture d'origine, capuche sombre et yeux lumineux). Le cœur est fait de deux nœuds émissifs, « coeur_flamme » (bleu) et « coeur_noyau » (presque blanc), en forme de flamme sur la poitrine, comme la flamme du HUD. Script : tools/blender/ael2.py.
 - noeud.glb (2,5 m) : le Nœud, pierre bleu-gris avec des fissures lumineuses (texture d'émission conservée).
 - glace_griffe.glb (bloc avec griffe, 1,5 m) et griffes_glace.glb (griffes seules).
 - golem_gardien.glb (6 m) : A4, l'âme du Gardien de la Vertu corrompue par Tav. Modèle Meshy de l'autrice, avec squelette (24 os, nommés comme Mixamo : Hips, Spine, LeftArm…) et une animation « cri » (85 images à 30 i/s). Ses couleurs de glace sont d'origine. La racine « golem_gardien » porte l'échelle 0,024 (armature Mixamo en centimètres) : c'est voulu, ne pas la remettre à 1. Le maillage est d'un seul tenant : pas de pics séparés. Script : tools/blender/golem2.py.
