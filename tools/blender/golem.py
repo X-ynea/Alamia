@@ -58,12 +58,14 @@ m=bpy.data.materials.new('gardien_ame'); m.use_nodes=True; b=m.node_tree.nodes['
 b.inputs['Base Color'].default_value=(0.03,0.07,0.17,1); b.inputs['Roughness'].default_value=0.3
 b.inputs['Emission Color'].default_value=(0.15,0.35,0.9,1); b.inputs['Emission Strength'].default_value=0.12
 g.data.materials.clear(); g.data.materials.append(m)
-# hauteur finale : 6 m, pics compris
-top=max((o.matrix_world@V(c)).z for o in bpy.data.objects for c in o.bound_box); k=6.0/top
+# hauteur finale : 6 m, pics compris (échelle appliquée aux parties, racine à 1)
+bpy.context.view_layer.update()
+top=max((o.matrix_world@V(c)).z for o in bpy.data.objects if o.type=='MESH' for c in o.bound_box); k=6.0/top
+for o in [x for x in bpy.data.objects if x.type=='MESH']:
+    o.location=o.location*k; o.scale=o.scale*k
 root=bpy.data.objects.new('golem_gardien',None); col.objects.link(root)
-for o in list(bpy.data.objects):
-    if o is not root: o.parent=root
-root.scale=(k,k,k); bpy.context.view_layer.update()
+for o in [x for x in bpy.data.objects if x.type=='MESH']: o.parent=root
+bpy.context.view_layer.update()
 bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_animations=False,export_image_format='JPEG',export_jpeg_quality=85)
-pts=[o.matrix_world@V(c) for o in bpy.data.objects for c in o.bound_box]
+pts=[o.matrix_world@V(c) for o in bpy.data.objects if o.type=='MESH' for c in o.bound_box]
 print('OK h',round(max(p.z for p in pts),2),'w',round(max(p.x for p in pts)-min(p.x for p in pts),2),os.path.getsize(out)//1024,'k')
