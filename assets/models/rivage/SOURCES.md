@@ -45,7 +45,7 @@ Un groupe de révoltés = plusieurs instances (poing_leve, marche, se_protege) c
 | glace/ | bloc_glace_1 (1,6 × 1,5), bloc_glace_2 (dalle), glace_1, glace_2, glace_2_eclats (2,6 × 1,5), glace_3 (2 m), glace_3_pics (2 m), glace_4_cubes (au sol), glace_5, stalagmite (2,5 m) |
 | rochers/ | rochers_1 à 4 (≈ 1,5 m), rochers_vege_1 à 3 (moussus, jusqu'à 2 m) |
 | vegetation/ | arbre_1 à 3 (4 à 4,5 m), buisson_1, buisson_2 (bas), herbe_1 à 5 (≈ 0,5 m) |
-| deco/ | branche_epineuse, buche, epee (1,7 m), feu_de_camp (ajouter une lumière), lanterne_metal, materiel_camp, planche, poteau_corde, poteau_fer, seau, tresors_du_sol |
+| deco/ | branche_epineuse, buche, epee (1,7 m), feu_de_camp (ajouter une lumière), lanterne_metal, materiel_camp, planche, poteau_corde (0,4 m de large, bois des barques), poteau_fer, seau, tresors_du_sol |
 | epaves/ | debris (3 m), epave_1 (6 m), epave_2 (8 m) |
 
 ## Objets (objets/)
