@@ -5,7 +5,7 @@
   "sous_zones": [
     { "id": "banquise",  "etape": 1,  "nom": "La banquise",            "rect": [-20, 60, 20, 95],   "depart": [0, 88],    "sol": [0.66, 0.78, 0.9], "lumiere": { "soleil": [0.96, 0.93, 0.9], "energie": 1.25, "brume": 0.0015 } },
     { "id": "epaves",    "etape": 2,  "nom": "Le cimetière d'épaves",  "rect": [-25, 38, 15, 60],   "depart": [-2, 57],   "sol": [0.6, 0.68, 0.78], "lumiere": { "soleil": [1.0, 0.76, 0.64], "energie": 1.0, "brume": 0.0045 } },
-    { "id": "village",   "etape": 3,  "nom": "Le village figé",        "rect": [-30, 5, 15, 38],    "depart": [-6, 35],   "sol": [0.64, 0.69, 0.79], "lumiere": { "soleil": [1.0, 0.86, 0.7], "energie": 1.08, "brume": 0.002 , "chemin": [[-40.5, 13.5, -30, 26.5]] } },
+    { "id": "village",   "etape": 3,  "nom": "Le village figé",        "rect": [-30, 5, 15, 38],    "depart": [-6, 35],   "sol": [0.64, 0.69, 0.79], "lumiere": { "soleil": [1.0, 0.86, 0.7], "energie": 1.08, "brume": 0.002 }, "chemin": [[-40.5, 13.5, -30, 26.5]] },
     { "id": "gardien",   "etape": 4,  "nom": "La maison du Gardien",   "rect": [-38, 16, -30, 24],  "depart": [-31.6, 20],  "sol": [0.5, 0.46, 0.42], "interieur": true, "porte": { "cote": "est", "centre": 20, "largeur": 2.4 } },
     { "id": "port",      "etape": 5,  "nom": "Le port et ses cloches", "rect": [15, 5, 38, 30],     "depart": [17, 20],   "sol": [0.58, 0.64, 0.74] },
     { "id": "jetee",     "etape": 6,  "nom": "La jetée d'Ilo",         "rect": [38, 16, 66, 24],    "depart": [40, 20],   "sol": [0.52, 0.5, 0.48] },
