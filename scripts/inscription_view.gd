@@ -18,6 +18,7 @@ var _title: Label
 var _gloss: Label
 var _translation: Label
 var _hint: Label
+var _extra: Label
 var _opened_at := 0
 
 
@@ -63,10 +64,23 @@ func _ready() -> void:
 	_stone.material = _mat
 	add_child(_stone)
 
+	# Une ligne ajoutée d'une autre main, sous l'inscription : plus petite,
+	# tremblante et à moitié givrée (ex. le Gardien, dans le registre).
+	_extra = Label.new()
+	_extra.add_theme_font_override("font", load(Inscriptions.FONT_PATH))
+	_extra.add_theme_font_size_override("font_size", 58)
+	_extra.add_theme_color_override("font_color", Color(0.82, 0.9, 1.0, 0.7))
+	_extra.add_theme_color_override("font_outline_color", Color(0.95, 0.98, 1.0, 0.35))
+	_extra.add_theme_constant_override("outline_size", 10)
+	_extra.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_extra.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_extra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_extra)
+	_place(_extra, 0.585, 0.655)
 	_gloss = _label(26, Color(0.75, 0.82, 0.92))
-	_place(_gloss, 0.61, 0.67)
+	_place(_gloss, 0.66, 0.71)
 	_translation = _label(32, Color(0.95, 0.97, 1.0))
-	_place(_translation, 0.68, 0.78)
+	_place(_translation, 0.71, 0.8)
 	_hint = _label(20, Color(1, 1, 1, 0.6))
 	_hint.text = "[E]  Fermer"
 	_place(_hint, 0.86, 0.92)
@@ -95,8 +109,10 @@ func _place(c: Control, top: float, bottom: float) -> void:
 ## Affiche l'inscription et attend qu'on la ferme (touche d'interaction,
 ## ou automatiquement après `auto_close` secondes si > 0).
 func show_text(title: String, glyphs: String, gloss: String, translation: String,
-		past: bool, wear: float, auto_close := 0.0) -> void:
+		past: bool, wear: float, auto_close := 0.0, extra := "") -> void:
 	_title.text = title
+	_extra.text = extra
+	_extra.visible = extra != ""
 	_glyphs.text = glyphs
 	_gloss.text = gloss
 	_translation.text = translation
@@ -111,6 +127,15 @@ func show_text(title: String, glyphs: String, gloss: String, translation: String
 	if auto_close > 0.0:
 		get_tree().create_timer(auto_close).timeout.connect(close)
 	await closed
+
+
+## La ligne ajoutée tremble un peu (écriture d'une main qui hésite).
+func _process(_delta: float) -> void:
+	if not is_open or not _extra.visible:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	_extra.rotation = sin(t * 17.0) * 0.004 + sin(t * 5.3) * 0.006
+	_extra.position.x = _extra.get_parent_area_size().x * 0.1 + sin(t * 23.0) * 1.2
 
 
 func close() -> void:

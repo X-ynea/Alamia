@@ -7,6 +7,7 @@ extends Node3D
 
 var ch: Node
 var crab: Node3D
+var gardien_murmur: AudioStreamPlayer3D
 var _crab_home := Vector3.ZERO
 var _crab_side := Vector3.RIGHT
 var _crab_sway := 1.2
@@ -39,6 +40,8 @@ func setup(chapter: Node) -> void:
 			echo.position.y = 0.1
 			ch.echos[echo.id] = echo
 			Models.solid(self, pos, 0.45, 2.0)
+			if s["echo"] == "gardien":
+				_gardien_traces(pos, d.get("_golem_home", null))
 			st = echo._figure
 		else:
 			st = Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
@@ -76,6 +79,49 @@ func setup(chapter: Node) -> void:
 		_crab_sway = float(c.get("balancement", 1.2))
 		crab = Models.spawn(self, str(c["modele"]), _crab_home, Models.facing(dir), 1.0)
 		Models.solid(self, _crab_home, 1.4, 1.2)
+
+
+## Le corps du Gardien, poitrine ouverte : de grandes empreintes de givre
+## partent de son socle vers l'endroit où erre le golem (les plus proches
+## nettes, les plus lointaines effacées sous la neige), et un murmure très bas.
+func _gardien_traces(from: Vector3, _unused) -> void:
+	var g: Array = Textes.rivage().get("gardien_corrompu", {}).get("pos", [-22, 21])
+	var to := Vector3(g[0], 0.1, g[1])
+	var dir := (to - from)
+	dir.y = 0.0
+	var length := dir.length()
+	dir = dir.normalized()
+	var side := Vector3(dir.z, 0, -dir.x)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/givre_pas.gdshader")
+	var n := 11
+	for k in n:
+		var t := 1.6 + k * minf(1.5, (length - 3.0) / n)
+		var p := from + dir * t + side * (0.75 if k % 2 == 0 else -0.75)
+		var q := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.1, 1.4)
+		q.mesh = quad
+		q.material_override = mat
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(q)
+		q.position = Vector3(p.x, 0.118, p.z)
+		q.rotation = Vector3(-PI / 2.0, atan2(dir.x, dir.z) + _rng.randf_range(-0.15, 0.15), 0)
+		q.set_instance_shader_parameter("amount", lerpf(0.95, 0.12, float(k) / (n - 1)))
+	# Murmure à peine audible tout près de la statue.
+	if ResourceLoader.exists("res://assets/audio/rivage/murmure_ames.ogg"):
+		var stream := (load("res://assets/audio/rivage/murmure_ames.ogg") as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+		stream.loop = true
+		var a := AudioStreamPlayer3D.new()
+		a.stream = stream
+		a.volume_db = -14.0
+		a.max_distance = 3.5
+		a.unit_size = 1.5
+		a.bus = &"Voix"
+		add_child(a)
+		a.position = from + Vector3(0, 1.2, 0)
+		a.play()
+		gardien_murmur = a
 
 
 ## Quelques herbes et buissons au pied (avec parcimonie : le Rivage est gelé).

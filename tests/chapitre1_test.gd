@@ -289,7 +289,7 @@ func _run() -> void:
 			break
 		await get_tree().process_frame
 	_check(ch.view.is_open, "Vue rapprochée du registre")
-	_check(ch.view._glyphs.text.contains("\n"), "Le registre a une ligne de plus (le Gardien)")
+	_check(ch.view._extra.visible and ch.view._extra.text == "riéisaoa. éunialio", "Le registre a une ligne de plus (le Gardien)")
 	_check(ch.golem.is_watching(), "Pendant la lecture, le Gardien se tourne vers sa maison")
 	ch.view.close()
 	await _wait_idle()
@@ -308,6 +308,7 @@ func _run() -> void:
 	await _wait_idle()
 	_check(not ("tal" in ch.carnet.known_words), "La fresque gelée n'apprend pas encore les mots")
 	_check(ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place")
+	_check(ch.get_node("Habillage").gardien_murmur != null, "Murmure près du corps du Gardien")
 
 	print("[test] Le Gardien corrompu (A4)…")
 	golem.regrow()

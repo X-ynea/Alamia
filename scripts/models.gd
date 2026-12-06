@@ -68,7 +68,7 @@ static func clean_statue(n: Node3D) -> Node3D:
 		var nm := str(mi.name).to_lower()
 		if "socle" in nm:
 			mi.visible = false
-		elif "cristal" in nm:
+		elif "cristal" in nm or "eclat" in nm:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		else:
 			_tint_ice(mi)
@@ -84,6 +84,9 @@ static func _tint_ice(mi: MeshInstance3D) -> void:
 		if m is BaseMaterial3D:
 			var m2 := m.duplicate() as BaseMaterial3D
 			m2.albedo_color = Color(0.74, 0.9, 1.0)
+			# Fissures peintes en couleurs de sommets (statue du Gardien) : on les garde.
+			if mi.mesh is ArrayMesh and (mi.mesh.surface_get_format(k) & Mesh.ARRAY_FORMAT_COLOR) != 0:
+				m2.vertex_color_use_as_albedo = true
 			m2.emission_enabled = true
 			m2.emission = Color(0.25, 0.42, 0.6)
 			m2.emission_energy_multiplier = 0.35

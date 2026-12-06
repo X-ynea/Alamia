@@ -13,7 +13,7 @@
       "echo": "vieil_homme"
     },
     {
-      "modele": "statues/statue_garde.glb",
+      "modele": "statues/statue_gardien_vide.glb",
       "pos": [
         -6.5,
         9.5
