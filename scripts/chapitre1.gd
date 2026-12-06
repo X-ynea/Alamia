@@ -672,6 +672,8 @@ func _scatter_props() -> void:
 			var p := Vector3(rng.randf_range(r[0] + 1.0, r[2] - 1.0), 0.1, rng.randf_range(r[1] + 1.0, r[3] - 1.0))
 			if Vector2(p.x - d[0], p.z - d[1]).length() < 3.0 or zone_at(p) != z["id"]:
 				continue
+			if _near_door(p, 4.5):
+				continue      # le seuil d'une maison reste dégagé (la porte arrachée s'y voit)
 			var roll := rng.randf()
 			var icy: bool = z["id"] in ["greve", "baie", "porte", "phare", "recif"]
 			if roll < 0.3:
@@ -691,6 +693,25 @@ func _scatter_props() -> void:
 			elif roll < 0.62:
 				# (plus d'herbes sèches : pas de végétation dans le monde gelé)
 				Decor.drift(world, p, rng.randf_range(0.4, 0.8), drift_mat, rng)
+
+
+## Près de la porte d'un intérieur (côté extérieur) ?
+func _near_door(p: Vector3, radius: float) -> bool:
+	for z in zones:
+		var door: Dictionary = z.get("porte", {})
+		if door.is_empty():
+			continue
+		var r: Array = z["rect"]
+		var c := float(door.get("centre", 0.0))
+		var at: Vector2
+		match str(door.get("cote", "")):
+			"est": at = Vector2(r[2] + 1.5, c)
+			"ouest": at = Vector2(r[0] - 1.5, c)
+			"nord": at = Vector2(c, r[1] - 1.5)
+			_: at = Vector2(c, r[3] + 1.5)
+		if Vector2(p.x, p.z).distance_to(at) < radius:
+			return true
+	return false
 
 
 ## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.
