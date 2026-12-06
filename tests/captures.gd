@@ -84,7 +84,7 @@ func _run() -> void:
 	# Habillage : la foule figée, une maison, le crabe de glace.
 	for v in [["5-foule", Vector3(-7, 0.1, 31)], ["5-maison", Vector3(-17.5, 0.1, 11)],
 			["5-port", Vector3(24, 0.1, 14)], ["5-crabe", Vector3(6, 0.1, -44)],
-			["6-registre", Vector3(-35.6, 0.1, 20.4)], ["6-fresque", Vector3(-39.6, 0.1, 20.0)], ["6-poteau", Vector3(-18.5, 0.1, 34.5)]]:
+			["6-registre", Vector3(-35.6, 0.1, 20.4)], ["6-fresque", Vector3(-39.6, 0.1, 20.0)], ["6-poteau", Vector3(-18.5, 0.1, 34.5)], ["6-golem", Vector3(-14.5, 0.1, 22.0)]]:
 		ch.player.global_position = v[1]
 		await _wait(1.2)
 		await _shot(v[0])

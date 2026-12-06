@@ -14,6 +14,7 @@ const HALO_ACTIVE := 0.9   # … quand un objet est à portée
 var camera: Camera3D
 var can_move := false
 var power := 0
+var speed_mult := 1.0            # < 1 quand l'Âme gèle (golem du Gardien)
 var current_target: Interactable = null
 
 var _visual: Node3D
@@ -270,8 +271,8 @@ func _physics_process(delta: float) -> void:
 		if dir.length() > 1.0:
 			dir = dir.normalized()
 
-	velocity.x = dir.x * SPEED
-	velocity.z = dir.z * SPEED
+	velocity.x = dir.x * SPEED * speed_mult
+	velocity.z = dir.z * SPEED * speed_mult
 	_limit_to_walkable(delta)
 	if is_on_floor():
 		velocity.y = 0.0

@@ -22,8 +22,13 @@
   "vie": {
     "_aide": "Les flammes bleues de l'Âme. Chaque danger en éteint quelques-unes ; à 0, c'est l'échec (retour au début de la sous-zone, flammes rallumées). Tomber dans l'eau est un échec immédiat. « invincible_s » : temps de répit après un coup.",
     "flammes": 5,
-    "degats": { "boule": 1, "griffes": 2 },
+    "degats": { "boule": 1, "griffes": 2, "gel": 2, "gardien": 5 },
     "invincible_s": 1.4
+  },
+  "gardien_corrompu": {
+    "_aide": "A4 : l'âme du Gardien de la Vertu, corrompue par Tav. Golem de glace d'environ 6 m, couvert de pics. Il erre lentement autour de « pos » (jusqu'à « errance » mètres) en laissant une traînée de glace. À moins de « aura » mètres, l'Âme gèle peu à peu (plus vite si elle est près) et ralentit ; gelée tout à fait, elle perd des flammes (vie → degats → gel). S'il la touche, elle gèle aussitôt (degats → gardien). Il perd des pics de temps en temps et va manger un bloc de glace (« nourriture ») pour les faire repousser : c'est le moment de passer.",
+    "pos": [-22, 21], "errance": 6.0, "vitesse": 0.8, "aura": 2.0,
+    "nourriture": [[-27, 14], [-27, 28], [-17, 14], [-17, 28]]
   },
   "murmures": {
     "_aide": "Murmures des âmes : près de ces points, un chuchotement et des glyphes qui flottent puis s'effacent (jamais traduits). « id » renvoie à data/textes.json → murmures. Placés au fur et à mesure que les lieux sont construits.",

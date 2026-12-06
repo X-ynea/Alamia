@@ -244,6 +244,10 @@ func _run() -> void:
 	mur.queue_free()
 
 	print("[test] Eau et maison du Gardien…")
+	var golem: GolemGardien = ch.golem
+	golem.set_physics_process(false)       # il erre devant la porte : on le met de côté
+	golem.freeze = 0.0
+	ch.player.speed_mult = 1.0
 	_check(not ch.is_walkable(Vector3(-60, 0, 0)), "On ne marche pas sur l'eau")
 	_check(ch.is_walkable(Vector3(-30, 0, 20)), "Seuil de la maison praticable")
 	ch.player.global_position = Vector3(-28.0, 0.1, 20.0)
@@ -274,6 +278,44 @@ func _run() -> void:
 	await _wait_idle()
 	_check(not ("tal" in ch.carnet.known_words), "La fresque gelée n'apprend pas encore les mots")
 	_check(ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place")
+
+	print("[test] Le Gardien corrompu (A4)…")
+	_check(golem != null and golem.spikes_left() == 14, "Le golem de glace erre, couvert de pics")
+	golem.set_process(false)
+	golem.set_physics_process(true)
+	ch.flames = 5
+	var gp: Vector3 = golem.global_position
+	for k in 40:
+		ch.player.global_position = Vector3(gp.x + golem.body_radius + 1.2, 0.1, gp.z)
+		await get_tree().physics_frame
+	_check(golem.freeze > 0.1 and ch.player.speed_mult < 1.0, "Près de lui, l'Âme gèle et ralentit")
+	var gf: int = ch.failures
+	waited = 0
+	while ch.failures == gf and waited < 600:
+		waited += 1
+		ch.player.global_position = Vector3(gp.x + golem.body_radius + 0.6, 0.1, gp.z)
+		await get_tree().physics_frame
+	_check(ch.failures == gf + 1, "Gelée tout à fait plusieurs fois : l'Âme s'éteint")
+	await _wait_idle()
+	gf = ch.failures
+	ch.player.global_position = Vector3(gp.x + 0.5, 0.1, gp.z)
+	for k in 5:
+		await get_tree().physics_frame
+	_check(ch.failures == gf + 1, "S'il la touche, elle gèle aussitôt")
+	await _wait_idle()
+	golem.set_physics_process(false)
+	golem.freeze = 0.0
+	golem._apply_freeze()
+	for k in 8:
+		golem._shed()
+	_check(golem.spikes_left() == 6, "Il perd ses pics")
+	golem._food = golem._nearest_food()
+	golem.eating = true
+	golem._eat_timer = 0.05
+	golem.set_process(true)
+	for k in 5:
+		await get_tree().process_frame
+	_check(golem.spikes_left() == 14 and not golem.eating, "Il mange un bloc de glace : ses pics repoussent")
 
 	print("[test] Carnet…")
 	ch.toggle_carnet()

@@ -23,6 +23,7 @@ var world: Node3D
 var banquise: Banquise
 var epaves: Epaves
 var maison: MaisonGardien
+var golem: GolemGardien
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
 var snow_fx: CPUParticles3D
 var sfx: Sfx                       # bruitages (data/sons.json)
@@ -117,6 +118,11 @@ func _ready() -> void:
 	maison = MaisonGardien.new()
 	world.add_child(maison)
 	maison.setup(self)
+	var gd: Dictionary = Textes.rivage().get("gardien_corrompu", {})
+	if not gd.is_empty():
+		golem = GolemGardien.new()
+		world.add_child(golem)
+		golem.setup(self, gd)
 	if TouchControls.is_wanted():
 		touch = TouchControls.new()
 		add_child(touch)
