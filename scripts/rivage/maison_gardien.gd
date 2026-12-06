@@ -33,7 +33,7 @@ func setup(chapter: Node) -> void:
 	var x0: float = r[0]
 	var zc := (float(r[1]) + float(r[3])) * 0.5
 	_build_frost(r)
-	_build_lectern(Vector3(x0 + 5.2, 0.1, zc + 0.4))
+	_build_lectern(Vector3(x0 + 3.4, 0.1, zc + 0.4))
 	_build_fresco(Vector3(x0 + 0.22, 0.1, zc), float(r[3]) - float(r[1]))
 	_build_walls(r)
 	_build_furniture(r)
@@ -84,18 +84,16 @@ func _build_walls(r: Array) -> void:
 
 
 ## L'intérieur, figé à l'instant où le Gardien est sorti affronter la foule.
+## Pièce de 8 m sur 8 : porte à l'est, fresque à l'ouest, âtre au sud.
 func _build_furniture(r: Array) -> void:
 	var x0: float = r[0] + 0.2       # faces intérieures des murs
 	var x1: float = r[2] - 0.2
 	var z0: float = r[1] + 0.2
 	var z1: float = r[3] - 0.2
-	var east := PI / 2.0             # face avant vers l'est (vers la pièce, depuis le mur ouest)
-	# Mur du fond (ouest) : la fresque au centre, l'âtre éteint à côté.
-	_put("maison/atre.glb", Vector3(x0 + 0.5, 0.1, z1 - 1.05), east, 1.0, Vector3(1.9, 1.5, 1.0))
-	var shelf := _put("maison/etagere_ustensiles.glb", Vector3(x0 + 0.12, 1.4, z0 + 1.6), east)
-	if shelf:
-		Models.snow(shelf, 0.0)
-	var barrel := _put("maison/tonneau_eau.glb", Vector3(x0 + 1.7, 0.1, z1 - 0.45), 0.4, 1.0, Vector3(0.7, 0.8, 0.7))
+	_build_floor(r)
+	# Mur sud : l'âtre éteint, le tonneau d'eau gelée, l'étagère d'ustensiles.
+	_put("maison/atre.glb", Vector3(x0 + 1.4, 0.1, z1 - 0.5), PI, 1.0, Vector3(1.9, 1.5, 1.0))
+	var barrel := _put("maison/tonneau_eau.glb", Vector3(x0 + 2.95, 0.1, z1 - 0.4), 0.4, 1.0, Vector3(0.7, 0.8, 0.7))
 	if barrel:
 		# L'eau du tonneau est gelée : un disque de glace.
 		var disc := CylinderMesh.new()
@@ -104,31 +102,56 @@ func _build_furniture(r: Array) -> void:
 		disc.height = 0.04
 		disc.radial_segments = 16
 		Decor.mesh(barrel, disc, Vector3(0, 0.66, 0), Decor.flat(Color(0.72, 0.86, 1.0, 0.85), 0.1))
-	_put("maison/lampe_suspendue.glb", Vector3(-35.0, 2.05, 18.2), 0.3)
-	# Coin bureau (nord) : la bibliothèque, les livres tombés, une pile au pied du pupitre.
-	_put("maison/bibliotheque.glb", Vector3(-38.6, 0.1, z0 + 0.32), 0.0, 1.0, Vector3(1.2, 2.0, 0.6))
-	_put("maison/caisse_livres.glb", Vector3(-36.6, 0.1, z0 + 0.75), 0.0, 1.0, Vector3(1.3, 0.9, 1.0))
-	_put("maison/pile_livres.glb", Vector3(-36.1, 0.1, 21.3), 0.6)
-	# Coin repas (sud) : la table, le repas interrompu, la chaise renversée.
-	_put("objets/table.glb", Vector3(-34.2, 0.1, z1 - 1.3), 0.08, 1.0, Vector3(1.76, 1.0, 1.13))
-	_put("maison/plateau_repas.glb", Vector3(-34.3, 1.09, z1 - 1.3), 0.2)
-	var chair := _put("maison/chaise.glb", Vector3(-32.7, 0.45, z1 - 2.4), 1.1)
-	if chair:
-		chair.rotation.x = -PI / 2.0         # renversée sur le dos, repoussée en hâte
-	_put("maison/banc.glb", Vector3(-36.2, 0.1, z1 - 0.7), 0.0)
-	# Coin nuit (nord-est) : le lit, et la figurine interdite cachée à son pied.
-	_put("maison/lit.glb", Vector3(x1 - 0.7, 0.1, z0 + 0.97), 0.0, 1.0, Vector3(1.32, 0.9, 1.92))
-	figurine = _put("maison/figurine_interdite.glb", Vector3(x1 - 0.25, 0.1, z0 + 2.1), -2.2)
-	if figurine:
-		figurine.set_meta("objet_interdit", true)    # à inspecter plus tard
-	# Usure : poutre tombée, chaise brisée, porte de placard arrachée.
-	var beam := _put("maison/poutre_cassee.glb", Vector3(-33.3, 0.1, 18.6), 0.9)
-	if beam:
-		beam.rotation.z = 0.12
-	_put("maison/chaise_cassee.glb", Vector3(x0 + 0.8, 0.1, z0 + 0.8), 0.6)
-	var door := _put("maison/porte_placard.glb", Vector3(-39.6, 0.1, z1 - 0.2), PI)
+	var shelf := _put("maison/etagere_ustensiles.glb", Vector3(x0 + 4.1, 1.4, z1 - 0.12), PI)
+	if shelf:
+		Models.snow(shelf, 0.0)
+	_put("maison/lampe_suspendue.glb", Vector3(x0 + 3.9, 2.05, z0 + 2.4), 0.3)
+	# Mur nord : la bibliothèque, les livres tombés, le lit dans le coin, la porte
+	# de placard arrachée posée contre le mur.
+	_put("maison/bibliotheque.glb", Vector3(x0 + 1.0, 0.1, z0 + 0.32), 0.0, 1.0, Vector3(1.2, 2.0, 0.6))
+	_put("maison/caisse_livres.glb", Vector3(x0 + 2.65, 0.1, z0 + 0.75), 0.0, 1.0, Vector3(1.3, 0.9, 1.0))
+	var door := _put("maison/porte_placard.glb", Vector3(x0 + 4.2, 0.1, z0 + 0.2), 0.0)
 	if door:
 		door.rotation.x = -0.18              # posée contre le mur
+	_put("maison/lit.glb", Vector3(x1 - 0.7, 0.1, z0 + 0.97), 0.0, 1.0, Vector3(1.32, 0.9, 1.92))
+	figurine = _put("maison/figurine_interdite.glb", Vector3(x1 - 0.2, 0.1, z0 + 2.15), -2.2)
+	if figurine:
+		figurine.set_meta("objet_interdit", true)    # à inspecter plus tard
+	# Coin repas (sud-est) : la table, le repas interrompu, la chaise renversée.
+	_put("objets/table.glb", Vector3(x1 - 1.4, 0.1, z1 - 0.75), 0.05, 1.0, Vector3(1.76, 1.0, 1.13))
+	_put("maison/plateau_repas.glb", Vector3(x1 - 1.5, 1.09, z1 - 0.75), 0.2)
+	_put("maison/banc.glb", Vector3(x1 - 1.3, 0.1, z1 - 1.8), 0.0)
+	var chair := _put("maison/chaise.glb", Vector3(x1 - 0.45, 0.45, z1 - 1.95), 1.1)
+	if chair:
+		chair.rotation.x = -PI / 2.0         # renversée sur le dos, repoussée en hâte
+	# Bureau : une pile de registres au pied du pupitre ; une poutre tombée,
+	# une chaise brisée.
+	_put("maison/pile_livres.glb", Vector3(x0 + 3.9, 0.1, z0 + 4.9), 0.6)
+	var beam := _put("maison/poutre_cassee.glb", Vector3(x0 + 5.0, 0.1, z0 + 2.6), 0.9)
+	if beam:
+		beam.rotation.z = 0.12
+	_put("maison/chaise_cassee.glb", Vector3(x0 + 1.9, 0.1, z0 + 2.3), 0.6)
+
+
+## Le plancher (pièce « Floor_Floor » du kit du village, 4 m × 4 m), avec un
+## voile de givre dessus.
+func _build_floor(r: Array) -> void:
+	var n := Models.kit_part("Floor_Floor")
+	if n == null:
+		return
+	n.free()
+	var w: float = r[2] - r[0]
+	var d: float = r[3] - r[1]
+	var nx := maxi(1, int(ceil(w / 4.0)))
+	var nz := maxi(1, int(ceil(d / 4.0)))
+	for i in nx:
+		for k in nz:
+			var p := Models.kit_part("Floor_Floor")
+			add_child(p)
+			p.scale = Vector3(w / (4.0 * nx), 1.0, d / (4.0 * nz))
+			p.position = Vector3(r[0] + (i + 0.5) * w / nx, 0.09, r[1] + (k + 0.5) * d / nz)
+			p.rotation.y = PI / 2.0 if (i + k) % 2 == 1 else 0.0
+			Models.snow(p, 0.25)
 
 
 ## Pose un meuble avec un peu de givre dessus ; `solid` : taille de l'obstacle.
@@ -145,7 +168,7 @@ func _put(path: String, pos: Vector3, rot := 0.0, scale := 1.0, solid := Vector3
 func _build_frost(r: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4141
-	for k in 14:
+	for k in 10:
 		var side := k % 4
 		var t := rng.randf_range(0.1, 0.9)
 		var p: Vector3
