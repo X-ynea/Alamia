@@ -297,9 +297,28 @@ func _process(delta: float) -> void:
 	soul_near = lerpf(soul_near, target, 1.0 - exp(-delta * 3.0))
 	_flicker += delta * lerpf(2.2, 7.0, soul_near)
 	var beat := 0.5 + 0.5 * sin(_flicker * 2.0)
-	_heart.scale = Vector3.ONE * (1.0 + beat * lerpf(0.08, 0.35, soul_near))
+	heart_boost = maxf(0.0, heart_boost - delta * 0.8)
+	_heart.scale = Vector3.ONE * (1.0 + beat * lerpf(0.08, 0.35, soul_near) + heart_boost * 0.6)
 	if not _falling and _visual.scale.y > 0.5:
-		_heart_mat.emission_energy_multiplier = (1.0 + power * 1.5) * (1.0 + beat * lerpf(0.3, 2.5, soul_near))
+		_heart_mat.emission_energy_multiplier = (1.0 + power * 1.5) * (1.0 + beat * lerpf(0.3, 2.5, soul_near)) * (1.0 + heart_boost * 3.0)
+
+
+## Une flamme rallumée : le cœur-flamme pulse fort un instant.
+var heart_boost := 0.0
+
+
+func heart_pulse() -> void:
+	heart_boost = 1.0
+
+
+## Où est le cœur (pour la flamme qui s'envole vers l'âtre) ; on peut le cacher.
+func heart_position() -> Vector3:
+	return _heart.global_position if _heart else global_position + Vector3(0, 0.8, 0)
+
+
+func set_heart_visible(v: bool) -> void:
+	if _heart:
+		_heart.visible = v
 
 
 func _physics_process(delta: float) -> void:

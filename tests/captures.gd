@@ -120,6 +120,25 @@ func _run() -> void:
 	ch.player.global_position = Vector3(-11.0, 0.1, 12.5)
 	await _wait(1.0)
 	await _shot("6-gardien-corps")
+	# L'âtre contre le mur ouest, la flamme d'Aël qui s'y envole, le feu bleu.
+	ch.player.global_position = Vector3(-35.2, 0.1, 21.2)
+	await _wait(1.2)
+	await _shot("8-atre")
+	ch.flames = 2
+	ch.flames_hud.set_flames(2)
+	ch.maison.offer_flame()
+	while ch.maison.flame_orb == null:
+		await get_tree().process_frame
+	await _wait(0.6)
+	await _shot("8-flamme-vol")
+	while ch.busy:
+		await get_tree().process_frame
+	await _wait(0.5)
+	await _shot("8-feu-bleu")
+	# Une petite flamme bleue, cachée derrière une ruine du village.
+	ch.player.global_position = Vector3(3.0, 0.1, 27.8)
+	await _wait(1.2)
+	await _shot("8-lueur")
 	# Arrivée dans le village : le Gardien rugit, vu de près.
 	var golem: GolemGardien = ch.golem
 	golem.set_process(true)

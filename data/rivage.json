@@ -359,7 +359,7 @@
     }
   ],
   "vie": {
-    "_aide": "Les flammes bleues de l'Âme. Chaque danger en éteint quelques-unes ; à 0, c'est l'échec (retour au début de la sous-zone, flammes rallumées). Tomber dans l'eau est un échec immédiat. « invincible_s » : temps de répit après un coup.",
+    "_aide": "Les flammes bleues de l'Âme. Chaque danger en éteint quelques-unes ; à 0, c'est l'échec (retour au début de la sous-zone, flammes rallumées). On en regagne : 1 en entendant un écho pour la première fois, 1 par petite flamme bleue trouvée (habillage.json → lueurs), et toutes en confiant sa flamme à l'âtre de la maison du Gardien. Tomber dans l'eau est un échec immédiat. « invincible_s » : temps de répit après un coup.",
     "flammes": 5,
     "degats": {
       "boule": 1,

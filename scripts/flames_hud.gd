@@ -5,6 +5,7 @@ extends Control
 var max_flames := 5
 var flames := 5
 var _flash := 0.0          # clignotement quand une flamme s'éteint
+var _lit := {}             # flamme qui vient de se rallumer → éclat (1 → 0)
 var _t := 0.0
 
 
@@ -18,8 +19,12 @@ func _ready() -> void:
 	size = custom_minimum_size
 
 
-func set_flames(n: int, hurt := false) -> void:
+func set_flames(n: int, hurt := false, relit := false) -> void:
+	var before := flames
 	flames = clampi(n, 0, max_flames)
+	if relit:
+		for i in range(before, flames):
+			_lit[i] = 1.0
 	if hurt:
 		_flash = 1.0
 	queue_redraw()
@@ -28,6 +33,10 @@ func set_flames(n: int, hurt := false) -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_flash = maxf(0.0, _flash - delta * 1.5)
+	for i in _lit.keys():
+		_lit[i] = float(_lit[i]) - delta * 1.2
+		if _lit[i] <= 0.0:
+			_lit.erase(i)
 	queue_redraw()
 
 
@@ -49,6 +58,10 @@ func _draw() -> void:
 			pts.append(c + p + Vector2(sin(_t * 3.0 + i) * 0.6 * (-p.y / h), 0))
 		if lit:
 			var glow := Color(0.35, 0.65, 1.0, 0.25)
+			var burst := float(_lit.get(i, 0.0))
+			if burst > 0.0:
+				# Elle vient de se rallumer : un halo qui s'ouvre et s'efface.
+				draw_circle(c + Vector2(0, -4), 15.0 + (1.0 - burst) * 16.0, Color(0.6, 0.85, 1.0, burst * 0.5))
 			draw_circle(c + Vector2(0, -4), 15.0, glow)
 			draw_colored_polygon(pts, Color(0.45, 0.75, 1.0))
 			var inner := PackedVector2Array()

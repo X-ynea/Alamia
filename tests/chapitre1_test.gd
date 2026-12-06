@@ -212,9 +212,17 @@ func _run() -> void:
 	# L'écho de la pêcheuse.
 	await _go(ep.echo.global_position + Vector3(0.9, 0.1, 0.0))
 	_check(ch.player.current_target == ep.echo, "La statue de la pêcheuse est à portée")
+	ch.flames = 3
+	ch.flames_hud.set_flames(3)
 	ep.echo.interact()
 	await _wait_idle()
 	_check(GameState.flags.get("echo_pecheuse", false), "Écho de la pêcheuse entendu (sauvegardé)")
+	_check(ch.flames == 4, "Un écho entendu la première fois rallume une flamme")
+	ep.echo.interact()
+	await _wait_idle()
+	_check(ch.flames == 4, "Le réécouter ne rend rien")
+	ch.flames = 5
+	ch.flames_hud.set_flames(5)
 	_check(GameState.flags.get("aide_vue_echo", false), "Aide des échos affichée")
 	_check(ep.rongeur.position.distance_to(ch.player.global_position) < 13.0, "Le rongeur suit l'Âme")
 
@@ -313,6 +321,27 @@ func _run() -> void:
 	await _wait_idle()
 	_check(not ("tal" in ch.carnet.known_words), "La fresque gelée n'apprend pas encore les mots")
 	_check(ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place")
+	# L'âtre : Aël y confie sa flamme ; feu bleu, toutes les flammes rallumées.
+	_check(mg.hearth != null and mg.hearth.global_position.x < -36.0, "L'âtre est contre le mur ouest")
+	ch.flames = 1
+	ch.flames_hud.set_flames(1)
+	await mg.offer_flame()
+	_check(ch.flames == 5 and mg.fire_lit and GameState.flags.get("atre_allume", false), "L'âtre : feu bleu, toutes les flammes rallumées")
+	_check(not ch.busy and ch.player.can_move and ch.player._heart.visible, "La flamme revient dans la poitrine d'Aël")
+	# Une petite flamme bleue cachée : une flamme de plus, une seule fois.
+	var hab: Habillage = ch.get_node("Habillage")
+	_check(hab.lueurs.size() >= 2 and hab.lueurs.size() <= 3, "Deux ou trois petites flammes bleues cachées")
+	var lu: Lueur = hab.lueurs[1]
+	var back_pos: Vector3 = ch.player.global_position
+	ch.flames = 4
+	ch.flames_hud.set_flames(4)
+	ch.player.global_position = Vector3(lu.position.x + 1.0, 0.1, lu.position.z)
+	for k in 4:
+		await get_tree().process_frame
+	_check(ch.flames == 5 and GameState.flags.get("lueur_" + lu.id, false), "Petite flamme bleue ramassée : une flamme de plus")
+	ch.player.global_position = back_pos
+	await get_tree().process_frame
+	await get_tree().process_frame
 	_check(ch.get_node("Habillage").gardien_murmur != null, "Murmure près du corps du Gardien")
 
 	print("[test] Le Gardien corrompu (A4)…")
@@ -367,7 +396,6 @@ func _run() -> void:
 	_check(golem._food == lure_food, "Faire craquer la glace détourne le Gardien")
 	golem._food = {}
 	golem._stop_run()
-	_check(ch.last_hurt in ["gel", "gardien"] and str(Textes.data()["tav"].get("golem_mort", "")) != "", "Tué par le Gardien : Tav « Je t'avais dit de le laisser faire. »")
 
 	print("[test] La traque du Gardien…")
 	golem.set_physics_process(false)        # pas de gel pendant ces tests

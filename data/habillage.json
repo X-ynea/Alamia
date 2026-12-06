@@ -1,5 +1,5 @@
 {
-  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie.",
+  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie. « lueurs » : petites flammes bleues cachées (rares : 2 ou 3 dans tout le Rivage) ; chacune rallume 1 flamme, une seule fois (« id » pour la sauvegarde, « y » : hauteur).",
   "maisons": [],
   "statues": [
     {
@@ -531,6 +531,35 @@
         13.7,
         5.3
       ]
+    }
+  ],
+  "lueurs": [
+    {
+      "id": "ruine_nord_est",
+      "pos": [
+        6.0,
+        30.4
+      ],
+      "y": 0.45,
+      "note": "Derrière la ruine du coin nord-est du village."
+    },
+    {
+      "id": "bout_du_sentier",
+      "pos": [
+        5.1,
+        -4.0
+      ],
+      "y": 0.5,
+      "note": "Tout au bout du sentier des filets."
+    },
+    {
+      "id": "barque_epaves",
+      "pos": [
+        -15.0,
+        57.6
+      ],
+      "y": 0.65,
+      "note": "Dans une barque échouée, au fond du cimetière d'épaves."
     }
   ]
 }

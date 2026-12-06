@@ -10,6 +10,7 @@ var crab: Node3D
 var gardien_murmur: AudioStreamPlayer3D
 var obstacles: Array = []            # [centre (Vector2), rayon] : ce que le golem contourne
 var ruins: Array = []
+var lueurs: Array = []               # petites flammes bleues cachées
 var _crab_home := Vector3.ZERO
 var _crab_side := Vector3.RIGHT
 var _crab_sway := 1.2
@@ -74,6 +75,11 @@ func setup(chapter: Node) -> void:
 		_limit(l)
 	for g in d.get("passages", []):
 		_passage(g)
+	for l in d.get("lueurs", []):
+		var lu := Lueur.new()
+		add_child(lu)
+		lu.setup(ch, l)
+		lueurs.append(lu)
 	for a in d.get("arbres", []):
 		var pos := Vector3(a[0], 0.1, a[1])
 		Models.spawn(self, "vegetation/arbre_%d.glb" % _rng.randi_range(1, 3), pos, _rng.randf() * TAU,

@@ -1093,6 +1093,18 @@ func hurt(kind: String, from := Vector3.INF) -> bool:
 	return true
 
 
+## Une flamme se rallume (écho entendu, petite flamme bleue…) : le cœur
+## pulse et la flamme réapparaît dans le HUD. Renvoie vrai si une flamme manquait.
+func gain_flame(n := 1) -> bool:
+	if flames >= flames_hud.max_flames:
+		player.heart_pulse()
+		return false
+	flames = mini(flames_hud.max_flames, flames + n)
+	flames_hud.set_flames(flames, false, true)
+	player.heart_pulse()
+	return true
+
+
 ## Aël échoue : Tav hurle sa déception, fondu au blanc, retour au début
 ## de la sous-zone.
 ## `kind` : « mort » (l'Âme s'effondre) ou « chute » (dans l'eau).
@@ -1106,14 +1118,9 @@ func fail(kind := "mort") -> void:
 		await player.play_fall()
 	else:
 		await player.play_death()
-	# Un seul reproche à chaque fois, en faisant tourner la liste ; tué par le
-	# Gardien (contact ou gel), Tav rappelle qu'elle avait prévenu.
+	# Un seul reproche à chaque fois, en faisant tourner la liste.
 	var lines: Array = Textes.tav("echec")
-	var golem_line := str(Textes.data().get("tav", {}).get("golem_mort", ""))
-	if kind == "mort" and last_hurt in ["gardien", "gel"] and golem_line != "":
-		sfx.play("tav.cri_echec")
-		await ui.say("Voix", golem_line, Color(1.0, 0.6, 0.6))
-	elif not lines.is_empty():
+	if not lines.is_empty():
 		var line: String = lines[_fail_lines_used % lines.size()]
 		_fail_lines_used += 1
 		sfx.play("tav.cri_echec")          # le cri en même temps que le texte

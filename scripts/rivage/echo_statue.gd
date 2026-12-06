@@ -177,7 +177,11 @@ func _on_activated(_node) -> void:
 	ch.sfx.play("village.echo_statue")
 	await ch.ui.say(str(line.get("qui", "")), str(line.get("texte", "")), Color(0.85, 0.9, 1.0))
 	create_tween().tween_property(_mat, "emission_energy_multiplier", 0.4, 1.0)
+	# La première fois seulement, l'écho rallume une flamme.
+	var first := not GameState.flags.get("echo_" + id, false)
 	GameState.flags["echo_" + id] = true
+	if first and ch.has_method("gain_flame"):
+		ch.gain_flame(1)
 	# Ce qui a été dit à l'oral s'écrit dans le carnet, en langage courant.
 	var note := str(line.get("carnet", ""))
 	if note != "" and not GameState.heard.any(func(h): return h.get("texte", "") == note):

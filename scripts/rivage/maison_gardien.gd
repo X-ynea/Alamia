@@ -23,6 +23,11 @@ var _cut_k := 0.0                   # 0 : murs entiers, 1 : murs abaissés
 const CUT_HEIGHT := 0.25            # hauteur gardée (× hauteur du mur) : environ 0,75 m
 var _rect: Array = []
 var figurine: Node3D                # l'objet interdit, caché au pied du lit
+var hearth: Interactable            # l'âtre : Aël y confie sa flamme, le feu bleu soigne
+var fire_lit := false
+var _fire_light: OmniLight3D
+var _fire_fx: CPUParticles3D
+var _fire_pos := Vector3.ZERO
 
 
 func setup(chapter: Node) -> void:
@@ -121,8 +126,11 @@ func _build_furniture(r: Array) -> void:
 	var z0: float = r[1] + 0.2
 	var z1: float = r[3] - 0.2
 	_build_floor(r)
-	# Mur sud : l'âtre éteint, le tonneau d'eau gelée, l'étagère d'ustensiles.
-	_put("maison/atre.glb", Vector3(x0 + 1.4, 0.1, z1 - 0.5), PI, 1.0, Vector3(1.9, 1.5, 1.0))
+	# Mur ouest (à gauche à l'écran) : l'âtre, ouvert vers la pièce et la caméra.
+	_build_hearth(Vector3(x0 + 0.5, 0.1, z0 + 4.3))
+	# Mur sud : le lit, le tonneau d'eau gelée, l'étagère d'ustensiles.
+	_put("maison/lit.glb", Vector3(x0 + 1.15, 0.1, z1 - 0.72), PI, 1.0, Vector3(1.92, 0.9, 1.32))
+	figurine = _put("maison/figurine_interdite.glb", Vector3(x0 + 2.35, 0.1, z1 - 1.55), -2.2)
 	var barrel := _put("maison/tonneau_eau.glb", Vector3(x0 + 2.95, 0.1, z1 - 0.4), 0.4, 1.0, Vector3(0.7, 0.8, 0.7))
 	if barrel:
 		# L'eau du tonneau est gelée : un disque de glace.
@@ -140,8 +148,6 @@ func _build_furniture(r: Array) -> void:
 	var east := PI / 2.0
 	_put("maison/bibliotheque.glb", Vector3(x0 + 0.32, 0.1, z0 + 0.9), east, 1.0, Vector3(0.6, 2.0, 1.2))
 	_put("maison/caisse_livres.glb", Vector3(x0 + 0.75, 0.1, z0 + 2.45), east, 1.0, Vector3(1.0, 0.9, 1.3))
-	_put("maison/lit.glb", Vector3(x0 + 0.97, 0.1, z0 + 4.4), east, 1.0, Vector3(1.92, 0.9, 1.32))
-	figurine = _put("maison/figurine_interdite.glb", Vector3(x0 + 2.15, 0.1, z0 + 4.95), -2.2)
 	if figurine:
 		figurine.set_meta("objet_interdit", true)    # cachée au pied du lit, à inspecter plus tard
 	var door := _put("maison/porte_placard.glb", Vector3(x0 + 0.2, 0.1, z0 + 5.9), east)
@@ -193,6 +199,129 @@ func _put(path: String, pos: Vector3, rot := 0.0, scale := 1.0, solid := Vector3
 	if solid != Vector3.ZERO:
 		Models.solid_box(self, Vector3(pos.x, 0.1, pos.z), solid, rot)
 	return n
+
+# ---------------------------------------------------------------- L'âtre
+
+## L'âtre, contre le mur ouest, ouvert vers la pièce. Aël peut y confier sa
+## flamme de cœur : un feu bleu s'allume (il reste allumé), et toutes les
+## flammes se rallument. On peut recommencer à chaque visite : c'est le refuge.
+func _build_hearth(pos: Vector3) -> void:
+	_put("maison/atre.glb", pos, PI / 2.0, 1.0, Vector3(1.9, 1.5, 1.0))
+	_fire_pos = pos + Vector3(0.2, 0.3, 0.0)
+	_fire_light = OmniLight3D.new()
+	_fire_light.light_color = Color(0.35, 0.6, 1.0)
+	_fire_light.light_energy = 0.0
+	_fire_light.omni_range = 6.5
+	_fire_light.position = _fire_pos + Vector3(0.5, 0.5, 0)
+	add_child(_fire_light)
+	_fire_fx = CPUParticles3D.new()
+	_fire_fx.emitting = false
+	_fire_fx.amount = 48
+	_fire_fx.lifetime = 0.9
+	_fire_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_fire_fx.emission_sphere_radius = 0.22
+	_fire_fx.direction = Vector3.UP
+	_fire_fx.spread = 18.0
+	_fire_fx.gravity = Vector3(0, 0.9, 0)
+	_fire_fx.initial_velocity_min = 0.2
+	_fire_fx.initial_velocity_max = 0.55
+	_fire_fx.scale_amount_min = 0.5
+	_fire_fx.scale_amount_max = 1.2
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.6))
+	curve.add_point(Vector2(0.3, 1.0))
+	curve.add_point(Vector2(1, 0.0))
+	_fire_fx.scale_amount_curve = curve
+	var quad := SphereMesh.new()
+	quad.radius = 0.09
+	quad.height = 0.22
+	quad.radial_segments = 6
+	quad.rings = 3
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.vertex_color_use_as_albedo = true
+	fm.albedo_color = Color(0.45, 0.75, 1.0)
+	quad.material = fm
+	_fire_fx.mesh = quad
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.85, 0.95, 1.0, 1.0))
+	ramp.set_color(1, Color(0.2, 0.45, 1.0, 0.0))
+	_fire_fx.color_ramp = ramp
+	_fire_fx.position = _fire_pos
+	add_child(_fire_fx)
+	hearth = Interactable.new()
+	hearth.id = "atre"
+	hearth.prompt = "Confier ta flamme à l'âtre"
+	hearth.position = pos + Vector3(1.1, 0.8, 0)
+	add_child(hearth)
+	hearth.activated.connect(func(_n): offer_flame())
+	if GameState.flags.get("atre_allume", false):
+		_light_fire()
+
+
+func _light_fire() -> void:
+	fire_lit = true
+	_fire_fx.emitting = true
+	_fire_light.light_energy = 2.0
+
+
+## Aël envoie sa flamme de cœur dans l'âtre : elle vole jusqu'au foyer, le feu
+## bleu s'allume, les flammes se rallument une à une, puis elle revient.
+func offer_flame() -> void:
+	if ch.busy or ch.ui.busy:
+		return
+	ch.busy = true
+	ch.player.can_move = false
+	var orb := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.1
+	sm.height = 0.2
+	orb.mesh = sm
+	orb.material_override = Decor.glow(Color(0.5, 0.8, 1.0), 4.0)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.45, 0.75, 1.0)
+	glow.light_energy = 1.2
+	glow.omni_range = 2.0
+	orb.add_child(glow)
+	add_child(orb)
+	var start: Vector3 = ch.player.heart_position()
+	orb.global_position = start
+	ch.player.set_heart_visible(false)
+	flame_orb = orb
+	var go := create_tween()
+	go.tween_method(func(t: float): orb.global_position = start.lerp(_fire_pos, t) + Vector3(0, sin(t * PI) * 0.8, 0),
+			0.0, 1.0, 1.2).set_trans(Tween.TRANS_SINE)
+	await go.finished
+	orb.visible = false
+	if not fire_lit:
+		_light_fire()
+		_fire_light.light_energy = 0.0
+		create_tween().tween_property(_fire_light, "light_energy", 2.0, 0.8)
+	GameState.flags["atre_allume"] = true
+	await get_tree().create_timer(0.5).timeout
+	while ch.flames < ch.flames_hud.max_flames:
+		ch.gain_flame(1)
+		await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(0.3).timeout
+	orb.visible = true
+	var back := create_tween()
+	var home: Vector3 = ch.player.heart_position()
+	back.tween_method(func(t: float): orb.global_position = _fire_pos.lerp(home, t) + Vector3(0, sin(t * PI) * 0.6, 0),
+			0.0, 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	await back.finished
+	orb.queue_free()
+	flame_orb = null
+	ch.player.set_heart_visible(true)
+	ch.player.heart_pulse()
+	GameState.save()
+	ch.busy = false
+	ch.player.can_move = true
+
+
+var flame_orb: Node3D               # la flamme en vol (pour les captures)
+
 
 ## Givre : stalactites en haut des murs.
 func _build_frost(r: Array) -> void:
@@ -405,6 +534,10 @@ func _update_cut(delta: float) -> void:
 ## Les textes cachés n'apparaissent que tout près (on doit chercher).
 func _process(delta: float) -> void:
 	_update_cut(delta)
+	if fire_lit and _fire_light:
+		# Le feu bleu vacille.
+		var t := Time.get_ticks_msec() / 1000.0
+		_fire_light.light_energy = 2.0 + sin(t * 9.0) * 0.25 + sin(t * 23.0) * 0.15
 	if ch == null or ch.zone_id != ZONE:
 		return
 	var p: Vector3 = ch.player.global_position
