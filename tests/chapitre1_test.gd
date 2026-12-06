@@ -27,6 +27,27 @@ func _run() -> void:
 	_check(credits_back.is_visible_in_tree() and credits_back.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y, "Crédits : le bouton Retour est visible")
 	credits_back.pressed.emit()
 	_check(title._menu.visible and not title._credits.visible, "Crédits : retour au menu")
+	print("[test] Options…")
+	title._show_options()
+	await get_tree().process_frame
+	_check(title._options != null and title._options.is_visible_in_tree(), "Options depuis l'écran titre")
+	Options.set_preset("basse")
+	_check(Options.data["ssao"] == false and Options.data["aa"] == "fxaa" and Options.particles(100) == 30, "Préréglage « Basse »")
+	Options.set_preset("haute")
+	_check(Options.data["ssao"] == true and Options.particles(100) == 100, "Préréglage « Haute »")
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_F
+	Options.rebind("interact", ev)
+	_check(InputMap.action_has_event("interact", ev) and Options.describe("interact") == "F", "Touche réassignée")
+	Options.reset_keys()
+	_check("E" in Options.describe("interact"), "Touches par défaut")
+	Options.set_value("volume_musique", 0.5)
+	_check(absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musique")) - linear_to_db(0.5)) < 0.01, "Volume de la musique")
+	Options.set_value("volume_musique", 1.0)
+	_check(FileAccess.file_exists(Options.PATH), "Options sauvegardées")
+	title._options.closed.emit()
+	await get_tree().process_frame
+	_check(title._menu.visible, "Retour des options au menu")
 	title._music.stop()
 	title._music.stream = null
 	title.queue_free()
@@ -322,6 +343,15 @@ func _run() -> void:
 	ch.player.global_position = Vector3(-31.5, 0.1, 20.0)
 	for k in 3:
 		await get_tree().process_frame
+
+	print("[test] Pause…")
+	ch.pause_menu.open()
+	_check(get_tree().paused and ch.pause_menu.is_open(), "Pause ouverte : le jeu est figé")
+	ch.pause_menu._show_options()
+	await get_tree().process_frame
+	_check(ch.pause_menu._options != null, "Options depuis la pause")
+	ch.pause_menu.close()
+	_check(not get_tree().paused, "Pause refermée")
 
 	print("[test] Carnet…")
 	ch.toggle_carnet()

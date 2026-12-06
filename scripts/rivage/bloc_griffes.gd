@@ -97,7 +97,10 @@ func emerge() -> void:
 	emerging.emit()
 	var p := CPUParticles3D.new()
 	p.one_shot = true
-	p.amount = 40
+	if Options.particles(40) <= 0:      # options : pas de particules
+		p.free()
+		return
+	p.amount = Options.particles(40)
 	p.lifetime = 1.2
 	p.explosiveness = 0.7
 	p.direction = Vector3.UP

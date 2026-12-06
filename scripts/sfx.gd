@@ -33,6 +33,7 @@ static func _make_buses() -> void:
 		rv.wet = 0.22
 		rv.dry = 0.8
 		AudioServer.add_bus_effect(i, rv)
+		AudioServer.set_bus_send(i, "Voix" if AudioServer.get_bus_index("Voix") >= 0 else "Master")
 	if AudioServer.get_bus_index("Echo") < 0:
 		var j := AudioServer.bus_count
 		AudioServer.add_bus(j)
@@ -43,15 +44,19 @@ static func _make_buses() -> void:
 		rv2.wet = 0.4
 		rv2.dry = 0.8
 		AudioServer.add_bus_effect(j, rv2)
+		AudioServer.set_bus_send(j, "Voix" if AudioServer.get_bus_index("Voix") >= 0 else "Master")
 
 
-func _bus_for(e: Dictionary) -> StringName:
+func _bus_for(e: Dictionary, key := "") -> StringName:
 	var b := str(e.get("bus", ""))
 	if b == "lointain":
 		return &"Lointain"
 	if b == "echo":
 		return &"Echo"
-	return &"Master"
+	# Voix et murmures (Tav, âmes, l'enfant) : leur propre réglage de volume.
+	if key.begins_with("tav.") or key.begins_with("ames.") or key == "village.enfant_appel":
+		return &"Voix"
+	return &"Effets"
 
 
 ## Coupe net tous les sons en cours d'une clé (ex. les craquements quand la glace cède).
@@ -122,7 +127,7 @@ func play(key: String, index := -1, alternate := false, pitch_jitter := 0.0, vol
 		p.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	if muted:
 		p.volume_db = -80.0
-	p.bus = _bus_for(e)
+	p.bus = _bus_for(e, key)
 	p.set_meta("key", key)
 	add_child(p)
 	p.play()
@@ -155,6 +160,7 @@ func play_at(key: String, pos: Vector3, max_distance := 14.0) -> AudioStreamPlay
 	p.stream = s
 	p.volume_db = -80.0 if muted else float(e.get("volume_db", 0.0)) + 6.0
 	p.max_distance = max_distance
+	p.bus = _bus_for(e, key)
 	p.unit_size = 4.0
 	add_child(p)
 	p.global_position = pos
@@ -178,7 +184,7 @@ func loop(key: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.stream = s
 	p.volume_db = -80.0 if muted else float(e.get("volume_db", 0.0))
-	p.bus = _bus_for(e)
+	p.bus = _bus_for(e, key)
 	p.set_meta("key", key)
 	add_child(p)
 	p.play()

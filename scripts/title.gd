@@ -61,6 +61,7 @@ func _ready() -> void:
 	_continue = _button(_menu, "Continuer", _on_continue)
 	_continue.visible = GameState.has_save()
 	var parties := _button(_menu, "Parties", _show_slots)
+	_button(_menu, "Options", _show_options)
 	_button(_menu, "Crédits", _show_credits)
 	if OS.get_name() != "Web":
 		_button(_menu, "Quitter", func(): get_tree().quit())
@@ -118,6 +119,7 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
 	_music.volume_db = -8.0
+	_music.bus = &"Musique"
 	add_child(_music)
 	_music.play()
 
@@ -175,6 +177,19 @@ func _show_slots() -> void:
 	_slot_rows[0]["play"].grab_focus()
 
 
+var _options: OptionsMenu
+
+
+func _show_options() -> void:
+	_menu.visible = false
+	_options = OptionsMenu.new()
+	add_child(_options)
+	_options.closed.connect(func():
+		_options.queue_free()
+		_options = null
+		_show_menu())
+
+
 func _show_credits() -> void:
 	_menu.visible = false
 	_credits.visible = true
@@ -191,6 +206,10 @@ func _show_menu() -> void:
 
 ## Échap (ou B sur la manette) : retour au menu principal.
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _options:
+		_options.closed.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") and not _menu.visible:
 		_show_menu()
 		get_viewport().set_input_as_handled()

@@ -21,6 +21,11 @@ func _run() -> void:
 	add_child(title)
 	await _wait(0.5)
 	await _shot("1-titre")
+	title._show_options()
+	await _wait(0.4)
+	await _shot("1-options")
+	title._options.closed.emit()
+	await _wait(0.2)
 	title._music.stop()
 	title._music.stream = null
 	title.queue_free()
@@ -93,6 +98,10 @@ func _run() -> void:
 	ch.player.global_position = ch.golem.global_position + Vector3(3.5, 0.1, 3.0)
 	await _wait(1.0)
 	await _shot("6-golem")
+	ch.pause_menu.open()
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	await _shot("4-pause")
+	ch.pause_menu.close()
 	ch.toggle_carnet()
 	ch.carnet.tabs.current_tab = 1
 	await _wait(0.5)

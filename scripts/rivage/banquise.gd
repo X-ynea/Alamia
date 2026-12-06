@@ -149,7 +149,7 @@ func _break_ice(c: Dictionary) -> void:
 func _splash(pos: Vector3) -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
-	p.amount = 40
+	p.amount = maxi(1, Options.particles(40))
 	p.lifetime = 1.1
 	p.explosiveness = 0.95
 	p.direction = Vector3.UP

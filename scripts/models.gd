@@ -34,6 +34,7 @@ static func spawn(parent: Node3D, path: String, pos: Vector3, rot_y := 0.0, scal
 	n.rotation.y = rot_y
 	n.scale = Vector3.ONE * scale
 	parent.add_child(n)
+	_optimize(n, path, scale)
 	if radius > 0.0:
 		solid(parent, pos, radius, height)
 	return n
@@ -58,21 +59,48 @@ static func snow(n: Node3D, amount := 1.0) -> Node3D:
 	return n
 
 
-## Statue : on retire la dalle de glace (qui ne va pas avec le sol) et on ne
-## garde que deux cristaux à ses pieds.
+## Statue : on cache la dalle de glace (qui ne va pas avec le sol) ; les
+## cristaux à ses pieds restent, sans ombre.
 static func clean_statue(n: Node3D) -> Node3D:
 	if n == null:
 		return null
-	var crystals := 0
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var nm := str(mi.name).to_lower()
 		if "socle" in nm:
 			mi.visible = false
 		elif "cristal" in nm:
-			crystals += 1
-			if crystals > 2:
-				mi.visible = false
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
+
+
+## Distances d'affichage (depuis la caméra, qui est à ~25 m de l'Âme).
+const SMALL_RANGE := 42.0
+const LARGE_RANGE := 62.0
+static var _sizes: Dictionary = {}
+
+
+## Ombres et distance d'affichage selon la taille du modèle : pas d'ombre
+## sous 1 m, et les petits objets disparaissent (en fondu) plus tôt.
+static func _optimize(n: Node3D, path: String, scale: float) -> void:
+	if not _sizes.has(path):
+		var box := AABB()
+		var first := true
+		var inv := n.global_transform.affine_inverse()
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			if not mi.is_inside_tree():
+				continue
+			var b: AABB = (inv * mi.global_transform) * mi.get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		_sizes[path] = box.size if not first else Vector3.ONE
+	var size: Vector3 = _sizes[path] * scale
+	var biggest := maxf(size.x, maxf(size.y, size.z))
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		if biggest < 1.0:
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.visibility_range_end = SMALL_RANGE if biggest < 1.6 else LARGE_RANGE
+		g.visibility_range_end_margin = 4.0
+		g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
 ## Un obstacle invisible (cylindre).

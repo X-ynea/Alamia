@@ -100,7 +100,11 @@ func path_point(t: float) -> Vector3:
 func burst() -> void:
 	var p := CPUParticles3D.new()
 	p.one_shot = true
-	p.amount = 30
+	if Options.particles(30) <= 0:      # options : pas de particules
+		p.free()
+		reset()
+		return
+	p.amount = Options.particles(30)
 	p.lifetime = 0.9
 	p.explosiveness = 0.9
 	p.spread = 180.0

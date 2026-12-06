@@ -14,7 +14,8 @@ const HALO_ACTIVE := 0.9   # … quand un objet est à portée
 var camera: Camera3D
 var can_move := false
 var power := 0
-var speed_mult := 1.0            # < 1 quand l'Âme gèle (golem du Gardien)
+var speed_mult := 1.0
+var _motes: CPUParticles3D            # < 1 quand l'Âme gèle (golem du Gardien)
 var current_target: Interactable = null
 
 var _visual: Node3D
@@ -80,7 +81,9 @@ func _build_body() -> void:
 
 	# Petites lueurs qui montent autour de l'Âme, comme une braise froide.
 	var motes := CPUParticles3D.new()
-	motes.amount = 14
+	_motes = motes
+	motes.amount = maxi(1, Options.particles(14))
+	motes.emitting = Options.particles(14) > 0
 	motes.lifetime = 1.8
 	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	motes.emission_sphere_radius = 0.35
@@ -186,6 +189,13 @@ func _add_code_heart(model: Node3D) -> void:
 	core.material_override = core_mat
 	orb.add_child(core)
 	_heart = orb
+
+
+## Densité des lueurs autour de l'Âme (options : particules).
+func set_particles(n: int) -> void:
+	if _motes:
+		_motes.amount = maxi(1, n)
+		_motes.emitting = n > 0
 
 
 ## Ancienne version faite en code (cape, capuche, orbe), gardée en secours.

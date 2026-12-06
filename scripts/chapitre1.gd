@@ -16,7 +16,7 @@ var player: Player
 var ui: GameUI
 var carnet: Carnet
 var view: InscriptionView
-var touch: TouchControls
+var pause_menu: PauseMenu
 var music: AudioStreamPlayer
 var wind: AudioStreamPlayer
 var world: Node3D
@@ -123,9 +123,11 @@ func _ready() -> void:
 		golem = GolemGardien.new()
 		world.add_child(golem)
 		golem.setup(self, gd)
-	if TouchControls.is_wanted():
-		touch = TouchControls.new()
-		add_child(touch)
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.quit_to_title.connect(func(): get_tree().change_scene_to_file("res://scenes/title.tscn"))
+	Options.changed.connect(_apply_options)
+	_apply_options()
 	player.target_changed.connect(ui.show_prompt)
 
 	# Nouvelle partie ou partie chargée : on part du début de la sous-zone.
@@ -140,43 +142,10 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- Contrôles
 
+## Les touches sont créées par les options (scripts/options.gd).
 func _setup_input() -> void:
-	var keys := {
-		"move_up": [KEY_W, KEY_UP],
-		"move_down": [KEY_S, KEY_DOWN],
-		"move_left": [KEY_A, KEY_LEFT],
-		"move_right": [KEY_D, KEY_RIGHT],
-		"interact": [KEY_E, KEY_SPACE, KEY_ENTER],
-		"carnet": [KEY_C, KEY_TAB],
-	}
-	for action in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action, 0.3)
-		for k in keys[action]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = k
-			InputMap.action_add_event(action, ev)
-		match action:
-			"interact":
-				var jb := InputEventJoypadButton.new()
-				jb.button_index = JOY_BUTTON_A
-				InputMap.action_add_event(action, jb)
-			"carnet":
-				var jy := InputEventJoypadButton.new()
-				jy.button_index = JOY_BUTTON_Y
-				InputMap.action_add_event(action, jy)
-	var axes := {
-		"move_left": [JOY_AXIS_LEFT_X, -1.0],
-		"move_right": [JOY_AXIS_LEFT_X, 1.0],
-		"move_up": [JOY_AXIS_LEFT_Y, -1.0],
-		"move_down": [JOY_AXIS_LEFT_Y, 1.0],
-	}
-	for action in axes:
-		var jm := InputEventJoypadMotion.new()
-		jm.axis = axes[action][0]
-		jm.axis_value = axes[action][1]
-		InputMap.action_add_event(action, jm)
+	if not InputMap.has_action("pause"):
+		Options.setup_input()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,12 +153,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_carnet()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if carnet.visible:
 			toggle_carnet()
-		else:
-			get_tree().change_scene_to_file("res://scenes/title.tscn")
+		elif not view.is_open:
+			pause_menu.open()
+
+
+## Options graphiques qui dépendent de la scène (environnement, soleil, particules).
+func _apply_options() -> void:
+	Options.apply_environment(env, sun)
+	if snow_fx:
+		snow_fx.amount = maxi(1, Options.particles(500))
+		snow_fx.emitting = Options.particles(500) > 0
+	if player:
+		player.set_particles(Options.particles(14))
 
 
 func toggle_carnet() -> void:
@@ -255,7 +234,9 @@ func _build_environment() -> void:
 
 func _build_audio() -> void:
 	music = _loop_player("res://assets/audio/theme_principal.ogg", MUSIC_DB)
+	music.bus = &"Musique"
 	wind = _loop_player("res://assets/audio/vent_glace.ogg", WIND_DB)
+	wind.bus = &"Effets"
 
 
 func _loop_player(path: String, db: float) -> AudioStreamPlayer:
