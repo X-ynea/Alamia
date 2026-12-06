@@ -2,7 +2,7 @@
 #   - prototype-rivage → la démo (release « demo », page Web /demo/)
 #   - beta-zoneN, fix-zoneN → la zone en cours (release et page Web au nom de la branche)
 # Web : publiée sur GitHub Pages (branche gh-pages), un dossier par version,
-#       avec une page d'accueil qui liste toutes les versions.
+#       la page d'accueil envoie directement sur la démo.
 name: Tester et publier
 
 on:
@@ -137,22 +137,13 @@ jobs:
             find . -maxdepth 1 -type f ! -name .nojekyll -delete
             rm -rf "$VERSION" && mkdir "$VERSION" && cp -r ../builds/web/. "$VERSION"/
             touch .nojekyll
+            # Page d'accueil : elle envoie directement sur la démo (c'est le lien à partager).
+            # Les autres versions restent jouables à leur propre adresse (par exemple /beta-zone1/).
             {
               echo '<!doctype html><html lang="fr"><head><meta charset="utf-8">'
-              echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
-              echo '<title>Alamia</title><style>body{font-family:sans-serif;background:#141a26;color:#e6eefa;'
-              echo 'max-width:640px;margin:48px auto;padding:0 16px}a{color:#9cc8ff;font-size:1.3em}li{margin:14px 0}</style></head>'
-              echo '<body><h1>Alamia</h1><p>Choisis la version à jouer :</p><ul>'
-              for d in $(ls -d */ | tr -d / | sort); do
-                case "$d" in
-                  demo) label="Démo (prototype du Rivage)";;
-                  beta-zone*) label="Zone ${d#beta-zone} — version bêta";;
-                  fix-zone*) label="Zone ${d#fix-zone} — corrections";;
-                  *) label="$d";;
-                esac
-                echo "<li><a href=\"$d/\">$label</a></li>"
-              done
-              echo '</ul></body></html>'
+              echo '<meta http-equiv="refresh" content="0; url=demo/">'
+              echo '<title>Alamia</title><script>location.replace("demo/")</script></head>'
+              echo '<body><p><a href="demo/">Jouer à la démo d’Alamia</a></p></body></html>'
             } > index.html
             git add -A
             git commit -q -m "Web : $VERSION (${GITHUB_SHA::7})" || { echo "Rien à publier"; break; }
