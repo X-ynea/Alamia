@@ -1087,6 +1087,7 @@ func hurt(kind: String, from := Vector3.INF) -> bool:
 	flames_hud.set_flames(flames, true)
 	_invincible = float(vie.get("invincible_s", 1.4))
 	if flames <= 0:
+		player._last_hit_from = from
 		fail("mort")
 		return true
 	player.play_hurt(from)
@@ -1117,7 +1118,7 @@ func fail(kind := "mort") -> void:
 	if kind == "chute":
 		await player.play_fall()
 	else:
-		await player.play_death()
+		await player.play_death(last_hurt)
 	# Un seul reproche à chaque fois, en faisant tourner la liste.
 	var lines: Array = Textes.tav("echec")
 	if not lines.is_empty():

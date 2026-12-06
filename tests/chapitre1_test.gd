@@ -73,6 +73,10 @@ func _run() -> void:
 	add_child(ch)
 	await _wait_idle()
 	_check(ch.player.can_move, "L'Âme peut bouger après le réveil")
+	var pa: AnimationPlayer = ch.player.anim
+	_check(pa != null and pa.current_animation == "inactif_11", "Aël animé : « inactif 11 » de base")
+	_check(ch.player._heart != null and ch.player._heart.get_parent() is BoneAttachment3D, "Le cœur-flamme suit le buste d'Aël")
+	_check(ch.player.death_anim("gardien") == "mort_en_arriere" and ch.player.death_anim("gel") == "mort_lente_arriere" and ch.player.death_anim("griffes") == "mort_blessure", "Une mort différente selon ce qui tue Aël")
 	_check("banquise.rongeur" in ch.sfx.played, "Le rongeur a poussé son petit cri (son)")
 	_check(ch.zone_id == "banquise", "Départ sur la banquise")
 	_check(GameState.has_save(), "Partie enregistrée")

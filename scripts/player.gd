@@ -55,8 +55,8 @@ func _build_body() -> void:
 	_heart_mat.emission_enabled = true
 	_heart_mat.emission = Color(0.35, 0.7, 1.0)
 	_heart_mat.emission_energy_multiplier = 1.0
-	# Le modèle de l'autrice ; sinon (fichier absent) la version faite en code.
-	if not _build_model():
+	# Le modèle animé de l'autrice ; sinon l'ancien modèle ; sinon la version en code.
+	if not _build_animated() and not _build_model():
 		_build_code_body()
 
 	# Halo bleuté au sol : on repère Aël d'un coup d'œil, même sur la neige.
@@ -117,6 +117,114 @@ func _build_body() -> void:
 
 const MODEL := "res://assets/models/rivage/personnages/ael.glb"   # modèle Meshy de l'autrice
 const MODEL_SCALE := 1.2
+## Aël animé (squelette Mixamo de l'autrice) : 1,62 m dans le fichier, ramené
+## à la taille de l'ancien modèle (1,2 m). Ses animations :
+## « inactif_11 » (de base, en boucle), « inactif » (après un long moment sans
+## bouger), et des morts (« mort », « mort_en_arriere », « mort_blessure »,
+## « mort_dans_le_dos », « mort_lente_arriere », « chute », « effondrement_cote »).
+const ANIMATED := "res://assets/models/rivage/personnages/ael_anime.glb"
+const ANIMATED_SCALE := 1.2 / 1.62
+const IDLE_LONG := 14.0            # secondes sans bouger avant « inactif »
+var anim: AnimationPlayer
+var _still_t := 0.0
+var _dead := false
+
+
+## Aël animé : le modèle, son cœur-flamme (repris de l'ancien modèle) accroché
+## à la poitrine (il suit le corps pendant les morts), et « inactif_11 ».
+func _build_animated() -> bool:
+	if not ResourceLoader.exists(ANIMATED):
+		return false
+	var model := (load(ANIMATED) as PackedScene).instantiate() as Node3D
+	model.scale = Vector3.ONE * ANIMATED_SCALE
+	_visual.add_child(model)
+	var aps := model.find_children("*", "AnimationPlayer", true, false)
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	if aps.is_empty() or sks.is_empty():
+		model.queue_free()
+		return false
+	anim = aps[0]
+	for n in ["inactif_11", "inactif"]:
+		if anim.has_animation(n):
+			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR if n == "inactif_11" else Animation.LOOP_NONE
+	for n in anim.get_animation_list():
+		if n.begins_with("mort") or n in ["chute", "effondrement_cote"]:
+			anim.get_animation(n).loop_mode = Animation.LOOP_NONE
+	anim.animation_finished.connect(func(n):
+		if n == "inactif" and not _dead:
+			anim.play("inactif_11", 0.5))
+	anim.play("inactif_11")
+	# Le cœur : celui de l'ancien modèle, sur la poitrine, accroché au buste.
+	var sk: Skeleton3D = sks[0]
+	var bone := sk.find_bone("mixamorig_Spine2")
+	var heart_src: Node3D = null
+	if ResourceLoader.exists(MODEL):
+		var old := (load(MODEL) as PackedScene).instantiate() as Node3D
+		heart_src = old.find_child("coeur_flamme", true, false) as Node3D
+		if heart_src:
+			heart_src.get_parent().remove_child(heart_src)
+			var core := old.find_child("coeur_noyau", true, false) as Node3D
+			if core:
+				core.get_parent().remove_child(core)
+				heart_src.add_child(core)
+				core.transform = Transform3D(Basis(), Vector3(0, -0.012, 0.008))
+		old.free()
+	if heart_src == null or bone < 0:
+		_add_code_heart(model)
+		return true
+	var att := BoneAttachment3D.new()
+	att.bone_name = "mixamorig_Spine2"
+	sk.add_child(att)
+	att.add_child(heart_src)
+	# Place voulue, dans le repère du modèle (1,62 m de haut, face vers +Z).
+	var want := Transform3D(Basis.from_scale(Vector3.ONE * 1.62), Vector3(0.05, 1.17, 0.15))
+	var sk_in_model := Transform3D()
+	var n: Node = sk
+	while n != model and n is Node3D:
+		sk_in_model = (n as Node3D).transform * sk_in_model
+		n = n.get_parent()
+	heart_src.transform = (sk_in_model * sk.get_bone_global_rest(bone)).affine_inverse() * want
+	(heart_src as MeshInstance3D).material_override = _heart_mat
+	_heart = heart_src
+	return true
+
+
+## Il ne bouge plus depuis un moment : « inactif » (une fois), puis retour à
+## « inactif_11 ».
+func _update_idle(delta: float, moving: bool) -> void:
+	if anim == null or _dead:
+		return
+	if moving:
+		_still_t = 0.0
+		if anim.current_animation == "inactif":
+			anim.play("inactif_11", 0.3)
+		return
+	_still_t += delta
+	if _still_t > IDLE_LONG and anim.current_animation == "inactif_11" and anim.has_animation("inactif"):
+		_still_t = -8.0
+		anim.play("inactif", 0.5)
+
+
+## La mort qui va avec ce qui a tué Aël (« gardien », « gel », « griffes »,
+## « boule »…) ; frappé de dos : la mort « dans le dos ».
+func death_anim(cause: String) -> String:
+	var from_behind := false
+	if _last_hit_from != Vector3.INF:
+		var to_hit := _last_hit_from - global_position
+		to_hit.y = 0.0
+		var facing := Vector3(sin(_visual.rotation.y), 0, cos(_visual.rotation.y))
+		from_behind = to_hit.length() > 0.01 and facing.dot(to_hit.normalized()) < -0.3
+	var n := "mort"
+	match cause:
+		"gardien": n = "mort_en_arriere"
+		"gel": n = "mort_lente_arriere"
+		"griffes": n = "mort_dans_le_dos" if from_behind else "mort_blessure"
+		"boule": n = "mort_dans_le_dos" if from_behind else "chute"
+		_: n = "mort_dans_le_dos" if from_behind else "mort"
+	return n if anim and anim.has_animation(n) else "mort"
+
+
+var _last_hit_from := Vector3.INF
 
 
 ## Aël, modèle de l'autrice : manteau blanc-bleu ; le cœur en forme de flamme
@@ -347,8 +455,9 @@ func _physics_process(delta: float) -> void:
 	if dir.length() > 0.05:
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(dir.x, dir.z), 12.0 * delta)
 
+	_update_idle(delta, dir.length() > 0.05)
 	# Petit flottement : Aël ne marche pas tout à fait.
-	if not _falling:
+	if not _falling and not _dead:
 		_visual.position.y = 0.05 + sin(Time.get_ticks_msec() / 400.0) * 0.04
 
 	_update_target()
@@ -370,8 +479,24 @@ func _limit_to_walkable(delta: float) -> void:
 		velocity.z = 0.0
 
 
-## Animation d'échec : l'Âme s'effondre et s'éteint.
-func play_death() -> void:
+## Animation d'échec : l'Âme s'effondre et s'éteint. Avec le modèle animé,
+## une mort qui dépend de la cause (voir death_anim).
+func play_death(cause := "") -> void:
+	if anim:
+		_dead = true
+		var n := death_anim(cause)
+		var a := anim.get_animation(n)
+		# Les longues morts sont jouées plus vite (3 s environ au plus).
+		var speed := maxf(1.0, a.length / 3.2)
+		anim.play(n, 0.15, speed)
+		var dur := a.length / speed
+		_visual.position.y = 0.0
+		var d := create_tween().set_parallel(true)
+		d.tween_property(_heart_mat, "emission_energy_multiplier", 8.0, 0.25)
+		d.tween_property(_light, "light_energy", 0.0, dur)
+		d.chain().tween_property(_heart_mat, "emission_energy_multiplier", 0.0, 0.6)
+		await get_tree().create_timer(dur + 0.3).timeout
+		return
 	var t := create_tween().set_parallel(true)
 	t.tween_property(_visual, "scale", Vector3(1.5, 0.05, 1.5), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	t.tween_property(_visual, "rotation:y", _visual.rotation.y + TAU, 0.9)
@@ -394,6 +519,7 @@ func play_fall() -> void:
 
 ## Un coup : l'Âme recule un peu et clignote.
 func play_hurt(from := Vector3.INF) -> void:
+	_last_hit_from = from
 	if from != Vector3.INF:
 		var away := global_position - from
 		away.y = 0.0
@@ -415,6 +541,10 @@ func play_hurt(from := Vector3.INF) -> void:
 ## L'Âme réapparaît, intacte.
 func revive() -> void:
 	_falling = false
+	_dead = false
+	_last_hit_from = Vector3.INF
+	if anim:
+		anim.play("inactif_11")
 	_visual.position.y = 0.05
 	_visual.scale = Vector3.ONE
 	_light.light_energy = 0.6 + power * 0.6

@@ -233,6 +233,19 @@ func _run() -> void:
 	await _wait(0.5)
 	await _shot("4-carte")
 	ch.toggle_carnet()
+	# Aël animé, de près : au repos, puis deux morts.
+	ch.player.global_position = Vector3(-3.0, 0.1, 33.0)
+	ch.cam_zoom = 5.0
+	await _wait(1.5)
+	await _shot("9-ael")
+	for m in [["9-mort-gardien", "gardien"], ["9-mort-gel", "gel"]]:
+		ch.player.play_death(m[1])
+		await _wait(2.4)
+		await _shot(m[0])
+		await _wait(1.5)
+		ch.player.revive()
+		await _wait(0.6)
+	ch.cam_zoom = 14.0
 	GameState.delete_save()
 	get_tree().quit(0)
 
