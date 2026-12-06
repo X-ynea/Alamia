@@ -2,15 +2,16 @@ class_name GolemGardien
 extends Node3D
 ## A4 : l'âme du Gardien de la Vertu, corrompue par Tav après la Léthargie.
 ## Un grand golem de glace (environ 6 m), couvert de pics. Il erre lentement
-## autour de la maison du Gardien en laissant une traînée de glace.
+## dans le village en laissant des empreintes de givre.
 ## - À moins de « aura » mètres (2 m), l'Âme gèle peu à peu : ses pas ralentissent,
 ##   le givre gagne l'écran ; plus l'Âme est près, plus ça va vite. Au gel complet,
 ##   l'Âme perd des flammes (« gel » dans rivage.json → vie → degats).
 ## - S'il touche une créature, la créature gèle aussitôt (l'Âme : échec ; le rongeur :
 ##   figé un moment).
-## - Il n'attaque pas : il vagabonde, et de temps en temps un pic se détache.
-##   Quand il lui en manque trop, il va manger un bloc de glace pour les
-##   faire repousser. C'est le moment de passer.
+## - Il traque l'Âme dans le village (voir « Traque » plus bas).
+## - De temps en temps un pic s'use ; quand il lui en manque trop, il va manger
+##   un bloc de glace pour les faire repousser. C'est le moment de passer.
+##   Faire craquer un bloc l'attire aussi, même en pleine course.
 ## Réglages : data/rivage.json → « gardien_corrompu ».
 
 const MONSTER := "personnages/golem_gardien.glb"     # le monstre de glace de l'autrice (animé)
@@ -33,7 +34,6 @@ var _foods: Array = []              # {node, pos, ready_at}
 var _shed_timer := 14.0
 var _eat_timer := 0.0
 var _food: Dictionary = {}
-var _walked := 0.0
 var _trail: Array = []
 var _trail_mat: StandardMaterial3D
 var _ice_mat: StandardMaterial3D
@@ -70,9 +70,7 @@ func setup(chapter: Node, d: Dictionary) -> void:
 		it.position = Vector3(0, 0.8, 0)
 		n.add_child(it)
 		it.activated.connect(func(_x): lure(food))
-	for w in d.get("ronde", []):
-		_route.append([Vector3(w[0], 0.1, w[1]), str(w[2]) if w.size() > 2 else ""])
-	_pick_target()
+	_setup_hunt(d)
 	_build_frost_overlay()
 
 
@@ -155,11 +153,6 @@ func _build_body() -> void:
 
 var _skel: Skeleton3D
 var _bones := {}                  # nom → [index, rotation de repos]
-var chasing := false
-const CHASE_SEE := 7.0            # il repère l'Âme à cette distance…
-const CHASE_LOSE := 12.0          # … et abandonne au-delà
-const CHASE_SPEED := 1.7          # plus lent que l'Âme (4,5 m/s) : on peut fuir
-const CHASE_LEASH := 13.0         # il ne s'éloigne pas trop de sa maison
 var _anim: AnimationPlayer
 var _anim_name := ""
 var _scream_cd := 4.0
@@ -219,8 +212,8 @@ func _rest_pose() -> void:
 	_anim.pause()
 
 
-func scream() -> void:
-	if _anim == null or _anim_name == "" or _scream_cd > 0.0:
+func scream(force := false) -> void:
+	if _anim == null or _anim_name == "" or (_scream_cd > 0.0 and not force):
 		return
 	_scream_cd = 15.0
 	_anim.play(_anim_name)
@@ -260,46 +253,70 @@ func spikes_left() -> int:
 	return n
 
 
-# ---------------------------------------------------------------- Vie
+# ---------------------------------------------------------------- Traque
 
-var _route: Array = []            # la ronde du Gardien : [point, « seuil » / « foule » / ""]
-var _route_i := -1
-var _pause := 0.0
-var _pause_dir := Vector3.ZERO
-var _watch := Vector3.INF         # il regarde vers ce point, immobile (registre lu)
-const CROWD := Vector3(-7, 0, 20) # la foule des statues, qu'il surveille
+## Il traque l'Âme dans le village, sans jamais en sortir :
+## - il marche vers l'Âme, plus lentement qu'elle (environ 58 % de sa vitesse) ;
+## - près de ses « points sensibles » (le corps du Gardien, le seuil de sa
+##   maison), il s'arrête, rugit (figé pendant tout le cri), puis court
+##   (110 % de la vitesse de l'Âme) pendant 6 s au plus, ou jusqu'à ce que
+##   l'Âme soit loin (15 m) ou à l'abri ;
+## - dans la maison, l'Âme est à l'abri : il s'arrête au seuil et regarde dedans ;
+## - hors du village, il fait demi-tour et erre près de chez lui ;
+## - pendant un écho (ou toute scène), il ne bouge plus.
+const WALK_SPEED := 2.6
+const RUN_SPEED := 4.95
+const RUN_TIME := 6.0
+const RUN_LOSE := 15.0
+const HOT_RADIUS := 6.0
+const MARGIN := 2.0                   # il reste à 2 m des bords du village
+var _watch := Vector3.INF            # il regarde vers ce point, immobile (registre lu)
+var _hots: Array = []                # points sensibles
+var _armed: Array = []               # un point ne relance la course qu'une fois qu'on s'en est éloigné
+var _threshold := Vector3(-28.2, 0.1, 20.0)
+var _area := Rect2(-28, 7, 41, 29)   # le village, moins la marge
+var _roar_t := 0.0                   # figé tant que > 0 (pendant le cri)
+var _charge_after := false
+var running := false
+var _run_t := 0.0
+var _idle_t := 0.0
+var _step_count := 0
+var _feet: Array = []                # deux lecteurs 3D pour les pas (ils se chevauchent en courant)
+var _foot_i := 0
+var obstacles: Array = []            # [centre (Vector2), rayon] : statues, ruines
+var focus: Node3D                    # ce que regarde la caméra pendant le plan d'arrivée
 
 
-## Prochain point de sa ronde (sinon un point au hasard autour de chez lui).
-func _pick_target() -> void:
-	if _route.is_empty():
-		var a := _rng.randf() * TAU
-		_target = home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(1.0, wander)
-		return
-	# Reprend au point le plus proche s'il vient de quitter la ronde.
-	if _route_i < 0:
-		var best := INF
-		for i in _route.size():
-			var dd := position.distance_to(_route[i][0])
-			if dd < best:
-				best = dd
-				_route_i = i
-	else:
-		_route_i = (_route_i + 1) % _route.size()
-	_target = _route[_route_i][0]
-
-
-## Arrivé à un point de la ronde : il s'arrête au seuil de sa maison, ou se
-## tourne vers la foule pour la surveiller.
-func _arrive() -> void:
-	var kind: String = _route[_route_i][1] if _route_i >= 0 and _route_i < _route.size() else ""
-	if kind == "seuil":
-		_pause = 4.0
-		_pause_dir = Vector3(-1, 0, 0)       # face à sa porte (à l'ouest)
-	elif kind == "foule":
-		_pause = 3.5
-		_pause_dir = (CROWD - position).normalized()
+func _setup_hunt(d: Dictionary) -> void:
+	focus = Node3D.new()
+	focus.position = Vector3(0, 2.6, 0)
+	add_child(focus)
+	for h in d.get("points_sensibles", [[-6.5, 9.5], [-27.0, 20.0]]):
+		_hots.append(Vector3(h[0], 0.1, h[1]))
+		_armed.append(true)
+	var t: Array = d.get("seuil", [-28.2, 20.0])
+	_threshold = Vector3(t[0], 0.1, t[1])
+	var r: Array = ch.zone_data("village").get("rect", [-30, 5, 15, 38]) if ch.has_method("zone_data") else [-30, 5, 15, 38]
+	_area = Rect2(r[0] + MARGIN, r[1] + MARGIN, r[2] - r[0] - 2.0 * MARGIN, r[3] - r[1] - 2.0 * MARGIN)
+	for k in 2:
+		var a := AudioStreamPlayer3D.new()
+		a.max_distance = 34.0
+		a.unit_size = 7.0
+		a.bus = &"Effets"
+		a.position = Vector3(0, 0.5, 0)
+		add_child(a)
+		_feet.append(a)
 	_pick_target()
+
+
+## Un point au hasard autour de chez lui (quand l'Âme n'est pas dans le village).
+func _pick_target() -> void:
+	var a := _rng.randf() * TAU
+	_target = _clamp(home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(1.0, wander))
+
+
+func _clamp(p: Vector3) -> Vector3:
+	return Vector3(clampf(p.x, _area.position.x, _area.end.x), p.y, clampf(p.z, _area.position.y, _area.end.y))
 
 
 func _tav_line() -> void:
@@ -313,21 +330,50 @@ func _tav_line() -> void:
 			ch.ui.say("Voix", line, ch.TAV_VOICE, true)
 
 
-## Le Gardien s'immobilise et regarde vers `point` (Vector3.INF : il reprend sa ronde).
+## Le Gardien s'immobilise et regarde vers `point` (Vector3.INF : il reprend la traque).
 func watch(point: Vector3) -> void:
 	_watch = point
 	if point != Vector3.INF:
-		chasing = false
+		_stop_run()
 
 
 func is_watching() -> bool:
 	return _watch != Vector3.INF
 
 
+## Pendant son cri, il ne bouge pas d'un pouce (ni pas, ni rotation).
+func is_screaming() -> bool:
+	return _roar_t > 0.0 or (_anim != null and _anim.is_playing())
+
+
+## Il s'arrête, se tourne vers `face` et rugit ; s'il doit courir ensuite,
+## la course commence à la fin du cri.
+func roar(face := Vector3.INF, then_run := false, sound := true) -> void:
+	if face != Vector3.INF:
+		var dir := face - position
+		if Vector2(dir.x, dir.z).length() > 0.1:
+			rotation.y = atan2(dir.x, dir.z)
+	_pose_walk(_step, 0.0)
+	scream(true)
+	_roar_t = 2.3
+	if _anim and _anim_name != "":
+		_roar_t = maxf(_roar_t, _anim.get_animation(_anim_name).length)
+	_charge_after = then_run
+	if sound and ch.sfx:
+		ch.sfx.play_at("golem.rugissement", global_position + Vector3(0, 4, 0), 45.0)
+
+
+func _stop_run() -> void:
+	running = false
+	_run_t = 0.0
+	_charge_after = false
+
+
 func _turn_to(dir: Vector3, delta: float, speed_rad := 0.8) -> void:
 	if dir.length() > 0.01:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * speed_rad)
 	_pose_walk(_step, 0.0)
+	_body.rotation.x = move_toward(_body.rotation.x, 0.0, delta)
 
 
 func _process(delta: float) -> void:
@@ -335,12 +381,16 @@ func _process(delta: float) -> void:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	_scream_cd -= delta
-	if _anim and _near_player(6.0):
-		scream()
+	if _roar_t > 0.0:
+		_roar_t -= delta
+		if _roar_t <= 0.0 and _charge_after:
+			_charge_after = false
+			running = true
+			_run_t = RUN_TIME
 	if eating:
 		_eat(delta)
 	else:
-		# Un pic se détache de temps en temps ; trop peu de pics : il va manger.
+		# Un pic s'use de temps en temps ; trop peu de pics : il va manger.
 		_shed_timer -= delta
 		if _shed_timer <= 0.0:
 			_shed_timer = _rng.randf_range(10.0, 18.0)
@@ -366,52 +416,125 @@ func _process(delta: float) -> void:
 
 
 func _walk(delta: float) -> void:
+	# Pendant le cri : figé.
+	if is_screaming():
+		return
 	# Lecture du registre : immobile, tourné lentement vers sa maison.
 	if _watch != Vector3.INF:
 		_turn_to(_watch - position, delta, 0.6)
 		return
+	# Écho, inscription, échec… : il attend la fin de la scène.
+	if ch.busy:
+		_turn_to(Vector3.ZERO, delta)
+		return
 	# Tav, la première fois que l'Âme approche : « Laisse-le. »
 	_tav_line()
-	if _pause > 0.0 and not chasing:
-		_pause -= delta
-		_turn_to(_pause_dir, delta)
-		return
-	# Poursuite : il repère l'Âme de près et la suit, lentement.
 	var p: Vector3 = ch.player.global_position
 	var dp := Vector2(p.x - position.x, p.z - position.z).length()
-	var in_zone: bool = ch.zone_id in ZONES and not ch.busy
-	if not chasing and in_zone and dp < CHASE_SEE and _food.is_empty():
-		chasing = true
-		scream()
-	elif chasing and (not in_zone or dp > CHASE_LOSE or position.distance_to(home) > CHASE_LEASH):
-		chasing = false
-		_route_i = -1
-		_pick_target()
-	if chasing:
-		_target = Vector3(p.x, position.y, p.z)
+	var hunting: bool = ch.zone_id in ZONES and ch.player.can_move
+	var sheltered: bool = ch.zone_id == "gardien"
+	if running:
+		_run_t -= delta
+		if _run_t <= 0.0 or not hunting or dp > RUN_LOSE:
+			_stop_run()
+	# Points sensibles : l'Âme s'en approche → il rugit, puis court.
+	for i in _hots.size():
+		var dh := Vector2(p.x - _hots[i].x, p.z - _hots[i].z).length()
+		if dh > HOT_RADIUS + 3.0:
+			_armed[i] = true
+		elif dh < HOT_RADIUS and _armed[i] and hunting and not running and _food.is_empty():
+			_armed[i] = false
+			roar(p, true)
+			return
+	var v := speed
+	var reach := 0.4
+	if not _food.is_empty():
+		_target = _food["pos"]
+		reach = 1.6
+		v = RUN_SPEED if running else WALK_SPEED
+	elif hunting:
+		_target = _clamp(Vector3(p.x, position.y, p.z))
+		reach = body_radius * 0.6
+		v = RUN_SPEED if running else WALK_SPEED
+	elif sheltered:
+		# L'Âme est dans la maison : il s'arrête au seuil et regarde dedans.
+		_target = _threshold
+		v = WALK_SPEED
+		if Vector2(_threshold.x - position.x, _threshold.z - position.z).length() < 0.5:
+			_turn_to(Vector3(-1, 0, 0), delta, 1.5)
+			return
 	var to := _target - position
 	to.y = 0.0
-	var reach := 1.6 if not _food.is_empty() else 0.4
-	if to.length() < reach and not chasing:
+	if to.length() < reach:
 		if not _food.is_empty():
 			eating = true
 			_eat_timer = 4.0
+			_stop_run()
 			scream()
 			return
-		_arrive()
+		if hunting:
+			_turn_to(to, delta, 2.0)
+			return
+		# Errance : il souffle un peu, puis repart.
+		_idle_t -= delta
+		_turn_to(Vector3.ZERO, delta)
+		if _idle_t <= 0.0:
+			_idle_t = _rng.randf_range(1.5, 3.5)
+			_pick_target()
 		return
-	var v := CHASE_SPEED if chasing else speed
-	var step := minf(v * delta, maxf(to.length() - (body_radius * 0.6 if chasing else 0.0), 0.0))
-	if step > 0.0:
-		position += to.normalized() * step
-	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), delta * (2.5 if chasing else 1.2))
-	# Pas lourds : jambes et bras animés sur son squelette.
-	_step += delta * v * 2.4
-	_pose_walk(_step, 1.0)
-	_walked += step
-	if _walked > 1.1:
-		_walked = 0.0
+	var dir := _steer(to.normalized())
+	var step := minf(v * delta, to.length())
+	position = _clamp(position + dir * step)
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * (4.0 if running else 2.0))
+	# Pas lourds : un pas par seconde en marchant, presque deux en courant.
+	var cadence := 1.0 / 0.55 if running else (1.0 if v >= WALK_SPEED * 0.9 else 0.6)
+	_step += delta * PI * cadence
+	var n := int(_step / PI)
+	if n != _step_count:
+		_step_count = n
+		_footstep()
 		_drop_trail()
+	_pose_walk(_step, 1.35 if running else 1.0)
+	# En courant, il se penche en avant.
+	_body.rotation.x = move_toward(_body.rotation.x, 0.22 if running else 0.0, delta * 0.8)
+
+
+## Contourne les statues et les ruines plutôt que de passer au travers.
+func _steer(dir: Vector3) -> Vector3:
+	var here := Vector2(position.x, position.z)
+	var d2 := Vector2(dir.x, dir.z)
+	for o in obstacles:
+		var c: Vector2 = o[0]
+		var r: float = float(o[1]) + body_radius
+		var off := here - c
+		var dist := off.length()
+		if dist < 0.01 or dist > r + 1.5:
+			continue
+		# Seulement si l'obstacle est devant.
+		if off.dot(d2) > 0.0 and dist > r:
+			continue
+		var away := off / dist
+		var tangent := Vector2(-away.y, away.x)
+		if tangent.dot(d2) < 0.0:
+			tangent = -tangent
+		var k := clampf((r + 1.5 - dist) / 1.5, 0.0, 1.0)
+		d2 = (d2 + tangent * k * 1.5 + away * (2.0 if dist < r else 0.3) * k).normalized()
+	return Vector3(d2.x, 0, d2.y)
+
+
+func _footstep() -> void:
+	if _feet.is_empty() or ch.sfx == null or ch.sfx.muted:
+		return
+	var e: Dictionary = ch.sfx.entry("golem.pas")
+	var files: Array = e.get("fichiers", [])
+	if files.is_empty():
+		return
+	var a: AudioStreamPlayer3D = _feet[_foot_i]
+	_foot_i = (_foot_i + 1) % _feet.size()
+	a.stream = load(str(files[_rng.randi() % files.size()]))
+	a.volume_db = float(e.get("volume_db", 0.0))
+	a.pitch_scale = (1.15 if running else 1.0) + _rng.randf_range(-0.05, 0.05)
+	a.play()
 
 
 ## Marche faite en code sur le squelette (le modèle n'a qu'un cri) :
@@ -443,11 +566,11 @@ func _bone(bone_name: String, axis: Vector3, angle: float) -> void:
 	_skel.set_bone_pose_rotation(b[0], b[1] * Quaternion(axis, angle))
 
 
-## Attirer le Gardien vers un bloc de glace : il lâche la poursuite et vient manger.
+## Attirer le Gardien vers un bloc de glace : il lâche l'Âme et vient manger
+## (même en pleine course : il y court).
 func lure(f: Dictionary) -> void:
 	if not f["node"].visible or eating:
 		return
-	chasing = false
 	_food = f
 	_target = f["pos"]
 	scream()
@@ -495,7 +618,6 @@ func _eat(delta: float) -> void:
 		eating = false
 		_body.rotation.x = 0.0
 		regrow()
-		_route_i = -1
 		_pick_target()
 
 

@@ -1,5 +1,5 @@
 {
-  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos).",
+  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie.",
   "maisons": [],
   "statues": [
     {
@@ -388,5 +388,149 @@
       -0.3
     ],
     "balancement": 1.2
-  }
+  },
+  "ruines": [
+    {
+      "modele": "ruines/ruine_maison.glb",
+      "pos": [
+        -23.5,
+        34.2
+      ],
+      "rot": 12,
+      "echelle": 1.0,
+      "note": "Coin nord-ouest, loin des statues."
+    },
+    {
+      "modele": "ruines/ruine_maison.glb",
+      "pos": [
+        8.5,
+        33.0
+      ],
+      "rot": -25,
+      "echelle": 0.95
+    },
+    {
+      "modele": "ruines/ruine_maison.glb",
+      "pos": [
+        3.6,
+        24.2
+      ],
+      "rot": 80,
+      "echelle": 0.9,
+      "note": "Entre la rameuse et le bord est."
+    },
+    {
+      "modele": "ruines/ruine_cabane.glb",
+      "pos": [
+        -16.0,
+        8.4
+      ],
+      "rot": 90,
+      "echelle": 1.0,
+      "note": "Au sud, entre le vieil homme et le corps du Gardien."
+    },
+    {
+      "modele": "ruines/ruine_cabane.glb",
+      "pos": [
+        8.0,
+        14.5
+      ],
+      "rot": 40,
+      "echelle": 0.92
+    },
+    {
+      "modele": "ruines/ruine_cabane.glb",
+      "pos": [
+        2.0,
+        8.6
+      ],
+      "rot": -15,
+      "echelle": 1.06
+    }
+  ],
+  "limites": [
+    {
+      "type": "barques",
+      "de": [
+        -25.5,
+        37.6
+      ],
+      "a": [
+        -7.8,
+        37.6
+      ],
+      "note": "Côté épaves, à l'ouest du passage."
+    },
+    {
+      "type": "barques",
+      "de": [
+        -3.4,
+        37.6
+      ],
+      "a": [
+        15.5,
+        37.6
+      ],
+      "note": "Côté épaves, à l'est du passage."
+    },
+    {
+      "type": "filets",
+      "de": [
+        15.0,
+        5.2
+      ],
+      "a": [
+        15.0,
+        17.4
+      ],
+      "note": "Côté port, au sud du passage."
+    },
+    {
+      "type": "filets",
+      "de": [
+        15.0,
+        22.6
+      ],
+      "a": [
+        15.0,
+        30.2
+      ],
+      "note": "Côté port, au nord du passage."
+    }
+  ],
+  "passages": [
+    {
+      "vers": "epaves",
+      "gauche": [
+        -7.6,
+        37.6
+      ],
+      "droite": [
+        -3.6,
+        37.6
+      ]
+    },
+    {
+      "vers": "port",
+      "gauche": [
+        15.0,
+        17.2
+      ],
+      "droite": [
+        15.0,
+        22.8
+      ]
+    },
+    {
+      "vers": "filets",
+      "gauche": [
+        10.3,
+        5.3
+      ],
+      "droite": [
+        13.7,
+        5.3
+      ]
+    }
+  ]
 }

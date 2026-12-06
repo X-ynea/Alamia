@@ -42,6 +42,10 @@ func _run() -> void:
 	await _shot("2-rencontre")
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
+	# Le golem traque l'Âme : on le fige jusqu'à ses propres captures.
+	GameState.flags["village_vu"] = true
+	ch.golem.set_process(false)
+	ch.golem.set_physics_process(false)
 	# Le rongeur et ses traces, puis l'Âme hors des traces (fissures).
 	var bq = ch.banquise
 	for k in 3:
@@ -116,6 +120,38 @@ func _run() -> void:
 	ch.player.global_position = Vector3(-11.0, 0.1, 12.5)
 	await _wait(1.0)
 	await _shot("6-gardien-corps")
+	# Arrivée dans le village : le Gardien rugit, vu de près.
+	var golem: GolemGardien = ch.golem
+	golem.set_process(true)
+	GameState.flags.erase("village_vu")
+	golem.position = Vector3(-14.0, 0.1, 24.0)
+	ch.player.global_position = Vector3(-6.0, 0.1, 33.0)
+	await _wait(0.3)
+	ch._village_intro()
+	while not golem.is_screaming():
+		await get_tree().process_frame
+	await _wait(0.9)
+	await _shot("7-arrivee")
+	while ch.busy or ch.ui.busy:
+		await get_tree().process_frame
+	# Une poursuite : l'Âme près du corps du Gardien, il rugit puis court.
+	golem._armed = [true, true]
+	golem.position = Vector3(-15.0, 0.1, 19.0)
+	ch.player.global_position = Vector3(-2.5, 0.1, 13.0)
+	var guard := 0
+	while not golem.running and guard < 2000:
+		guard += 1
+		await get_tree().process_frame
+	await _wait(0.5)
+	await _shot("7-poursuite")
+	golem.set_process(false)
+	golem._stop_run()
+	# Les ruines et les bords du village.
+	for v in [["7-ruines", Vector3(-18.0, 0.1, 30.0)], ["7-ruines-est", Vector3(4.0, 0.1, 17.0)],
+			["7-bord-epaves", Vector3(-6.0, 0.1, 34.0)], ["7-bord-port", Vector3(11.5, 0.1, 20.0)]]:
+		ch.player.global_position = v[1]
+		await _wait(1.2)
+		await _shot(v[0])
 	ch.pause_menu.open()
 	await get_tree().create_timer(0.3, true, false, true).timeout
 	await _shot("4-pause")

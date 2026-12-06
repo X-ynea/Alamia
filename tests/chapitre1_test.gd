@@ -77,6 +77,11 @@ func _run() -> void:
 	_check(ch.zone_id == "banquise", "Départ sur la banquise")
 	_check(GameState.has_save(), "Partie enregistrée")
 	_check(GameState.flags.get("reveil_vu", false), "Réveil noté dans la sauvegarde")
+	# Le golem traque l'Âme dans le village : on le met de côté jusqu'à ses
+	# propres tests (et on saute le plan d'arrivée, testé plus bas).
+	GameState.flags["village_vu"] = true
+	ch.golem.set_process(false)
+	ch.golem.set_physics_process(false)
 
 	print("[test] Banquise : suivre le rongeur…")
 	var bq: Banquise = ch.banquise
@@ -349,12 +354,79 @@ func _run() -> void:
 	for k in 5:
 		await get_tree().process_frame
 	_check(golem.spikes_left() == 14 and not golem.eating, "Il mange un bloc de glace : ses pics repoussent")
-	golem.chasing = true
+	golem.running = true
+	golem._run_t = 3.0
 	var lure_food: Dictionary = golem._foods[1]
 	lure_food["node"].visible = true
 	golem.lure(lure_food)
-	_check(not golem.chasing and golem._food == lure_food, "Faire craquer la glace détourne le Gardien")
+	_check(golem._food == lure_food, "Faire craquer la glace détourne le Gardien")
 	golem._food = {}
+	golem._stop_run()
+	_check(ch.last_hurt in ["gel", "gardien"] and str(Textes.data()["tav"].get("golem_mort", "")) != "", "Tué par le Gardien : Tav « Je t'avais dit de le laisser faire. »")
+
+	print("[test] La traque du Gardien…")
+	golem.set_physics_process(false)        # pas de gel pendant ces tests
+	golem.set_process(true)
+	golem._armed = [false, false]
+	golem.position = Vector3(-14.0, 0.1, 31.0)
+	ch.player.global_position = Vector3(-2.0, 0.1, 31.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(ch.zone_id == "village", "L'Âme dans le village")
+	var g0: Vector3 = golem.position
+	await _wait(0.5)
+	var moved := golem.position.distance_to(g0)
+	_check(golem.position.x > g0.x and moved > 0.6 and moved < 2.6 * 0.5 + 0.3 and not golem.running, "Il marche vers l'Âme, moins vite qu'elle")
+	# Point sensible : le corps du Gardien. Il rugit (figé), puis court.
+	golem._armed = [true, true]
+	golem.position = Vector3(-14.0, 0.1, 16.0)
+	ch.player.global_position = Vector3(-3.0, 0.1, 12.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(golem.is_screaming() and golem._charge_after, "Près du corps du Gardien : il rugit")
+	var gs: Vector3 = golem.position
+	var gr: float = golem.rotation.y
+	await _wait(0.4)
+	_check(golem.position == gs and golem.rotation.y == gr, "Pendant le cri, il reste figé (ni pas, ni rotation)")
+	waited = 0
+	while not golem.running and waited < 900:
+		waited += 1
+		await get_tree().process_frame
+	_check(golem.running, "Après le cri, il court")
+	var g1: Vector3 = golem.position
+	await _wait(0.3)
+	_check(golem.position.distance_to(g1) > 2.6 * 0.3 + 0.2, "Il court plus vite qu'il ne marche")
+	# L'Âme s'éloigne à plus de 15 m : il renonce.
+	ch.player.global_position = golem.position + Vector3(16.5, 0, 0) if golem.position.x < -3.0 else golem.position + Vector3(0, 0, 16.5)
+	await _wait(0.1)
+	_check(not golem.running, "L'Âme loin : il arrête de courir")
+	# Hors du village, il ne la suit pas.
+	golem.position = Vector3(11.0, 0.1, 20.0)
+	ch.player.global_position = Vector3(20.0, 0.1, 20.0)
+	await _wait(0.6)
+	_check(ch.zone_id == "port" and golem.position.x <= 13.01, "Il ne sort jamais du village")
+	# Dans la maison, l'Âme est à l'abri : il s'arrête au seuil.
+	golem.position = Vector3(-23.0, 0.1, 20.0)
+	ch.player.global_position = Vector3(-33.0, 0.1, 20.0)
+	await _wait(2.5)
+	_check(ch.zone_id == "gardien" and golem.position.x >= -28.3 and golem.position.distance_to(golem._threshold) < 1.0, "L'Âme dans la maison : il s'arrête au seuil")
+	# Pendant un écho (scène en cours), il ne bouge plus.
+	ch.player.global_position = Vector3(-10.0, 0.1, 31.0)
+	await get_tree().process_frame
+	ch.busy = true
+	var gb: Vector3 = golem.position
+	await _wait(0.4)
+	_check(golem.position == gb, "Pendant un écho, il attend")
+	ch.busy = false
+	# Première entrée dans le village : plan d'arrivée.
+	print("[test] Arrivée dans le village…")
+	GameState.flags.erase("village_vu")
+	golem.position = Vector3(-14.0, 0.1, 24.0)
+	await ch._village_intro()
+	_check(GameState.flags.get("village_vu", false) and "golem.rugissement" in ch.sfx.played, "Arrivée : silence, puis le rugissement")
+	_check(ch.music_path == ch.VILLAGE_MUSIC and ch.cam_focus == null and ch.player.can_move, "Puis la musique du village, et l'Âme repart")
+	golem.set_process(false)
+	_check(ch.get_node("Habillage").ruins.size() >= 5, "Ruines dans le village")
 	# Retour dans la maison (la suite des tests y sauvegarde la partie).
 	ch.player.global_position = Vector3(-31.5, 0.1, 20.0)
 	for k in 3:
@@ -463,3 +535,7 @@ func _check(ok: bool, what: String) -> void:
 	else:
 		failed = true
 		printerr("  ✘ ", what)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout

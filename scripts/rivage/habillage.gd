@@ -8,6 +8,8 @@ extends Node3D
 var ch: Node
 var crab: Node3D
 var gardien_murmur: AudioStreamPlayer3D
+var obstacles: Array = []            # [centre (Vector2), rayon] : ce que le golem contourne
+var ruins: Array = []
 var _crab_home := Vector3.ZERO
 var _crab_side := Vector3.RIGHT
 var _crab_sway := 1.2
@@ -45,6 +47,7 @@ func setup(chapter: Node) -> void:
 			st = echo._figure
 		else:
 			st = Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
+		obstacles.append([Vector2(p[0], p[1]), 0.5])
 		if st and s.has("objet"):
 			# L'objet tenu (rame, harpon) : posé contre la statue.
 			var o := Models.spawn(st, str(s["objet"]), Vector3(0.35, 0.9, -0.1), 0.0)
@@ -65,6 +68,12 @@ func setup(chapter: Node) -> void:
 			l.omni_range = 4.0
 			l.position = Vector3(0, 0.6, 0)
 			n.add_child(l)
+	for r in d.get("ruines", []):
+		_ruin(r)
+	for l in d.get("limites", []):
+		_limit(l)
+	for g in d.get("passages", []):
+		_passage(g)
 	for a in d.get("arbres", []):
 		var pos := Vector3(a[0], 0.1, a[1])
 		Models.spawn(self, "vegetation/arbre_%d.glb" % _rng.randi_range(1, 3), pos, _rng.randf() * TAU,
@@ -122,6 +131,83 @@ func _gardien_traces(from: Vector3, _unused) -> void:
 		a.position = from + Vector3(0, 1.2, 0)
 		a.play()
 		gardien_murmur = a
+
+
+## Une maison en ruine, givrée : collision en boîte, ombre, neige sur le dessus.
+const RUIN_SIZES := {"ruines/ruine_cabane.glb": Vector2(4.35, 5.0), "ruines/ruine_maison.glb": Vector2(6.0, 5.57)}
+
+
+func _ruin(r: Dictionary) -> void:
+	var p: Array = r["pos"]
+	var pos := Vector3(p[0], 0.1, p[1])
+	var rot := deg_to_rad(float(r.get("rot", 0)))
+	var sc := float(r.get("echelle", 1.0))
+	var path := str(r["modele"])
+	var n := Models.snow(Models.spawn(self, path, pos, rot, sc), float(r.get("neige", 1.0)))
+	if n == null:
+		return
+	for g in n.find_children("*", "GeometryInstance3D", true, false):
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var size: Vector2 = RUIN_SIZES.get(path, Vector2(4, 4)) * sc
+	Models.solid_box(self, pos, Vector3(size.x * 0.9, 2.6, size.y * 0.9), rot)
+	obstacles.append([Vector2(p[0], p[1]), maxf(size.x, size.y) * 0.45])
+	ruins.append(n)
+
+
+## Un bord du village, de « de » à « a » [x, z] :
+## - « barques » : barques couchées en travers, congères entre elles ;
+## - « filets » : filets gelés tendus entre des bittes d'amarrage ;
+## - « congeres » : hautes congères et blocs de glace.
+## Une boîte invisible empêche de passer.
+func _limit(l: Dictionary) -> void:
+	var a2: Array = l["de"]
+	var b2: Array = l["a"]
+	var a := Vector2(a2[0], a2[1])
+	var b := Vector2(b2[0], b2[1])
+	var kind := str(l.get("type", "congeres"))
+	var length := a.distance_to(b)
+	var dir := (b - a) / length
+	var rot := -atan2(dir.y, dir.x)          # rotation y qui couche l'axe x le long du bord
+	var snow := Decor.snow(Color(0.8, 0.85, 0.93), 0.0, 0.12, 1.0)
+	if kind == "filets":
+		ch._build_net(a, b)
+		var n := maxi(1, int(length / 3.2))
+		for k in n + 1:
+			var q := a.lerp(b, float(k) / n)
+			Models.snow(Models.spawn(self, "objets/bitte_amarrage.glb", Vector3(q.x, 0.1, q.y) + Vector3(dir.y, 0, -dir.x) * 0.35,
+					_rng.randf() * TAU, _rng.randf_range(1.2, 1.5)), 1.4)
+		return
+	var mid := (a + b) * 0.5
+	Models.solid_box(self, Vector3(mid.x, 0.1, mid.y), Vector3(length + 0.4, 2.2, 1.6), rot)
+	var x := 1.6
+	var k := 0
+	while x < length - 1.0:
+		var q := a + dir * x
+		var at := Vector3(q.x, 0.1, q.y)
+		if kind == "barques" and k % 2 == 0:
+			var model: String = ["objets/barque_a.glb", "objets/barque_retournee.glb", "objets/barque_b.glb"][_rng.randi() % 3]
+			var boat := Models.snow(Models.spawn(self, model, at, rot + PI / 2.0 + _rng.randf_range(-0.15, 0.15),
+					0.72 if model.ends_with("barque_b.glb") else 1.0))
+			if boat:
+				boat.rotation.z = (1.0 if _rng.randf() < 0.5 else -1.0) * _rng.randf_range(0.2, 0.5)
+			x += 3.9
+		elif _rng.randf() < 0.45:
+			var ice := Models.spawn(self, "glace/bloc_glace_1.glb", at, _rng.randf() * TAU, _rng.randf_range(0.8, 1.15))
+			Decor.drift(self, at + Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.4, 0.4)), 1.0, snow, _rng)
+			if ice == null:
+				Decor.drift(self, at, 1.8, snow, _rng)
+			x += 1.9
+		else:
+			Decor.drift(self, at, _rng.randf_range(1.6, 2.3), snow, _rng)
+			x += 1.7
+		k += 1
+
+
+## Un passage : deux poteaux de part et d'autre (le nom du lieu s'affiche en entrant).
+func _passage(g: Dictionary) -> void:
+	for side in ["gauche", "droite"]:
+		var p: Array = g[side]
+		Models.snow(Models.spawn(self, "deco/poteau_fer.glb", Vector3(p[0], 0.1, p[1]), _rng.randf_range(-0.2, 0.2), 1.15, 0.35, 2.5), 1.2)
 
 
 ## Quelques herbes et buissons au pied (avec parcimonie : le Rivage est gelé).

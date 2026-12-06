@@ -288,5 +288,33 @@
       "volume_db": -8,
       "note": "Chuchotement quand les glyphes d'un murmure d'âme apparaissent (son de l'autrice)."
     }
+  },
+  "golem": {
+    "rugissement": {
+      "fichiers": [
+        "res://assets/audio/rivage/golem/rugissement.ogg"
+      ],
+      "volume_db": -2,
+      "note": "Rugissement du Gardien : arrivée dans le village, et avant chaque course."
+    },
+    "pas": {
+      "fichiers": [
+        "res://assets/audio/rivage/golem/pas_1.ogg",
+        "res://assets/audio/rivage/golem/pas_2.ogg",
+        "res://assets/audio/rivage/golem/pas_3.ogg",
+        "res://assets/audio/rivage/golem/pas_4.ogg",
+        "res://assets/audio/rivage/golem/pas_5.ogg"
+      ],
+      "volume_db": -6,
+      "note": "Un pas lourd, joué à chaque pas du golem (placé dans le monde : plus fort de près, audible jusqu'à ~34 m). En courant : plus rapide et plus aigu."
+    }
+  },
+  "musique": {
+    "village": {
+      "fichiers": [
+        "res://assets/audio/village_a_change_in_the_wind.ogg"
+      ],
+      "note": "Musique du village et de la maison du Gardien (A change in the wind, nojisuma), en boucle, après le plan d'arrivée."
+    }
   }
 }

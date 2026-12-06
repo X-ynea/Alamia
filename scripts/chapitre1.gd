@@ -45,6 +45,7 @@ var zones: Array = []            # sous-zones de data/rivage.json
 var zone_id := ""                # sous-zone où se trouve Aël
 var busy := false
 var failures := 0
+var last_hurt := ""                 # le dernier danger qui a touché l'Âme
 var _carnet_prev_move := false
 var _fail_lines_used := 0
 
@@ -126,6 +127,7 @@ func _ready() -> void:
 		golem = GolemGardien.new()
 		world.add_child(golem)
 		golem.setup(self, gd)
+		golem.obstacles = (get_node("Habillage") as Habillage).obstacles
 	save_indicator = SaveIndicator.new()
 	add_child(save_indicator)
 	GameState.saved.connect(_on_saved)
@@ -958,6 +960,60 @@ func _enter_zone(id: String, announce: bool) -> void:
 	if announce:
 		ui.toast(zone_data(id).get("nom", id))
 		_first_help(id, 3.2)
+	if id == "village" and golem and not GameState.flags.get("village_vu", false) and not busy:
+		_village_intro()
+	else:
+		_zone_music(id)
+
+
+const THEME := "res://assets/audio/theme_principal.ogg"
+const VILLAGE_MUSIC := "res://assets/audio/village_a_change_in_the_wind.ogg"
+var music_path := THEME
+
+
+## La musique du lieu : « A change in the wind » au village et chez le Gardien
+## (une fois le plan d'arrivée vu), le thème ailleurs. Fondu entre les deux.
+func _zone_music(id: String) -> void:
+	var want := VILLAGE_MUSIC if id in ["village", "gardien"] and GameState.flags.get("village_vu", false) else THEME
+	if music == null or want == music_path or not ResourceLoader.exists(want):
+		return
+	music_path = want
+	var stream := load(want) as AudioStreamOggVorbis
+	stream.loop = true
+	var t := create_tween()
+	t.tween_property(music, "volume_db", -60.0, 1.2)
+	t.tween_callback(func():
+		music.stream = stream
+		music.play())
+	t.tween_property(music, "volume_db", MUSIC_DB, 2.5)
+
+
+## Première entrée dans le village : la musique se tait, un silence, puis le
+## rugissement ; la caméra montre le Gardien qui crie (l'Âme ne bouge plus),
+## revient, et la musique du village commence.
+func _village_intro() -> void:
+	GameState.flags["village_vu"] = true
+	busy = true
+	player.can_move = false
+	player.velocity = Vector3.ZERO
+	create_tween().tween_property(music, "volume_db", -60.0, 1.0)
+	await get_tree().create_timer(2.0).timeout       # fondu court, puis ~1 s de silence
+	cam_focus = golem.focus
+	cam_zoom = 8.5
+	await get_tree().create_timer(0.6).timeout
+	golem.roar(player.global_position, false, false)
+	sfx.play("golem.rugissement")
+	var guard := 0
+	while golem.is_screaming() and guard < 900:
+		guard += 1
+		await get_tree().process_frame
+	await get_tree().create_timer(0.4).timeout
+	cam_focus = null
+	cam_zoom = 14.0
+	_zone_music(zone_id)
+	await get_tree().create_timer(0.8).timeout
+	busy = false
+	player.can_move = true
 
 
 ## Chaque lieu a sa lumière (data/rivage.json → « lumiere ») ; sans réglage,
@@ -1010,6 +1066,7 @@ func hurt(kind: String, from := Vector3.INF) -> bool:
 		return false
 	var vie: Dictionary = Textes.rivage().get("vie", {})
 	var dmg := int(vie.get("degats", {}).get(kind, 1))
+	last_hurt = kind
 	flames = maxi(0, flames - dmg)
 	flames_hud.set_flames(flames, true)
 	_invincible = float(vie.get("invincible_s", 1.4))
@@ -1033,9 +1090,14 @@ func fail(kind := "mort") -> void:
 		await player.play_fall()
 	else:
 		await player.play_death()
-	# Un seul reproche à chaque fois, en faisant tourner la liste.
+	# Un seul reproche à chaque fois, en faisant tourner la liste ; tué par le
+	# Gardien (contact ou gel), Tav rappelle qu'elle avait prévenu.
 	var lines: Array = Textes.tav("echec")
-	if not lines.is_empty():
+	var golem_line := str(Textes.data().get("tav", {}).get("golem_mort", ""))
+	if kind == "mort" and last_hurt in ["gardien", "gel"] and golem_line != "":
+		sfx.play("tav.cri_echec")
+		await ui.say("Voix", golem_line, Color(1.0, 0.6, 0.6))
+	elif not lines.is_empty():
 		var line: String = lines[_fail_lines_used % lines.size()]
 		_fail_lines_used += 1
 		sfx.play("tav.cri_echec")          # le cri en même temps que le texte
