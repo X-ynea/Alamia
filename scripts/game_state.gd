@@ -7,6 +7,8 @@ const OLD_SAVE := "user://sauvegarde.json"   # ancienne sauvegarde unique (repri
 const SETTINGS_PATH := "user://reglages.json"
 const VERSION := 1
 
+signal saved                      # après chaque sauvegarde réussie (indicateur à l'écran)
+
 var slot := 1                     # emplacement utilisé par la partie en cours
 
 var zone := ""                    # sous-zone actuelle (id de data/rivage.json)
@@ -17,6 +19,7 @@ var heard_tav: Array = []         # inscriptions lues par Tav (carnet)
 var heard: Array = []             # paroles entendues, en langage courant (carnet)
 var items: Array = []             # objets trouvés (ex. « piece_alkka »)
 var visited: Array = []           # lieux découverts (carte du carnet)
+var pos: Array = []               # [x, z] de l'Âme (sauvegarde manuelle) ; vide = entrée de la sous-zone
 
 
 func reset() -> void:
@@ -28,6 +31,7 @@ func reset() -> void:
 	heard = []
 	items = []
 	visited = []
+	pos = []
 
 
 func slot_path(n: int) -> String:
@@ -77,15 +81,21 @@ func to_dict() -> Dictionary:
 		"carnet": {"mots": words, "lues": read, "tav": heard_tav, "paroles": heard},
 		"objets": items,
 		"lieux": visited,
+		"position": pos,
 	}
 
 
-func save() -> bool:
+## `here` : sauvegarde manuelle (on garde la position de l'Âme) ; sinon la
+## partie reprendra à l'entrée de la sous-zone.
+func save(here := false) -> bool:
+	if not here:
+		pos = []
 	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if f == null:
 		push_warning("Sauvegarde impossible : " + str(FileAccess.get_open_error()))
 		return false
 	f.store_string(JSON.stringify(to_dict(), "  "))
+	saved.emit()
 	return true
 
 
@@ -108,6 +118,7 @@ func load_save() -> bool:
 	heard = c.get("paroles", [])
 	items = d.get("objets", [])
 	visited = d.get("lieux", [])
+	pos = d.get("position", [])       # absente dans les anciennes sauvegardes
 	return true
 
 

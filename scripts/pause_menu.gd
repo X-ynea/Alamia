@@ -8,6 +8,9 @@ signal quit_to_title
 var _panel: VBoxContainer
 var _options: OptionsMenu
 var _dim: ColorRect
+var ch: Node                       # le chapitre (pour sauvegarder)
+var _save_btn: Button
+var _reason: Label
 
 
 func _ready() -> void:
@@ -31,10 +34,16 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 44)
 	_panel.add_child(title)
 	_button("Reprendre", close)
+	_save_btn = _button("Sauvegarder", _save)
 	_button("Options", _show_options)
 	_button("Retour à l'écran titre", func():
 		close()
 		quit_to_title.emit())
+	_reason = Label.new()
+	_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reason.add_theme_font_size_override("font_size", 18)
+	_reason.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0, 0.7))
+	_panel.add_child(_reason)
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -55,6 +64,7 @@ func open() -> void:
 	visible = true
 	_panel.visible = true
 	get_tree().paused = true
+	_update_save()
 	(_panel.get_child(1) as Button).grab_focus()
 
 
@@ -74,7 +84,20 @@ func _show_options() -> void:
 		_options.queue_free()
 		_options = null
 		_panel.visible = true
-		(_panel.get_child(2) as Button).grab_focus())
+		(_panel.get_child(3) as Button).grab_focus())
+
+
+## « Sauvegarder » grisé en plein danger, avec la raison en dessous.
+func _update_save() -> void:
+	var why: String = ch.save_blocked_reason() if ch else "Impossible ici."
+	_save_btn.disabled = why != ""
+	_reason.text = why
+
+
+func _save() -> void:
+	if ch and ch.save_here():
+		_save_btn.disabled = true
+		_reason.text = "Partie sauvegardée."
 
 
 func _unhandled_input(event: InputEvent) -> void:

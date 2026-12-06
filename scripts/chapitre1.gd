@@ -17,6 +17,8 @@ var ui: GameUI
 var carnet: Carnet
 var view: InscriptionView
 var pause_menu: PauseMenu
+var save_indicator: SaveIndicator
+var _manual_save := false
 var music: AudioStreamPlayer
 var wind: AudioStreamPlayer
 var world: Node3D
@@ -123,7 +125,11 @@ func _ready() -> void:
 		golem = GolemGardien.new()
 		world.add_child(golem)
 		golem.setup(self, gd)
+	save_indicator = SaveIndicator.new()
+	add_child(save_indicator)
+	GameState.saved.connect(_on_saved)
 	pause_menu = PauseMenu.new()
+	pause_menu.ch = self
 	add_child(pause_menu)
 	pause_menu.quit_to_title.connect(func(): get_tree().change_scene_to_file("res://scenes/title.tscn"))
 	Options.changed.connect(_apply_options)
@@ -133,6 +139,12 @@ func _ready() -> void:
 	# Nouvelle partie ou partie chargée : on part du début de la sous-zone.
 	var start: String = GameState.zone if GameState.zone != "" else str(Textes.rivage().get("depart", "banquise"))
 	_place_at_zone(start)
+	# Sauvegarde manuelle : on reprend à l'endroit exact, s'il est sûr.
+	if GameState.pos.size() == 2:
+		var here := Vector3(float(GameState.pos[0]), 0.1, float(GameState.pos[1]))
+		if is_walkable(here) and zone_at(here) == start:
+			player.global_position = here
+			_snap_camera()
 	_enter_zone(start, false)
 	if GameState.flags.get("reveil_vu", false):
 		_resume()
@@ -169,6 +181,44 @@ func _apply_options() -> void:
 		snow_fx.emitting = Options.particles(500) > 0
 	if player:
 		player.set_particles(Options.particles(14))
+
+
+func _on_saved() -> void:
+	if save_indicator:
+		save_indicator.flash("Partie sauvegardée" if _manual_save else "Sauvegarde…")
+	_manual_save = false
+
+
+## Pourquoi on ne peut pas sauvegarder ici (texte vide : c'est possible).
+func save_blocked_reason() -> String:
+	if busy or ui.busy or view.is_open or not player.can_move:
+		return "Impossible pendant une scène."
+	if golem and zone_id in GolemGardien.ZONES:
+		var g := golem.global_position
+		var p := player.global_position
+		if golem.freeze > 0.0 or Vector2(g.x - p.x, g.z - p.z).length() < 10.0:
+			return "Le Gardien est trop près."
+	if zone_id == Banquise.ZONE and banquise and (banquise.stress > 0.02 or not banquise.is_safe(Vector3(player.global_position.x, 0, player.global_position.z))):
+		return "La glace est trop fragile ici."
+	if zone_id == Epaves.ZONE and epaves:
+		var p2 := player.global_position
+		for b in epaves.boules:
+			if b.active() and Vector2(b.global_position.x - p2.x, b.global_position.z - p2.z).length() < 7.0:
+				return "Une boule de neige approche."
+		var bp := epaves.bloc.global_position
+		if epaves.bloc.is_awake() and Vector2(bp.x - p2.x, bp.z - p2.z).length() < 6.0:
+			return "Le bloc à griffes est trop près."
+	return ""
+
+
+## Sauvegarde manuelle (menu pause) : la partie reprendra à cet endroit précis.
+func save_here() -> bool:
+	if save_blocked_reason() != "":
+		return false
+	GameState.zone = zone_id
+	GameState.pos = [snappedf(player.global_position.x, 0.01), snappedf(player.global_position.z, 0.01)]
+	_manual_save = true
+	return GameState.save(true)
 
 
 func toggle_carnet() -> void:

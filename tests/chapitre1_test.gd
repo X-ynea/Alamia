@@ -352,6 +352,25 @@ func _run() -> void:
 	_check(ch.pause_menu._options != null, "Options depuis la pause")
 	ch.pause_menu.close()
 	_check(not get_tree().paused, "Pause refermée")
+	# Sauvegarde manuelle : interdite près du Gardien, possible dans sa maison.
+	var house_pos: Vector3 = ch.player.global_position
+	ch.player.global_position = ch.golem.global_position + Vector3(4, 0.1, 0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ch.pause_menu.open()
+	_check(ch.pause_menu._save_btn.disabled and ch.pause_menu._reason.text != "", "Pas de sauvegarde près du Gardien")
+	ch.pause_menu.close()
+	ch.player.global_position = house_pos
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var shown0: int = ch.save_indicator.shown
+	ch.pause_menu.open()
+	_check(not ch.pause_menu._save_btn.disabled, "« Sauvegarder » dans le menu pause")
+	ch.pause_menu._save()
+	ch.pause_menu.close()
+	var sd = JSON.parse_string(FileAccess.get_file_as_string(GameState.slot_path(GameState.slot)))
+	_check(sd is Dictionary and (sd.get("position", []) as Array).size() == 2, "La position de l'Âme est sauvegardée")
+	_check(ch.save_indicator.shown == shown0 + 1 and ch.save_indicator.is_showing(), "Le diamant de sauvegarde s'affiche")
 
 	print("[test] Carnet…")
 	ch.toggle_carnet()

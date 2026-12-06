@@ -102,6 +102,16 @@ func _run() -> void:
 	await get_tree().create_timer(0.3, true, false, true).timeout
 	await _shot("4-pause")
 	ch.pause_menu.close()
+	# Sauvegarde manuelle depuis la maison du Gardien : le diamant en bas à droite.
+	ch.player.global_position = Vector3(-35.0, 0.1, 18.0)
+	await _wait(0.3)
+	ch.pause_menu.open()
+	ch.pause_menu._save()
+	await get_tree().create_timer(0.4, true, false, true).timeout
+	await _shot("4-pause-sauvegarde")
+	ch.pause_menu.close()
+	await _wait(0.3)
+	await _shot("4-sauvegarde")
 	ch.toggle_carnet()
 	ch.carnet.tabs.current_tab = 1
 	await _wait(0.5)
