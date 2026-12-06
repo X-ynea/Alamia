@@ -155,8 +155,8 @@ func _run() -> void:
 		await get_tree().process_frame
 	# Une poursuite : l'Âme près du corps du Gardien, il rugit puis court.
 	golem._armed = [true, true]
-	golem.position = Vector3(-15.0, 0.1, 19.0)
-	ch.player.global_position = Vector3(-2.5, 0.1, 13.0)
+	golem.position = Vector3(-9.5, 0.1, 18.0)
+	ch.player.global_position = Vector3(-1.5, 0.1, 13.0)
 	var tries := 0
 	while not golem.running and tries < 2000:
 		tries += 1

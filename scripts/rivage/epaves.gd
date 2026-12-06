@@ -15,7 +15,7 @@ var echo: Interactable
 var echo_statue: EchoStatue
 var rongeur: Rongeur            # le rongeur de la banquise, devenu compagnon
 
-var _trail: Array = []          # derniers pas de l'Âme (le rongeur la suit)
+var _trail: Array = []          # derniers pas de l'Âme (le rongeur suit l'Âme)
 var _rng := RandomNumberGenerator.new()
 
 

@@ -373,7 +373,7 @@ func _update_dark(delta: float) -> void:
 		elif mode == Mode.HUNT:
 			want = 0.6
 		elif mode == Mode.SEARCH or mode == Mode.LISTEN or mode == Mode.GO_LAST:
-			want = 0.4
+			want = 0.5
 	dark = move_toward(dark, want, delta * 1.2)
 	_dark.visible = dark > 0.01
 	(_dark.material as ShaderMaterial).set_shader_parameter("amount", dark)
@@ -390,7 +390,7 @@ func spikes_left() -> int:
 # ---------------------------------------------------------------- Traque
 
 ## Il traque l'Âme dans le village, sans jamais en sortir :
-## - il marche vers l'Âme, plus lentement qu'elle (environ 58 % de sa vitesse) ;
+## - il marche vers l'Âme, plus lentement que l'Âme (environ 58 % de la vitesse de l'Âme) ;
 ## - près de ses « points sensibles » (le corps du Gardien, le seuil de sa
 ##   maison), il s'arrête, rugit (figé pendant tout le cri), puis court
 ##   (110 % de la vitesse de l'Âme) pendant 6 s au plus, ou jusqu'à ce que
@@ -611,7 +611,7 @@ var mode := Mode.WANDER
 var _mode_t := 0.0
 var _listen_cd := 16.0
 var _last_seen := Vector3.INF
-var _lost := false                   # il a perdu l'Âme de vue (il la cherche)
+var _lost := false                   # il a perdu l'Âme de vue (il cherche l'Âme)
 var sees := false
 
 
@@ -679,7 +679,7 @@ func _walk(delta: float) -> void:
 		_set_mode(Mode.HUNT)
 	elif hunting and sees:
 		if _lost:
-			# Il la retrouve : il rugit, puis reprend la traque.
+			# Il retrouve l'Âme : il rugit, puis reprend la traque.
 			_lost = false
 			_set_mode(Mode.HUNT)
 			roar(p, false)
@@ -693,7 +693,7 @@ func _walk(delta: float) -> void:
 				_listen_cd = _rng.randf_range(14.0, 24.0)
 				_set_mode(Mode.LISTEN, _rng.randf_range(2.0, 4.0))
 	elif hunting and _last_seen != Vector3.INF and mode != Mode.SEARCH and mode != Mode.LISTEN:
-		# Plus de ligne de vue : il va là où il l'a vue pour la dernière fois.
+		# Plus de ligne de vue : il va là où il a vu l'Âme pour la dernière fois.
 		if mode != Mode.GO_LAST:
 			_lost = true
 			_set_mode(Mode.GO_LAST)
@@ -755,7 +755,7 @@ func _walk(delta: float) -> void:
 					_target = _clamp(Vector3(p.x, position.y, p.z))
 				if _mode_t <= 0.0:
 					if _lost:
-						# Pas retrouvée : il reprend sa ronde.
+						# L'Âme reste introuvable : il reprend sa ronde.
 						_lost = false
 						_last_seen = Vector3.INF
 						_set_mode(Mode.WANDER)

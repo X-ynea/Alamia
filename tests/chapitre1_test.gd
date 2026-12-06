@@ -413,7 +413,7 @@ func _run() -> void:
 	await _wait(0.5)
 	var moved := golem.position.distance_to(g0)
 	print("    (marche : %.2f m en 0,5 s)" % moved)
-	_check(golem.position.x > g0.x and moved > 0.6 and moved < 2.6 * 0.5 + 0.3 and not golem.running, "Il marche vers l'Âme, moins vite qu'elle")
+	_check(golem.position.x > g0.x and moved > 0.6 and moved < 2.6 * 0.5 + 0.3 and not golem.running, "Il marche vers l'Âme, moins vite que l'Âme")
 	# Point sensible : le corps du Gardien. Il rugit (figé), puis court.
 	golem._armed = [true, true]
 	golem.position = Vector3(-14.0, 0.1, 16.0)
@@ -485,11 +485,11 @@ func _run() -> void:
 	golem.position = Vector3(-2.5, 0.1, 24.2)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_check(not golem.sees and golem.mode == GolemGardien.Mode.GO_LAST, "Derrière une ruine : il ne la voit plus, il va où il l'a vue")
+	_check(not golem.sees and golem.mode == GolemGardien.Mode.GO_LAST, "Derrière une ruine : il ne voit plus l'Âme, il va là où il a vu l'Âme")
 	ch.player.global_position = Vector3(-2.5, 0.1, 30.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_check(golem.is_screaming() and golem.mode == GolemGardien.Mode.HUNT, "Il la retrouve : il rugit")
+	_check(golem.is_screaming() and golem.mode == GolemGardien.Mode.HUNT, "Il retrouve l'Âme : il rugit")
 	while golem.is_screaming():
 		await get_tree().process_frame
 	# L'attaque : à quelques mètres, un coup de griffe (3 flammes), ancré au sol.

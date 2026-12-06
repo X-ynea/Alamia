@@ -178,7 +178,7 @@ func _on_activated(_node) -> void:
 	await ch.ui.say(str(line.get("qui", "")), str(line.get("texte", "")), Color(0.85, 0.9, 1.0))
 	create_tween().tween_property(_mat, "emission_energy_multiplier", 0.4, 1.0)
 	# La première fois seulement, l'écho rallume une flamme.
-	var first := not GameState.flags.get("echo_" + id, false)
+	var first: bool = not GameState.flags.get("echo_" + id, false)
 	GameState.flags["echo_" + id] = true
 	if first and ch.has_method("gain_flame"):
 		ch.gain_flame(1)
