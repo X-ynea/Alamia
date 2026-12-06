@@ -139,5 +139,25 @@
   "f": "pupitre",
   "h": 1.2,
   "tris": 4000
+ },
+ "ruine_cabane": {
+  "f": "r1",
+  "l": 5.0,
+  "tris": 6000,
+  "sat": 0.55,
+  "veil": 0.06,
+  "dark": 0.8,
+  "dir": "../ruines"
+ },
+ "ruine_maison": {
+  "f": "r2",
+  "l": 6.0,
+  "tris": 12000,
+  "sat": 0.55,
+  "veil": 0.06,
+  "dark": 0.82,
+  "gel_vert": true,
+  "dir": "../ruines",
+  "racines_glace": true
  }
 }
