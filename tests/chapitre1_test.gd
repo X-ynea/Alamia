@@ -76,6 +76,11 @@ func _run() -> void:
 	var pa: AnimationPlayer = ch.player.anim
 	_check(pa != null and pa.current_animation == "inactif_11", "Aël animé : « inactif 11 » de base")
 	_check(ch.player._heart != null and ch.player._heart.get_parent() is BoneAttachment3D, "Le cœur-flamme suit le buste d'Aël")
+	await get_tree().process_frame
+	var hmi: MeshInstance3D = ch.player._heart
+	var hbox: AABB = hmi.global_transform * hmi.get_aabb()
+	var hy: float = hmi.global_position.y - ch.player.global_position.y
+	_check(hbox.size.length() < 0.5 and hy > 0.5 and hy < 1.1, "Le cœur-flamme a la bonne taille, sur la poitrine")
 	_check(ch.player.death_anim("gardien") == "mort_en_arriere" and ch.player.death_anim("gel") == "mort_lente_arriere" and ch.player.death_anim("griffes") == "mort_blessure", "Une mort différente selon ce qui tue Aël")
 	_check("banquise.rongeur" in ch.sfx.played, "Le rongeur a poussé son petit cri (son)")
 	_check(ch.zone_id == "banquise", "Départ sur la banquise")
