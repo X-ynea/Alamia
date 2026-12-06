@@ -1,0 +1,138 @@
+{
+ "lit": {
+  "f": "bed",
+  "h": 0.9,
+  "tris": 4000
+ },
+ "bibliotheque": {
+  "f": "big_bookshelf",
+  "h": 2.0,
+  "tris": 6000
+ },
+ "pile_livres": {
+  "f": "book_stack",
+  "h": 0.5,
+  "tris": 3000,
+  "tex": 512
+ },
+ "porte": {
+  "f": "door",
+  "h": 2.1,
+  "tris": 2000
+ },
+ "atre": {
+  "f": "fireplace",
+  "l": 1.9,
+  "tris": 6000
+ },
+ "caisse_livres": {
+  "f": "small_bookshelf",
+  "h": 0.9,
+  "tris": 5000
+ },
+ "mur_fenetre": {
+  "f": "wall",
+  "l": 2.0,
+  "tris": 1500
+ },
+ "chaise": {
+  "f": "misc",
+  "c": 1,
+  "h": 1.0,
+  "tris": 2000,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "chaise_cassee": {
+  "f": "misc",
+  "c": 4,
+  "k": 3.3,
+  "tris": 3000,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "banc": {
+  "f": "misc",
+  "c": 3,
+  "h": 0.5,
+  "tris": 1500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "etagere_ustensiles": {
+  "f": "misc",
+  "c": 13,
+  "l": 0.8,
+  "tris": 2500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "lampe_suspendue": {
+  "f": "misc",
+  "c": 15,
+  "h": 0.9,
+  "tris": 2000,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "porte_placard": {
+  "f": "misc",
+  "c": 16,
+  "h": 1.0,
+  "tris": 1500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "tonneau_eau": {
+  "f": "misc",
+  "c": 18,
+  "h": 0.8,
+  "tris": 2500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "plateau_repas": {
+  "f": "misc",
+  "c": 19,
+  "l": 0.6,
+  "tris": 2500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "poutre_cassee": {
+  "f": "misc",
+  "c": 7,
+  "l": 1.6,
+  "tris": 1500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ },
+ "figurine_interdite": {
+  "f": "misc",
+  "c": 12,
+  "h": 0.45,
+  "tris": 2500,
+  "tex": 512,
+  "sat": 0.55,
+  "veil": 0.04,
+  "dark": 0.78
+ }
+}
