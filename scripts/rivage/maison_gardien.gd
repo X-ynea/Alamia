@@ -18,6 +18,9 @@ var ch: Node
 var registre: Interactable
 var fresque: Interactable
 var _hidden_labels: Array = []      # textes cachés : visibles seulement de près
+var _cut: Array = []                # murs côté caméra (sud, est) : abaissés quand l'Âme est dedans
+var _cut_k := 0.0                   # 0 : murs entiers, 1 : murs abaissés
+const CUT_HEIGHT := 0.25            # hauteur gardée (× hauteur du mur) : environ 0,75 m
 var figurine: Node3D                # l'objet interdit, caché au pied du lit
 
 
@@ -77,6 +80,9 @@ func _build_walls(r: Array) -> void:
 				var p := Models.spawn(self, "maison/mur_fenetre.glb", pos, sd[4])
 				if p:
 					p.scale = Vector3(w / 2.0, 2.3, 1.0)
+					# Murs sud et est : face à la caméra, ils cachent l'intérieur.
+					if sd[3] == r[3] or (not sd[2] and sd[3] == r[2]):
+						_cut.append(p)
 	# Soubassement en pierre tout autour, à l'extérieur des murs.
 	var stone := Decor.flat(Color(0.46, 0.47, 0.5), 0.95)
 	var x0: float = r[0]
@@ -94,10 +100,15 @@ func _build_walls(r: Array) -> void:
 	var lin := Models.spawn(self, "maison/mur_fenetre.glb", Vector3(r[2], 2.5, door_z), PI / 2.0)
 	if lin:
 		lin.scale = Vector3(door_w / 2.0, 0.4, 1.0)
+		_cut.append(lin)
+	# Les montants du chambranle restent à pleine hauteur : l'entrée reste lisible.
+	var wood := Decor.flat(Color(0.42, 0.33, 0.26), 0.9)
+	for side in [-1.0, 1.0]:
+		Decor.mesh(self, Decor.box_mesh(Vector3(0.24, 2.9, 0.22)),
+				Vector3(r[2], 1.55, door_z + side * (door_w * 0.5 + 0.08)), wood)
 	# La porte arrachée de son chambranle, projetée à plat devant le seuil.
-	var broken := Models.spawn(self, "maison/porte_cassee.glb", Vector3(r[2] + 1.5, 0.1, door_z + 0.3), PI / 2.0 + deg_to_rad(28.0))
-	if broken:
-		Models.snow(broken, 0.6)
+	# Sans neige dessus, et à l'écart des congères, pour qu'on la voie bien.
+	Models.spawn(self, "maison/porte_cassee.glb", Vector3(r[2] + 1.6, 0.1, door_z - 0.9), PI / 2.0 + deg_to_rad(28.0))
 
 
 ## L'intérieur, figé à l'instant où le Gardien est sorti affronter la foule.
@@ -372,8 +383,26 @@ func _glyph_label(text: String, pixel: float, col: Color) -> Label3D:
 
 # ---------------------------------------------------------------- Jeu
 
+## Murs côté caméra abaissés en fondu quand l'Âme est dans la maison,
+## remis entiers à la sortie.
+func _update_cut(delta: float) -> void:
+	if ch == null or _cut.is_empty():
+		return
+	var want := 1.0 if ch.zone_id == ZONE else 0.0
+	if is_equal_approx(_cut_k, want):
+		return
+	_cut_k = move_toward(_cut_k, want, delta * 2.5)
+	var k := smoothstep(0.0, 1.0, _cut_k)
+	for w in _cut:
+		var base_y: float = w.get_meta("base_y", w.scale.y)
+		w.set_meta("base_y", base_y)
+		w.scale.y = lerpf(base_y, base_y * (CUT_HEIGHT if base_y > 1.0 else 0.0), k)
+		w.visible = w.scale.y > 0.01
+
+
 ## Les textes cachés n'apparaissent que tout près (on doit chercher).
 func _process(delta: float) -> void:
+	_update_cut(delta)
 	if ch == null or ch.zone_id != ZONE:
 		return
 	var p: Vector3 = ch.player.global_position
