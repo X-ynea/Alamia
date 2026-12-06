@@ -25,6 +25,7 @@ var world: Node3D
 var banquise: Banquise
 var epaves: Epaves
 var maison: MaisonGardien
+var wall_meshes: Array = []       # murs provisoires des intérieurs (cachés si la maison a ses modèles)
 var golem: GolemGardien
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
 var snow_fx: CPUParticles3D
@@ -355,7 +356,7 @@ func _mat(color: Color) -> StandardMaterial3D:
 	return m
 
 
-func _box(size: Vector3, pos: Vector3, m: Material, collide := false) -> void:
+func _box(size: Vector3, pos: Vector3, m: Material, collide := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = size
@@ -374,6 +375,7 @@ func _box(size: Vector3, pos: Vector3, m: Material, collide := false) -> void:
 	else:
 		mi.position = pos
 		world.add_child(mi)
+	return mi
 
 
 func _rect_center(r: Array) -> Vector3:
@@ -718,7 +720,7 @@ func _build_walls(z: Dictionary) -> void:
 				lintel.x = half * 2.0
 			else:
 				lintel.z = half * 2.0
-			_box(lintel, Vector3(m.x, 2.6, m.y), wall)
+			wall_meshes.append(_box(lintel, Vector3(m.x, 2.6, m.y), wall))
 		else:
 			_wall_segment(a, b, wall)
 
@@ -801,7 +803,7 @@ func _wall_segment(a: Vector2, b: Vector2, m: Material) -> void:
 		return
 	var mid := (a + b) * 0.5
 	var size := Vector3(length + 0.4, 3, 0.4) if absf(b.x - a.x) > absf(b.y - a.y) else Vector3(0.4, 3, length + 0.4)
-	_box(size, Vector3(mid.x, 1.5, mid.y), m, true)
+	wall_meshes.append(_box(size, Vector3(mid.x, 1.5, mid.y), m, true))
 
 
 func _spawn_player() -> void:

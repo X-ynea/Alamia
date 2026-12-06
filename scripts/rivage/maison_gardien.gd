@@ -18,6 +18,7 @@ var ch: Node
 var registre: Interactable
 var fresque: Interactable
 var _hidden_labels: Array = []      # textes cachés : visibles seulement de près
+var figurine: Node3D                # l'objet interdit, caché au pied du lit
 
 
 func setup(chapter: Node) -> void:
@@ -30,21 +31,115 @@ func setup(chapter: Node) -> void:
 		return
 	var r: Array = z["rect"]
 	var x0: float = r[0]
-	var x1: float = r[2]
 	var zc := (float(r[1]) + float(r[3])) * 0.5
 	_build_frost(r)
 	_build_lectern(Vector3(x0 + 5.2, 0.1, zc + 0.4))
 	_build_fresco(Vector3(x0 + 0.22, 0.1, zc), float(r[3]) - float(r[1]))
-	# Un peu de glace dans les coins.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4040
-	for c in [Vector3(x0 + 0.9, 0.1, r[1] + 0.9), Vector3(x0 + 0.9, 0.1, r[3] - 0.9),
-			Vector3(x1 - 1.0, 0.1, r[1] + 0.9), Vector3(x1 - 1.0, 0.1, r[3] - 0.9)]:
-		Models.spawn(self, ["glace/glace_1.glb", "glace/glace_5.glb", "glace/glace_4_cubes.glb"][rng.randi() % 3],
-				c, rng.randf() * TAU, rng.randf_range(0.3, 0.45))
+	_build_walls(r)
+	_build_furniture(r)
 
 
 # ---------------------------------------------------------------- Décor
+
+## Murs en planches avec fenêtres (modèle « mur_fenetre ») à la place des murs
+## provisoires ; les collisions restent celles des murs en code. Les murs nord
+## et ouest montrent leur face intérieure à la caméra, les murs sud et est leur
+## face extérieure (la caméra regarde depuis le sud-est).
+func _build_walls(r: Array) -> void:
+	if not Models.exists("maison/mur_fenetre.glb"):
+		return
+	for m in ch.wall_meshes:
+		if m and Vector2(m.global_position.x, m.global_position.z).distance_to(
+				Vector2((r[0] + r[2]) * 0.5, (r[1] + r[3]) * 0.5)) < 10.0:
+			m.visible = false
+	var door_z := 20.0
+	var door_w := 2.4
+	for z in Textes.rivage().get("sous_zones", []):
+		if z["id"] == ZONE:
+			door_z = float(z.get("porte", {}).get("centre", door_z))
+			door_w = float(z.get("porte", {}).get("largeur", door_w))
+	# [début, fin, axe (x : mur nord/sud), coordonnée fixe, rotation]
+	var sides := [[r[0], r[2], true, r[1], 0.0], [r[0], r[2], true, r[3], 0.0],
+			[r[1], r[3], false, r[0], PI / 2.0], [r[1], r[3], false, r[2], PI / 2.0]]
+	for sd in sides:
+		var segs: Array = [[sd[0], sd[1]]]
+		if not sd[2] and sd[3] == r[2]:
+			segs = [[sd[0], door_z - door_w * 0.5], [door_z + door_w * 0.5, sd[1]]]
+		for seg in segs:
+			var length: float = seg[1] - seg[0]
+			var n := maxi(1, int(round(length / 2.0)))
+			var w := length / n
+			for k in n:
+				var t: float = seg[0] + w * (k + 0.5)
+				var pos := Vector3(t, 0.1, sd[3]) if sd[2] else Vector3(sd[3], 0.1, t)
+				var p := Models.spawn(self, "maison/mur_fenetre.glb", pos, sd[4])
+				if p:
+					p.scale = Vector3(w / 2.0, 2.3, 1.0)
+	# Linteau au-dessus de la porte, et la porte restée grande ouverte, rabattue
+	# contre le mur extérieur : le Gardien est sorti en hâte.
+	var lin := Models.spawn(self, "maison/mur_fenetre.glb", Vector3(r[2], 2.5, door_z), PI / 2.0)
+	if lin:
+		lin.scale = Vector3(door_w / 2.0, 0.4, 1.0)
+	Models.spawn(self, "maison/porte.glb", Vector3(r[2] + 0.2, 0.1, door_z + door_w * 0.5 + 0.6), PI / 2.0)
+
+
+## L'intérieur, figé à l'instant où le Gardien est sorti affronter la foule.
+func _build_furniture(r: Array) -> void:
+	var x0: float = r[0] + 0.2       # faces intérieures des murs
+	var x1: float = r[2] - 0.2
+	var z0: float = r[1] + 0.2
+	var z1: float = r[3] - 0.2
+	var east := PI / 2.0             # face avant vers l'est (vers la pièce, depuis le mur ouest)
+	# Mur du fond (ouest) : la fresque au centre, l'âtre éteint à côté.
+	_put("maison/atre.glb", Vector3(x0 + 0.5, 0.1, z1 - 1.05), east, 1.0, Vector3(1.9, 1.5, 1.0))
+	var shelf := _put("maison/etagere_ustensiles.glb", Vector3(x0 + 0.12, 1.4, z0 + 1.6), east)
+	if shelf:
+		Models.snow(shelf, 0.0)
+	var barrel := _put("maison/tonneau_eau.glb", Vector3(x0 + 1.7, 0.1, z1 - 0.45), 0.4, 1.0, Vector3(0.7, 0.8, 0.7))
+	if barrel:
+		# L'eau du tonneau est gelée : un disque de glace.
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.27
+		disc.bottom_radius = 0.27
+		disc.height = 0.04
+		disc.radial_segments = 16
+		Decor.mesh(barrel, disc, Vector3(0, 0.66, 0), Decor.flat(Color(0.72, 0.86, 1.0, 0.85), 0.1))
+	_put("maison/lampe_suspendue.glb", Vector3(-35.0, 2.05, 18.2), 0.3)
+	# Coin bureau (nord) : la bibliothèque, les livres tombés, une pile au pied du pupitre.
+	_put("maison/bibliotheque.glb", Vector3(-38.6, 0.1, z0 + 0.32), 0.0, 1.0, Vector3(1.2, 2.0, 0.6))
+	_put("maison/caisse_livres.glb", Vector3(-36.6, 0.1, z0 + 0.75), 0.0, 1.0, Vector3(1.3, 0.9, 1.0))
+	_put("maison/pile_livres.glb", Vector3(-36.1, 0.1, 21.3), 0.6)
+	# Coin repas (sud) : la table, le repas interrompu, la chaise renversée.
+	_put("objets/table.glb", Vector3(-34.2, 0.1, z1 - 1.3), 0.08, 1.0, Vector3(1.76, 1.0, 1.13))
+	_put("maison/plateau_repas.glb", Vector3(-34.3, 1.09, z1 - 1.3), 0.2)
+	var chair := _put("maison/chaise.glb", Vector3(-32.7, 0.45, z1 - 2.4), 1.1)
+	if chair:
+		chair.rotation.x = -PI / 2.0         # renversée sur le dos, repoussée en hâte
+	_put("maison/banc.glb", Vector3(-36.2, 0.1, z1 - 0.7), 0.0)
+	# Coin nuit (nord-est) : le lit, et la figurine interdite cachée à son pied.
+	_put("maison/lit.glb", Vector3(x1 - 0.7, 0.1, z0 + 0.97), 0.0, 1.0, Vector3(1.32, 0.9, 1.92))
+	figurine = _put("maison/figurine_interdite.glb", Vector3(x1 - 0.25, 0.1, z0 + 2.1), -2.2)
+	if figurine:
+		figurine.set_meta("objet_interdit", true)    # à inspecter plus tard
+	# Usure : poutre tombée, chaise brisée, porte de placard arrachée.
+	var beam := _put("maison/poutre_cassee.glb", Vector3(-33.3, 0.1, 18.6), 0.9)
+	if beam:
+		beam.rotation.z = 0.12
+	_put("maison/chaise_cassee.glb", Vector3(x0 + 0.8, 0.1, z0 + 0.8), 0.6)
+	var door := _put("maison/porte_placard.glb", Vector3(-39.6, 0.1, z1 - 0.2), PI)
+	if door:
+		door.rotation.x = -0.18              # posée contre le mur
+
+
+## Pose un meuble avec un peu de givre dessus ; `solid` : taille de l'obstacle.
+func _put(path: String, pos: Vector3, rot := 0.0, scale := 1.0, solid := Vector3.ZERO) -> Node3D:
+	var n := Models.spawn(self, path, pos, rot, scale)
+	if n == null:
+		return null
+	Models.snow(n, 0.55)
+	if solid != Vector3.ZERO:
+		Models.solid_box(self, Vector3(pos.x, 0.1, pos.z), solid, rot)
+	return n
 
 ## Givre : stalactites en haut des murs.
 func _build_frost(r: Array) -> void:
