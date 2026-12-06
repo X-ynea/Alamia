@@ -50,6 +50,7 @@ Modèles Meshy de l'autrice, texture de couleur seule, refroidie pour la maison 
 | pile_livres | pile de registres anciens | 0,5 m de haut |
 | atre | âtre en pierre, vide et éteint | 1,9 × 1 × 1,5 m |
 | porte | porte d'entrée vitrée, avec chambranle | 1,1 × 2,1 m |
+| porte_cassee | le battant de la porte, arraché de son chambranle, coin haut brisé, couché au sol (tools/blender/porte_cassee.py) | 0,7 × 2 m, 0,25 m d'épaisseur |
 | mur_fenetre | pan de mur en planches avec une petite fenêtre | 2 × 1,3 m |
 | chaise | chaise à dossier (à poser renversée : partie en hâte) | 1 m |
 | chaise_cassee | chaise brisée, débris au sol | 1,2 × 1,5 × 0,7 m |
