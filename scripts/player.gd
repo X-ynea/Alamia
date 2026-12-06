@@ -136,7 +136,7 @@ func _build_model() -> bool:
 			continue
 		for k in mi.mesh.get_surface_count():
 			var m: Material = mi.mesh.surface_get_material(k)
-			var has_colors := not (mi.mesh is ArrayMesh) or \
+			var has_colors: bool = not (mi.mesh is ArrayMesh) or \
 					(mi.mesh.surface_get_format(k) & Mesh.ARRAY_FORMAT_COLOR) != 0
 			if m is BaseMaterial3D and has_colors:
 				var m2 := m.duplicate() as BaseMaterial3D

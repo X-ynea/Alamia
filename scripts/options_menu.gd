@@ -221,7 +221,7 @@ func _start_rebind(action: String, b: Button) -> void:
 func _input(event: InputEvent) -> void:
 	if _waiting == "" or not is_visible_in_tree():
 		return
-	var ok := (event is InputEventKey and event.pressed and not event.echo) \
+	var ok: bool = (event is InputEventKey and event.pressed and not event.echo) \
 			or (event is InputEventMouseButton and event.pressed)
 	if not ok:
 		return
