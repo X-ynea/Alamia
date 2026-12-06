@@ -284,7 +284,10 @@ func _run() -> void:
 	await _go(mg.registre.global_position + Vector3(0.8, -0.8, 0.0))
 	_check(ch.player.current_target == mg.registre, "Le registre est à portée")
 	mg.registre.interact()
-	await get_tree().process_frame
+	for k in 600:
+		if ch.view.is_open:
+			break
+		await get_tree().process_frame
 	_check(ch.view.is_open, "Vue rapprochée du registre")
 	_check(ch.view._glyphs.text.contains("\n"), "Le registre a une ligne de plus (le Gardien)")
 	_check(ch.golem.is_watching(), "Pendant la lecture, le Gardien se tourne vers sa maison")
@@ -296,7 +299,10 @@ func _run() -> void:
 	await _go(mg.fresque.global_position + Vector3(0.3, -0.9, 0.0))
 	_check(ch.player.current_target == mg.fresque, "La fresque est à portée")
 	mg.fresque.interact()
-	await get_tree().process_frame
+	for k in 600:
+		if ch.view.is_open:
+			break
+		await get_tree().process_frame
 	_check(ch.view.is_open, "Vue rapprochée de la fresque")
 	ch.view.close()
 	await _wait_idle()

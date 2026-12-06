@@ -415,8 +415,10 @@ func _process(delta: float) -> void:
 
 
 func _on_registre(_node) -> void:
-	if ch.busy or ch.ui.busy:
+	if ch.busy:
 		return
+	while ch.ui.busy:                  # une réplique en sous-titre : on attend sa fin
+		await get_tree().process_frame
 	# Pendant la lecture, le Gardien s'immobilise et se tourne vers sa maison.
 	if ch.golem:
 		ch.golem.watch(Vector3((float(_rect[0]) + float(_rect[2])) * 0.5, 0, (float(_rect[1]) + float(_rect[3])) * 0.5))
@@ -436,7 +438,9 @@ func _on_registre(_node) -> void:
 
 
 func _on_fresque(_node) -> void:
-	if ch.busy or ch.ui.busy:
+	if ch.busy:
 		return
+	while ch.ui.busy:
+		await get_tree().process_frame
 	await ch.read_inscription("fresque", 0.85,
 			"Trois images sous la glace : un soleil, une vague, un emblème. Dans quel ordre ?")
