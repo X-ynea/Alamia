@@ -2,7 +2,7 @@
 
 | Fichiers | Modèle d'origine | Auteur | Licence | Lien |
 |---|---|---|---|---|
-| rat.glb, statues/, maison/, glace/, rochers/, vegetation/, deco/, epaves/, personnages/ | Modèles Meshy de l'autrice | l'autrice (abonnement Meshy) | propres au jeu | — |
+| rat.glb, statues/, maison/, ruines/, glace/, rochers/, vegetation/, deco/, epaves/, personnages/ | Modèles Meshy de l'autrice | l'autrice (abonnement Meshy) | propres au jeu | — |
 | crabe_noir.glb | Crab low poly animated 3d model | methodical pixel | CC0 | https://opengameart.org/content/crab-low-poly-animated-3d-model |
 | objets/*.glb, village/kit_village_pecheurs.glb | Modular Wooden Docks (Wooden Dock Set) | loafbrr_1 | CC0 | https://opengameart.org/content/modular-wooden-docks |
 
@@ -66,6 +66,15 @@ Modèles Meshy de l'autrice, texture de couleur seule, refroidie pour la maison 
 | figurine_interdite | petite sculpture en bois d'un visage qui n'est pas Tav : l'objet interdit caché | 0,45 m |
 
 Écartés du lot : spectre de cristal, feu de braises, pots colorés, herbes séchées, bâton à plumes, boulet, chaîne, palissade, établi et petit poêle (trop vivants ou hors sujet).
+
+## Ruines du village (ruines/)
+
+Maisons en ruine Meshy de l'autrice, bois refroidi comme la maison du Gardien (tools/blender/maison_convert.py). Origine au centre de la base, face avant vers +Z.
+
+| Fichier | Objet | Taille (L × P × H) |
+|---|---|---|
+| ruine_cabane | cabane en rondins effondrée, sans toit | 4,4 × 5 × 2,2 m |
+| ruine_maison | maison à colombages, toit de chaume crevé, soubassement de pierre ; la mousse et les racines sont devenues de la glace (bleu des statues, matériau « glace_racines ») | 6 × 5,6 × 5,1 m |
 
 ## Glace, rochers, végétation, déco, épaves
 
