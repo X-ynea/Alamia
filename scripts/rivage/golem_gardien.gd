@@ -13,6 +13,9 @@ extends Node3D
 ##   faire repousser. C'est le moment de passer.
 ## Réglages : data/rivage.json → « gardien_corrompu ».
 
+const MONSTER := "personnages/gardien_village/gardien_village.fbx"
+const MONSTER_TEX := "res://assets/models/rivage/personnages/gardien_village/gardien_village.jpg"
+const HEIGHT := 6.0
 const ZONES := ["village"]          # dans la maison, les murs protègent
 
 var ch: Node
@@ -97,8 +100,12 @@ func _build_body() -> void:
 	l.position = Vector3(0, 3.5, 1.5)
 	add_child(l)
 	_core_light = l
-	# Le modèle (assemblé par la session scénario avec la statue de l'autrice
-	# prise dans le torse) ; sinon, le golem en code ci-dessous.
+	# Le monstre de glace de l'autrice (Meshy, animé : un cri) ; sinon le golem
+	# assemblé par la session scénario ; sinon, le golem en code ci-dessous.
+	var monster := Models.spawn(_body, MONSTER, Vector3.ZERO)
+	if monster:
+		_setup_monster(monster)
+		return
 	var model := Models.spawn(_body, "personnages/golem_gardien.glb", Vector3.ZERO)
 	if model:
 		# La racine du fichier est à l'échelle 6 alors que ses pièces sont déjà
@@ -150,6 +157,83 @@ func _build_body() -> void:
 		_spikes.append(m)
 
 
+var _anim: AnimationPlayer
+var _anim_name := ""
+var _scream_cd := 4.0
+
+
+## Le modèle de l'autrice : texture de couleur, mis à 6 m de haut, figé sur la
+## première image de son cri (il crie quand l'Âme approche, ou en mangeant).
+func _setup_monster(m: Node3D) -> void:
+	var mat := StandardMaterial3D.new()
+	if ResourceLoader.exists(MONSTER_TEX):
+		mat.albedo_texture = load(MONSTER_TEX)
+	mat.roughness = 0.35
+	mat.emission_enabled = true
+	mat.emission = Color(0.3, 0.5, 0.85)
+	mat.emission_energy_multiplier = 0.15
+	var box := AABB()
+	var first := true
+	var inv := m.global_transform.affine_inverse()
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		mi.material_override = mat
+		var b: AABB = (inv * mi.global_transform) * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if not first and box.size.y > 0.01:
+		var k := HEIGHT / box.size.y
+		m.scale *= k
+		m.position.y = -box.position.y * k
+	var aps := m.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		_anim = aps[0]
+		for n in _anim.get_animation_list():
+			if n != "RESET":
+				_anim_name = n
+		if _anim_name != "":
+			_anim.get_animation(_anim_name).loop_mode = Animation.LOOP_NONE
+			_rest_pose()
+			_anim.animation_finished.connect(func(_n): _rest_pose())
+	# Pics « virtuels » : invisibles sur le modèle (il a les siens), ils servent
+	# à compter ceux qu'il perd ; un éclat de glace tombe de leur place.
+	var spike_mat := StandardMaterial3D.new()
+	spike_mat.albedo_color = Color(0.82, 0.92, 1.0)
+	spike_mat.roughness = 0.15
+	for k2 in 14:
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = _rng.randf_range(0.14, 0.24)
+		cone.height = _rng.randf_range(0.9, 1.5)
+		cone.radial_segments = 5
+		var a := TAU * k2 / 14.0
+		var sp := MeshInstance3D.new()
+		sp.mesh = cone
+		sp.material_override = spike_mat
+		sp.transparency = 1.0
+		sp.position = Vector3(cos(a) * 1.1, _rng.randf_range(2.6, 5.2), sin(a) * 0.8 - 0.3)
+		sp.rotation = Vector3(-0.5, a, 0)
+		sp.set_meta("base_scale", Vector3.ONE)
+		sp.set_meta("virtual", true)
+		_body.add_child(sp)
+		_spikes.append(sp)
+
+
+func _rest_pose() -> void:
+	if _anim == null or _anim_name == "":
+		return
+	_anim.play(_anim_name)
+	_anim.seek(0.0, true)
+	_anim.pause()
+
+
+func scream() -> void:
+	if _anim == null or _anim_name == "" or _scream_cd > 0.0:
+		return
+	_scream_cd = 15.0
+	_anim.play(_anim_name)
+	_anim.seek(0.0, true)
+
+
 func _chunk(pos: Vector3, size: Vector3, mat: Material, seed: int) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = Decor._rock_mesh(900 + seed)
@@ -194,6 +278,9 @@ func _process(delta: float) -> void:
 	if ch == null:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
+	_scream_cd -= delta
+	if _anim and _near_player(6.0):
+		scream()
 	if eating:
 		_eat(delta)
 	else:
@@ -230,6 +317,7 @@ func _walk(delta: float) -> void:
 		if not _food.is_empty():
 			eating = true
 			_eat_timer = 4.0
+			scream()
 			return
 		_pick_target()
 		return
@@ -255,6 +343,8 @@ func _shed() -> void:
 	# Le pic tombe et se brise au sol.
 	var shard := s.duplicate() as Node3D
 	shard.visible = true
+	if shard is GeometryInstance3D:
+		(shard as GeometryInstance3D).transparency = 0.0
 	get_parent().add_child(shard)
 	shard.global_transform = s.global_transform
 	var land := Vector3(shard.global_position.x + _rng.randf_range(-1, 1), 0.3, shard.global_position.z + _rng.randf_range(-1, 1))
