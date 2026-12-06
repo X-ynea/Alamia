@@ -14,7 +14,7 @@ Origine au centre de la base, posé au sol (y = 0), mesures en mètres. Textures
 
 ## Statues (statues/)
 
-Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme, villageois, villageoise), recolorés en tons de glace (tools/blender/hum_ice_tex.py). Les tissus clairs deviennent du givre, le cuir et le bois un bleu plus profond, les verts un bleu froid, de sorte que les vêtements et les accessoires restent lisibles. Ils sont dans leur pose d'origine, avec leurs accessoires (filet, seau, lance, bouclier). Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »). Maillages statiques, face vers +Z dans Godot, environ 12 000 triangles chacune.
+Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme, villageois, villageoise), recolorés en tons de glace (tools/blender/hum_ice_tex.py). Les tissus clairs deviennent du givre, le cuir et le bois un bleu plus profond, les verts un bleu froid, de sorte que les vêtements et les accessoires restent lisibles. Ils sont dans leur pose d'origine, avec leurs accessoires (filet, seau, lance, bouclier). Au pied de chaque statue, des éléments de glace simples (tools/blender/statue_ice2.py) : une dalle à 7 facettes (« glace_socle ») et 3 à 5 cristaux prismatiques à pointe (« glace_cristal_N »), en aplat bleu glace, quelques dizaines de triangles en tout. Maillages statiques, face vers +Z dans Godot, environ 12 000 triangles chacune.
 
 | Fichier | Personnage | Hauteur |
 |---|---|---|
