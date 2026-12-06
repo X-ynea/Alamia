@@ -13,8 +13,7 @@ extends Node3D
 ##   faire repousser. C'est le moment de passer.
 ## Réglages : data/rivage.json → « gardien_corrompu ».
 
-const MONSTER := "personnages/gardien_village/gardien_village.fbx"
-const MONSTER_TEX := "res://assets/models/rivage/personnages/gardien_village/gardien_village.jpg"
+const MONSTER := "personnages/golem_gardien.glb"     # le monstre de glace de l'autrice (animé)
 const HEIGHT := 6.0
 const ZONES := ["village"]          # dans la maison, les murs protègent
 
@@ -106,20 +105,6 @@ func _build_body() -> void:
 	if monster:
 		_setup_monster(monster)
 		return
-	var model := Models.spawn(_body, "personnages/golem_gardien.glb", Vector3.ZERO)
-	if model:
-		# La racine du fichier est à l'échelle 6 alors que ses pièces sont déjà
-		# en mètres : on ramène le golem à ses 6 m.
-		var root := model.find_child("golem_gardien", true, false) as Node3D
-		if root and root.scale.y > 2.0:
-			root.scale = Vector3.ONE
-		for k in range(1, 15):
-			var p := model.find_child("pic_%d" % k, true, false) as Node3D
-			if p:
-				p.set_meta("base_scale", p.scale)
-				_spikes.append(p)
-		_prisoner = model.find_child("gardien_prisonnier", true, false) as Node3D
-		return
 	# Jambes, bassin, torse massif, épaules, tête enfoncée, bras qui pendent.
 	_chunk(Vector3(-0.75, 0.75, 0), Vector3(1.0, 1.6, 1.0), dark, 11)
 	_chunk(Vector3(0.75, 0.75, 0), Vector3(1.0, 1.6, 1.0), dark, 12)
@@ -165,18 +150,10 @@ var _scream_cd := 4.0
 ## Le modèle de l'autrice : texture de couleur, mis à 6 m de haut, figé sur la
 ## première image de son cri (il crie quand l'Âme approche, ou en mangeant).
 func _setup_monster(m: Node3D) -> void:
-	var mat := StandardMaterial3D.new()
-	if ResourceLoader.exists(MONSTER_TEX):
-		mat.albedo_texture = load(MONSTER_TEX)
-	mat.roughness = 0.35
-	mat.emission_enabled = true
-	mat.emission = Color(0.3, 0.5, 0.85)
-	mat.emission_energy_multiplier = 0.15
 	var box := AABB()
 	var first := true
 	var inv := m.global_transform.affine_inverse()
 	for mi in m.find_children("*", "MeshInstance3D", true, false):
-		mi.material_override = mat
 		var b: AABB = (inv * mi.global_transform) * mi.get_aabb()
 		box = b if first else box.merge(b)
 		first = false

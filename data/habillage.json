@@ -3,7 +3,7 @@
   "maisons": [],
   "statues": [
     {
-      "modele": "statues/statue_debout.glb",
+      "modele": "statues/statue_villageois.glb",
       "pos": [
         -20.1,
         10.0
@@ -13,7 +13,7 @@
       "echo": "vieil_homme"
     },
     {
-      "modele": "statues/statue_poing_leve.glb",
+      "modele": "statues/statue_garde.glb",
       "pos": [
         -6.5,
         9.5
@@ -23,7 +23,7 @@
       "echo": "gardien"
     },
     {
-      "modele": "statues/statue_rameuse.glb",
+      "modele": "statues/statue_villageoise.glb",
       "pos": [
         -2.8,
         21.0
@@ -34,44 +34,49 @@
       "echo": "rameuse"
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_pecheur.glb",
       "pos": [
         -9.0,
         14.0
       ],
-      "rot": 6
+      "rot": 6,
+      "echelle": 0.98
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_pecheuse.glb",
       "pos": [
         -5.5,
         13.2
       ],
-      "rot": -10
+      "rot": -10,
+      "echelle": 0.97
     },
     {
-      "modele": "statues/statue_bras_tendu.glb",
+      "modele": "statues/statue_villageois.glb",
       "pos": [
         -7.2,
         15.6
       ],
-      "rot": 2
+      "rot": 2,
+      "echelle": 1.02
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_villageoise.glb",
       "pos": [
         -11.0,
         17.5
       ],
-      "rot": 14
+      "rot": 14,
+      "echelle": 0.96
     },
     {
-      "modele": "statues/statue_se_protege.glb",
+      "modele": "statues/statue_pecheur.glb",
       "pos": [
         -3.6,
         16.4
       ],
-      "rot": -18
+      "rot": -18,
+      "echelle": 1.0
     },
     {
       "modele": "statues/statue_enfant_debout.glb",
@@ -82,44 +87,49 @@
       "rot": 0
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_villageois.glb",
       "pos": [
         -6.0,
         19.6
       ],
-      "rot": -4
+      "rot": -4,
+      "echelle": 0.99
     },
     {
-      "modele": "statues/statue_bras_tendu.glb",
+      "modele": "statues/statue_villageoise.glb",
       "pos": [
         -10.2,
         21.6
       ],
-      "rot": 10
+      "rot": 10,
+      "echelle": 0.96
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_pecheuse.glb",
       "pos": [
         -7.4,
         23.4
       ],
-      "rot": 3
+      "rot": 3,
+      "echelle": 1.0
     },
     {
-      "modele": "statues/statue_se_protege.glb",
+      "modele": "statues/statue_pecheuse.glb",
       "pos": [
         -12.0,
         25.0
       ],
-      "rot": 25
+      "rot": 25,
+      "echelle": 0.95
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_pecheur.glb",
       "pos": [
         -4.4,
         25.6
       ],
-      "rot": -12
+      "rot": -12,
+      "echelle": 0.99
     },
     {
       "modele": "statues/statue_enfant_debout.glb",
@@ -130,12 +140,13 @@
       "rot": -6
     },
     {
-      "modele": "statues/statue_marche.glb",
+      "modele": "statues/statue_pecheur.glb",
       "pos": [
         -6.6,
         29.0
       ],
-      "rot": 5
+      "rot": 5,
+      "echelle": 0.96
     }
   ],
   "objets": [

@@ -53,8 +53,8 @@ func _build_statue(d: Dictionary) -> Node3D:
 	if model == "":
 		var obj := str(d.get("objet", ""))
 		model = "statues/statue_accroupi.glb" if d.get("accroupi", false) \
-				else "statues/statue_pecheuse_harpon.glb" if obj == "harpon" \
-				else "statues/statue_rameuse.glb" if obj == "rame" else "statues/statue_debout.glb"
+				else "statues/statue_pecheuse.glb" if obj == "harpon" \
+				else "statues/statue_villageoise.glb" if obj == "rame" else "statues/statue_villageois.glb"
 	# Lueur ajoutée par-dessus le modèle (mélange additif) : 0,15 au repos.
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = Color.BLACK

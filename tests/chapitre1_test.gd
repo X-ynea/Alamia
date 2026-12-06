@@ -35,7 +35,7 @@ func _run() -> void:
 	var rat := load("res://assets/models/rivage/rat.glb") as PackedScene
 	_check(rat != null, "Le rat (rongeur) est importé")
 	_check(Models.exists("personnages/crabe_glace.glb"), "Le crabe de glace est importé")
-	_check(Models.exists("personnages/ael.glb") and Models.exists("statues/statue_marche.glb"), "Aël et les statues sont importés")
+	_check(Models.exists("personnages/ael.glb") and Models.exists("statues/statue_pecheur.glb"), "Aël et les statues sont importés")
 	var wall := Models.kit_part("Wall_Wall")
 	var roof := Models.kit_part("Roof_A")
 	_check(wall != null and roof != null, "Les pièces du kit du village sont trouvées")
