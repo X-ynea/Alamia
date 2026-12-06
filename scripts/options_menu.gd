@@ -91,8 +91,8 @@ func _choice(key: String, items: Array) -> OptionButton:
 	return o
 
 
-func _check(key: String) -> CheckBox:
-	var c := CheckBox.new()
+func _check(key: String) -> CheckButton:
+	var c := CheckButton.new()
 	c.text = "Activé"
 	c.toggled.connect(func(on):
 		if not _refreshing:
@@ -200,7 +200,7 @@ func _refresh() -> void:
 		var w = _widgets[key]
 		if key.ends_with("_txt") or not d.has(key):
 			continue
-		if w is CheckBox:
+		if w is CheckButton:
 			w.button_pressed = bool(d[key])
 		elif w is HSlider:
 			w.value = float(d[key])
