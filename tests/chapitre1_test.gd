@@ -497,6 +497,7 @@ func _run() -> void:
 	golem.set_process(false)
 	golem.set_physics_process(true)
 	golem._frost_vis = 0.0
+	golem.freeze = 0.0
 	ch.player.global_position = golem.position + Vector3(14.0, 0, 0)
 	await _wait(0.5)
 	_check(golem._frost_vis < 0.01, "Loin de lui : pas de givre à l'écran")
