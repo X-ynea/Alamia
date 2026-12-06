@@ -175,7 +175,13 @@
       "tav": "Ilo, pêcheur. Fidèle.",
       "carnet": true,
       "vraie_debloquee_par": "flash_ilo",
-      "usure": 0.3
+      "usure": 0.3,
+      "ligne_gardien": {
+        "glyphes": "mau irÉ. Na Loota",
+        "fr": "Le Gardien. A hésité.",
+        "a_traduire": true,
+        "_aide": "Dernière ligne du registre, d'une écriture tremblante et à moitié givrée. Glyphes PROVISOIRES (à traduire par l'autrice). Tav ne la lit pas."
+      }
     },
     "socle": {
       "nom": "Socle du Nœud",

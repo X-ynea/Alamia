@@ -3,32 +3,431 @@
   "titre": "Chapitre 1 — Le Rivage",
   "depart": "banquise",
   "sous_zones": [
-    { "id": "banquise",  "etape": 1,  "nom": "La banquise",            "rect": [-20, 60, 20, 95],   "depart": [0, 88],    "sol": [0.66, 0.78, 0.9], "lumiere": { "soleil": [0.96, 0.93, 0.9], "energie": 1.25, "brume": 0.0015 } },
-    { "id": "epaves",    "etape": 2,  "nom": "Le cimetière d'épaves",  "rect": [-25, 38, 15, 60],   "depart": [-2, 57],   "sol": [0.6, 0.68, 0.78], "lumiere": { "soleil": [1.0, 0.76, 0.64], "energie": 1.0, "brume": 0.0045 } },
-    { "id": "village",   "etape": 3,  "nom": "Le village figé",        "rect": [-30, 5, 15, 38],    "depart": [-6, 35],   "sol": [0.64, 0.69, 0.79], "lumiere": { "soleil": [1.0, 0.86, 0.7], "energie": 1.08, "brume": 0.002 }, "chemin": [[-40.5, 13.5, -30, 26.5]] },
-    { "id": "gardien",   "etape": 4,  "nom": "La maison du Gardien",   "rect": [-38, 16, -30, 24],  "depart": [-31.6, 20],  "sol": [0.5, 0.46, 0.42], "interieur": true, "porte": { "cote": "est", "centre": 20, "largeur": 2.4 } },
-    { "id": "port",      "etape": 5,  "nom": "Le port et ses cloches", "rect": [15, 5, 38, 30],     "depart": [17, 20],   "sol": [0.58, 0.64, 0.74] },
-    { "id": "jetee",     "etape": 6,  "nom": "La jetée d'Ilo",         "rect": [38, 16, 66, 24],    "depart": [40, 20],   "sol": [0.52, 0.5, 0.48] },
-    { "id": "porte",     "etape": 8,  "nom": "La porte de glace",      "rect": [18, -6, 34, 5],     "depart": [26, 3],    "sol": [0.62, 0.76, 0.92] },
-    { "id": "greve",     "etape": 9,  "nom": "La grève collante",      "rect": [28, -40, 62, -6],   "depart": [30, -8],   "sol": [0.7, 0.66, 0.56] },
-    { "id": "phare",     "etape": 9,  "nom": "Le phare",               "rect": [52, -56, 68, -40],  "depart": [58, -42],  "sol": [0.55, 0.58, 0.64] },
-    { "id": "baie",      "etape": 10, "nom": "La baie gelée",          "rect": [-20, -70, 28, -6],  "depart": [18, -10],  "sol": [0.6, 0.76, 0.92] },
-    { "id": "sentier",   "etape": 8,  "nom": "Le sentier des filets",  "rect": [6, -4.5, 19, -3],   "depart": [17, -3.7], "sol": [0.62, 0.68, 0.78], "galets": true,
-      "chemin": [[4.5, -4.5, 6, 1.8], [4.5, 0.4, 9.5, 1.8], [8.2, 0.4, 9.6, 3.8], [8.2, 2.6, 10.8, 4.0]] },
-    { "id": "filets",    "etape": 8,  "nom": "La cachette des filets", "rect": [10.6, 3.4, 13.4, 6.4], "depart": [11.2, 3.75], "sol": [0.6, 0.62, 0.7],
-      "clotures": [[10.6, 3.4, 13.4, 3.4], [13.4, 3.4, 13.4, 6.4], [13.4, 6.4, 10.6, 6.4], [10.6, 6.4, 10.6, 4.7]] },
-    { "id": "recif",     "etape": 10, "nom": "Le récif du Nœud",       "rect": [-6, -58, 8, -46],   "depart": [1, -47],   "sol": [0.4, 0.44, 0.52] }
+    {
+      "id": "banquise",
+      "etape": 1,
+      "nom": "La banquise",
+      "rect": [
+        -20,
+        60,
+        20,
+        95
+      ],
+      "depart": [
+        0,
+        88
+      ],
+      "sol": [
+        0.66,
+        0.78,
+        0.9
+      ],
+      "lumiere": {
+        "soleil": [
+          0.96,
+          0.93,
+          0.9
+        ],
+        "energie": 1.25,
+        "brume": 0.0015
+      }
+    },
+    {
+      "id": "epaves",
+      "etape": 2,
+      "nom": "Le cimetière d'épaves",
+      "rect": [
+        -25,
+        38,
+        15,
+        60
+      ],
+      "depart": [
+        -2,
+        57
+      ],
+      "sol": [
+        0.6,
+        0.68,
+        0.78
+      ],
+      "lumiere": {
+        "soleil": [
+          1.0,
+          0.76,
+          0.64
+        ],
+        "energie": 1.0,
+        "brume": 0.0045
+      }
+    },
+    {
+      "id": "village",
+      "etape": 3,
+      "nom": "Le village figé",
+      "rect": [
+        -30,
+        5,
+        15,
+        38
+      ],
+      "depart": [
+        -6,
+        35
+      ],
+      "sol": [
+        0.64,
+        0.69,
+        0.79
+      ],
+      "lumiere": {
+        "soleil": [
+          1.0,
+          0.86,
+          0.7
+        ],
+        "energie": 1.08,
+        "brume": 0.002
+      },
+      "chemin": [
+        [
+          -40.5,
+          13.5,
+          -30,
+          26.5
+        ]
+      ]
+    },
+    {
+      "id": "gardien",
+      "etape": 4,
+      "nom": "La maison du Gardien",
+      "rect": [
+        -38,
+        16,
+        -30,
+        24
+      ],
+      "depart": [
+        -31.6,
+        20
+      ],
+      "sol": [
+        0.5,
+        0.46,
+        0.42
+      ],
+      "interieur": true,
+      "porte": {
+        "cote": "est",
+        "centre": 20,
+        "largeur": 2.4
+      }
+    },
+    {
+      "id": "port",
+      "etape": 5,
+      "nom": "Le port et ses cloches",
+      "rect": [
+        15,
+        5,
+        38,
+        30
+      ],
+      "depart": [
+        17,
+        20
+      ],
+      "sol": [
+        0.58,
+        0.64,
+        0.74
+      ]
+    },
+    {
+      "id": "jetee",
+      "etape": 6,
+      "nom": "La jetée d'Ilo",
+      "rect": [
+        38,
+        16,
+        66,
+        24
+      ],
+      "depart": [
+        40,
+        20
+      ],
+      "sol": [
+        0.52,
+        0.5,
+        0.48
+      ]
+    },
+    {
+      "id": "porte",
+      "etape": 8,
+      "nom": "La porte de glace",
+      "rect": [
+        18,
+        -6,
+        34,
+        5
+      ],
+      "depart": [
+        26,
+        3
+      ],
+      "sol": [
+        0.62,
+        0.76,
+        0.92
+      ]
+    },
+    {
+      "id": "greve",
+      "etape": 9,
+      "nom": "La grève collante",
+      "rect": [
+        28,
+        -40,
+        62,
+        -6
+      ],
+      "depart": [
+        30,
+        -8
+      ],
+      "sol": [
+        0.7,
+        0.66,
+        0.56
+      ]
+    },
+    {
+      "id": "phare",
+      "etape": 9,
+      "nom": "Le phare",
+      "rect": [
+        52,
+        -56,
+        68,
+        -40
+      ],
+      "depart": [
+        58,
+        -42
+      ],
+      "sol": [
+        0.55,
+        0.58,
+        0.64
+      ]
+    },
+    {
+      "id": "baie",
+      "etape": 10,
+      "nom": "La baie gelée",
+      "rect": [
+        -20,
+        -70,
+        28,
+        -6
+      ],
+      "depart": [
+        18,
+        -10
+      ],
+      "sol": [
+        0.6,
+        0.76,
+        0.92
+      ]
+    },
+    {
+      "id": "sentier",
+      "etape": 8,
+      "nom": "Le sentier des filets",
+      "rect": [
+        6,
+        -4.5,
+        19,
+        -3
+      ],
+      "depart": [
+        17,
+        -3.7
+      ],
+      "sol": [
+        0.62,
+        0.68,
+        0.78
+      ],
+      "galets": true,
+      "chemin": [
+        [
+          4.5,
+          -4.5,
+          6,
+          1.8
+        ],
+        [
+          4.5,
+          0.4,
+          9.5,
+          1.8
+        ],
+        [
+          8.2,
+          0.4,
+          9.6,
+          3.8
+        ],
+        [
+          8.2,
+          2.6,
+          10.8,
+          4.0
+        ]
+      ]
+    },
+    {
+      "id": "filets",
+      "etape": 8,
+      "nom": "La cachette des filets",
+      "rect": [
+        10.6,
+        3.4,
+        13.4,
+        6.4
+      ],
+      "depart": [
+        11.2,
+        3.75
+      ],
+      "sol": [
+        0.6,
+        0.62,
+        0.7
+      ],
+      "clotures": [
+        [
+          10.6,
+          3.4,
+          13.4,
+          3.4
+        ],
+        [
+          13.4,
+          3.4,
+          13.4,
+          6.4
+        ],
+        [
+          13.4,
+          6.4,
+          10.6,
+          6.4
+        ],
+        [
+          10.6,
+          6.4,
+          10.6,
+          4.7
+        ]
+      ]
+    },
+    {
+      "id": "recif",
+      "etape": 10,
+      "nom": "Le récif du Nœud",
+      "rect": [
+        -6,
+        -58,
+        8,
+        -46
+      ],
+      "depart": [
+        1,
+        -47
+      ],
+      "sol": [
+        0.4,
+        0.44,
+        0.52
+      ]
+    }
   ],
   "vie": {
     "_aide": "Les flammes bleues de l'Âme. Chaque danger en éteint quelques-unes ; à 0, c'est l'échec (retour au début de la sous-zone, flammes rallumées). Tomber dans l'eau est un échec immédiat. « invincible_s » : temps de répit après un coup.",
     "flammes": 5,
-    "degats": { "boule": 1, "griffes": 2, "gel": 2, "gardien": 5 },
+    "degats": {
+      "boule": 1,
+      "griffes": 2,
+      "gel": 2,
+      "gardien": 5
+    },
     "invincible_s": 1.4
   },
   "gardien_corrompu": {
-    "_aide": "A4 : l'âme du Gardien de la Vertu, corrompue par Tav. Golem de glace d'environ 6 m, couvert de pics. Il erre lentement autour de « pos » (jusqu'à « errance » mètres) en laissant une traînée de glace. À moins de « aura » mètres, l'Âme gèle peu à peu (plus vite si elle est près) et ralentit ; gelée tout à fait, elle perd des flammes (vie → degats → gel). S'il la touche, elle gèle aussitôt (degats → gardien). Il perd des pics de temps en temps et va manger un bloc de glace (« nourriture ») pour les faire repousser : c'est le moment de passer.",
-    "pos": [-22, 21], "errance": 6.0, "vitesse": 0.8, "aura": 2.0,
-    "nourriture": [[-27, 14], [-27, 28], [-17, 14], [-17, 28]]
+    "_aide": "A4 : l'âme du Gardien de la Vertu, corrompue par Tav. Golem de glace d'environ 6 m, couvert de pics, qui fait encore la ronde du Gardien : il suit « ronde » (points [x, z] ; « seuil » : il s'arrête quelques secondes devant sa maison ; « foule » : il se tourne vers la foule des statues pour la surveiller), en laissant des empreintes de givre. À moins de « aura » mètres, l'Âme gèle peu à peu (plus vite de près), ralentit, puis perd des flammes (vie → degats → gel). S'il touche l'Âme : gel immédiat (degats → gardien). Il poursuit l'Âme de près, et va manger un bloc de glace (« nourriture ») quand ses pics s'usent ; faire craquer un bloc l'attire. Quand l'Âme lit le registre, il s'immobilise et se tourne vers la maison.",
+    "pos": [
+      -22,
+      21
+    ],
+    "errance": 6.0,
+    "vitesse": 0.8,
+    "aura": 2.0,
+    "nourriture": [
+      [
+        -27,
+        14
+      ],
+      [
+        -27,
+        28
+      ],
+      [
+        -17,
+        14
+      ],
+      [
+        -17,
+        28
+      ]
+    ],
+    "ronde": [
+      [
+        -27.5,
+        15,
+        ""
+      ],
+      [
+        -28.4,
+        20,
+        "seuil"
+      ],
+      [
+        -26,
+        25.5,
+        ""
+      ],
+      [
+        -19,
+        22,
+        "foule"
+      ],
+      [
+        -17,
+        16,
+        ""
+      ],
+      [
+        -22,
+        13,
+        "foule"
+      ]
+    ]
   },
   "murmures": {
     "_aide": "Murmures des âmes : près de ces points, un chuchotement et des glyphes qui flottent puis s'effacent (jamais traduits). « id » renvoie à data/textes.json → murmures. Placés au fur et à mesure que les lieux sont construits.",
@@ -38,24 +437,112 @@
   "echos": {
     "_aide": "Statues d'écho placées hors des étapes (les autres sont dans leur étape, comme la pêcheuse du cimetière). « accroupi » : un enfant. « cache » : la statue est invisible tant que l'Âme n'est pas entrée dans cette sous-zone ; de plus près que « portee_murmure » mètres, on entend son murmure et un halo pulse à sa place. L'enfant est un secret : on l'atteint seulement par le sentier des filets, derrière la porte de glace, après le flash.",
     "liste": [
-      { "id": "enfant", "pos": [12.0, 4.9], "rot": 3.1, "accroupi": true, "cache": "filets", "portee_murmure": 5.5 }
+      {
+        "id": "enfant",
+        "pos": [
+          12.0,
+          4.9
+        ],
+        "rot": 3.1,
+        "accroupi": true,
+        "cache": "filets",
+        "portee_murmure": 5.5
+      }
     ]
   },
   "banquise": {
     "_aide": "Étape 1. Chemin du rongeur : les points [x, z] qu'il suit, du réveil jusqu'au cimetière d'épaves. La glace ne tient qu'à « largeur » mètres de ses traces ; ailleurs elle se fend sous les pas (les fissures restent) et cède au bout de « temps_rupture » secondes passées hors des traces (le compteur redescend quand l'Âme revient sur le chemin).",
-    "chemin": [[0, 86], [3, 82], [5, 78], [2, 74], [-3, 72], [-5, 67], [-2, 63], [-2, 57]],
+    "chemin": [
+      [
+        0,
+        86
+      ],
+      [
+        3,
+        82
+      ],
+      [
+        5,
+        78
+      ],
+      [
+        2,
+        74
+      ],
+      [
+        -3,
+        72
+      ],
+      [
+        -5,
+        67
+      ],
+      [
+        -2,
+        63
+      ],
+      [
+        -2,
+        57
+      ]
+    ],
     "largeur": 2.2,
     "temps_rupture": 2.4
   },
   "epaves": {
     "_aide": "Étape 2. Une barrière d'épaves traverse la zone d'ouest en est (à z = barriere_z), avec un seul passage, gardé par le bloc à griffes (A2). Il frappe tout ce qui entre dans sa « detection » : après un temps de préparation, ses pieux jaillissent jusqu'à « portee » ; puis il lui faut « recuperation » secondes avant de pouvoir refrapper. Les boules de neige (A3) roulent de « de » à « a » en grossissant, puis se reforment au départ ; leur trajet s'écarte de la ligne droite de « courbe » mètres au plus.",
     "barriere_z": 46,
-    "passage": [-7.4, -2.6],
-    "bloc": { "pos": [-5, 46], "detection": 3.4, "portee": 2.7, "preparation": 0.7, "recuperation": 2.4 },
-    "boules": [
-      { "de": [-17, 51], "a": [7, 51], "vitesse": 3.0, "pause": 1.6, "courbe": 0.9 },
-      { "de": [11, 54], "a": [-21, 54], "vitesse": 2.6, "pause": 1.0, "courbe": 1.3 }
+    "passage": [
+      -7.4,
+      -2.6
     ],
-    "echo": { "id": "pecheuse", "pos": [10, 49.6], "rot": 3.3, "objet": "harpon", "penche": 0.18 }
+    "bloc": {
+      "pos": [
+        -5,
+        46
+      ],
+      "detection": 3.4,
+      "portee": 2.7,
+      "preparation": 0.7,
+      "recuperation": 2.4
+    },
+    "boules": [
+      {
+        "de": [
+          -17,
+          51
+        ],
+        "a": [
+          7,
+          51
+        ],
+        "vitesse": 3.0,
+        "pause": 1.6,
+        "courbe": 0.9
+      },
+      {
+        "de": [
+          11,
+          54
+        ],
+        "a": [
+          -21,
+          54
+        ],
+        "vitesse": 2.6,
+        "pause": 1.0,
+        "courbe": 1.3
+      }
+    ],
+    "echo": {
+      "id": "pecheuse",
+      "pos": [
+        10,
+        49.6
+      ],
+      "rot": 3.3,
+      "objet": "harpon",
+      "penche": 0.18
+    }
   }
 }

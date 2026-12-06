@@ -325,7 +325,11 @@ func read_inscription(id: String, wear := -1.0, caption := "") -> void:
 	carnet.note_read(id)
 	GameState.read = carnet.read
 	var glyphs := str(e.get("glyphes", ""))
-	await view.show_text(str(e.get("nom", "")), glyphs, Inscriptions.gloss(glyphs, carnet.known_words),
+	# Une ligne ajoutée d'une autre main (ex. le Gardien, dans le registre) ;
+	# Tav ne la lit pas.
+	var extra: Dictionary = e.get("ligne_gardien", {})
+	var shown := glyphs if extra.is_empty() else glyphs + "\n" + str(extra.get("glyphes", ""))
+	await view.show_text(str(e.get("nom", "")), shown, Inscriptions.gloss(glyphs, carnet.known_words),
 			translation, in_flash, wear if wear >= 0.0 else float(e.get("usure", 0.5)))
 	var tav := str(e.get("tav", ""))
 	if not real and tav != "" and not e.get("cache", false):

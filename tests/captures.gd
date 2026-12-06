@@ -98,6 +98,19 @@ func _run() -> void:
 	ch.player.global_position = ch.golem.global_position + Vector3(3.5, 0.1, 3.0)
 	await _wait(1.0)
 	await _shot("6-golem")
+	# Le Gardien tourné vers sa maison (pendant la lecture du registre), puis la
+	# vue rapprochée du registre avec la ligne du Gardien.
+	ch.player.global_position = Vector3(-33.4, 0.1, 21.2)
+	ch.golem.watch(Vector3(-34, 0, 20))
+	await _wait(2.5)
+	await _shot("6-golem-maison")
+	ch.golem.watch(Vector3.INF)
+	ch.maison.registre.interact()
+	await _wait(0.8)
+	await _shot("6-registre-vue")
+	ch.view.close()
+	while ch.busy or ch.ui.busy:
+		await get_tree().process_frame
 	ch.pause_menu.open()
 	await get_tree().create_timer(0.3, true, false, true).timeout
 	await _shot("4-pause")

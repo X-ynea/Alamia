@@ -286,10 +286,13 @@ func _run() -> void:
 	mg.registre.interact()
 	await get_tree().process_frame
 	_check(ch.view.is_open, "Vue rapprochée du registre")
+	_check(ch.view._glyphs.text.contains("\n"), "Le registre a une ligne de plus (le Gardien)")
+	_check(ch.golem.is_watching(), "Pendant la lecture, le Gardien se tourne vers sa maison")
 	ch.view.close()
 	await _wait_idle()
 	_check("registre" in ch.carnet.heard_tav and "registre" in ch.carnet.read, "Le registre est noté dans le carnet (version de Tav)")
 	_check(GameState.flags.get("tav_registre", false), "Tav : « Ce ne sont que des noms. »")
+	_check(not ch.golem.is_watching(), "Registre refermé : le Gardien reprend sa ronde")
 	await _go(mg.fresque.global_position + Vector3(0.3, -0.9, 0.0))
 	_check(ch.player.current_target == mg.fresque, "La fresque est à portée")
 	mg.fresque.interact()

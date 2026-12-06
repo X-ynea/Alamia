@@ -21,6 +21,7 @@ var _hidden_labels: Array = []      # textes cachés : visibles seulement de pr�
 var _cut: Array = []                # murs côté caméra (sud, est) : abaissés quand l'Âme est dedans
 var _cut_k := 0.0                   # 0 : murs entiers, 1 : murs abaissés
 const CUT_HEIGHT := 0.25            # hauteur gardée (× hauteur du mur) : environ 0,75 m
+var _rect: Array = []
 var figurine: Node3D                # l'objet interdit, caché au pied du lit
 
 
@@ -33,6 +34,7 @@ func setup(chapter: Node) -> void:
 	if z.is_empty():
 		return
 	var r: Array = z["rect"]
+	_rect = r
 	var x0: float = r[0]
 	var zc := (float(r[1]) + float(r[3])) * 0.5
 	_build_frost(r)
@@ -415,6 +417,9 @@ func _process(delta: float) -> void:
 func _on_registre(_node) -> void:
 	if ch.busy or ch.ui.busy:
 		return
+	# Pendant la lecture, le Gardien s'immobilise et se tourne vers sa maison.
+	if ch.golem:
+		ch.golem.watch(Vector3((float(_rect[0]) + float(_rect[2])) * 0.5, 0, (float(_rect[1]) + float(_rect[3])) * 0.5))
 	await ch.read_inscription("registre")
 	if not GameState.flags.get("tav_registre", false):
 		GameState.flags["tav_registre"] = true
@@ -426,6 +431,8 @@ func _on_registre(_node) -> void:
 			ch.busy = false
 			ch.player.can_move = true
 		GameState.save()
+	if ch.golem:
+		ch.golem.watch(Vector3.INF)
 
 
 func _on_fresque(_node) -> void:

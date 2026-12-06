@@ -70,6 +70,8 @@ func setup(chapter: Node, d: Dictionary) -> void:
 		it.position = Vector3(0, 0.8, 0)
 		n.add_child(it)
 		it.activated.connect(func(_x): lure(food))
+	for w in d.get("ronde", []):
+		_route.append([Vector3(w[0], 0.1, w[1]), str(w[2]) if w.size() > 2 else ""])
 	_pick_target()
 	_build_frost_overlay()
 
@@ -260,9 +262,72 @@ func spikes_left() -> int:
 
 # ---------------------------------------------------------------- Vie
 
+var _route: Array = []            # la ronde du Gardien : [point, « seuil » / « foule » / ""]
+var _route_i := -1
+var _pause := 0.0
+var _pause_dir := Vector3.ZERO
+var _watch := Vector3.INF         # il regarde vers ce point, immobile (registre lu)
+const CROWD := Vector3(-7, 0, 20) # la foule des statues, qu'il surveille
+
+
+## Prochain point de sa ronde (sinon un point au hasard autour de chez lui).
 func _pick_target() -> void:
-	var a := _rng.randf() * TAU
-	_target = home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(1.0, wander)
+	if _route.is_empty():
+		var a := _rng.randf() * TAU
+		_target = home + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(1.0, wander)
+		return
+	# Reprend au point le plus proche s'il vient de quitter la ronde.
+	if _route_i < 0:
+		var best := INF
+		for i in _route.size():
+			var dd := position.distance_to(_route[i][0])
+			if dd < best:
+				best = dd
+				_route_i = i
+	else:
+		_route_i = (_route_i + 1) % _route.size()
+	_target = _route[_route_i][0]
+
+
+## Arrivé à un point de la ronde : il s'arrête au seuil de sa maison, ou se
+## tourne vers la foule pour la surveiller.
+func _arrive() -> void:
+	var kind: String = _route[_route_i][1] if _route_i >= 0 and _route_i < _route.size() else ""
+	if kind == "seuil":
+		_pause = 4.0
+		_pause_dir = Vector3(-1, 0, 0)       # face à sa porte (à l'ouest)
+	elif kind == "foule":
+		_pause = 3.5
+		_pause_dir = (CROWD - position).normalized()
+	_pick_target()
+
+
+func _tav_line() -> void:
+	if GameState.flags.get("tav_golem", false) or ch.busy or ch.ui.busy or not (ch.zone_id in ZONES):
+		return
+	var p: Vector3 = ch.player.global_position
+	if Vector2(p.x - position.x, p.z - position.z).length() < 10.0:
+		GameState.flags["tav_golem"] = true
+		var line := str(Textes.data().get("tav", {}).get("golem", ""))
+		if line != "":
+			ch.ui.say("Voix", line, ch.TAV_VOICE, true)
+
+
+## Le Gardien s'immobilise et regarde vers `point` (Vector3.INF : il reprend sa ronde).
+func watch(point: Vector3) -> void:
+	_watch = point
+	if point != Vector3.INF:
+		chasing = false
+
+
+func is_watching() -> bool:
+	return _watch != Vector3.INF
+
+
+func _turn_to(dir: Vector3, delta: float, speed_rad := 0.8) -> void:
+	if dir.length() > 0.01:
+		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * speed_rad)
+	_pose_walk(_step, 0.0)
 
 
 func _process(delta: float) -> void:
@@ -301,6 +366,16 @@ func _process(delta: float) -> void:
 
 
 func _walk(delta: float) -> void:
+	# Lecture du registre : immobile, tourné lentement vers sa maison.
+	if _watch != Vector3.INF:
+		_turn_to(_watch - position, delta, 0.6)
+		return
+	# Tav, la première fois que l'Âme approche : « Laisse-le. »
+	_tav_line()
+	if _pause > 0.0 and not chasing:
+		_pause -= delta
+		_turn_to(_pause_dir, delta)
+		return
 	# Poursuite : il repère l'Âme de près et la suit, lentement.
 	var p: Vector3 = ch.player.global_position
 	var dp := Vector2(p.x - position.x, p.z - position.z).length()
@@ -310,6 +385,7 @@ func _walk(delta: float) -> void:
 		scream()
 	elif chasing and (not in_zone or dp > CHASE_LOSE or position.distance_to(home) > CHASE_LEASH):
 		chasing = false
+		_route_i = -1
 		_pick_target()
 	if chasing:
 		_target = Vector3(p.x, position.y, p.z)
@@ -322,7 +398,7 @@ func _walk(delta: float) -> void:
 			_eat_timer = 4.0
 			scream()
 			return
-		_pick_target()
+		_arrive()
 		return
 	var v := CHASE_SPEED if chasing else speed
 	var step := minf(v * delta, maxf(to.length() - (body_radius * 0.6 if chasing else 0.0), 0.0))
@@ -419,6 +495,7 @@ func _eat(delta: float) -> void:
 		eating = false
 		_body.rotation.x = 0.0
 		regrow()
+		_route_i = -1
 		_pick_target()
 
 
