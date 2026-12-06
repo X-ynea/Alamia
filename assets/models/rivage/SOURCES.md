@@ -2,7 +2,7 @@
 
 | Fichiers | Modèle d'origine | Auteur | Licence | Lien |
 |---|---|---|---|---|
-| rat.glb, statues/, glace/, rochers/, vegetation/, deco/, epaves/, personnages/ | Modèles Meshy de l'autrice | l'autrice (abonnement Meshy) | propres au jeu | — |
+| rat.glb, statues/, maison/, glace/, rochers/, vegetation/, deco/, epaves/, personnages/ | Modèles Meshy de l'autrice | l'autrice (abonnement Meshy) | propres au jeu | — |
 | crabe_noir.glb | Crab low poly animated 3d model | methodical pixel | CC0 | https://opengameart.org/content/crab-low-poly-animated-3d-model |
 | objets/*.glb, village/kit_village_pecheurs.glb | Modular Wooden Docks (Wooden Dock Set) | loafbrr_1 | CC0 | https://opengameart.org/content/modular-wooden-docks |
 
@@ -37,6 +37,32 @@ Pour une foule, varier les modèles, la rotation et l'échelle (0,95 à 1,05).
 - golem_gardien.glb (6 m) : A4, l'âme du Gardien de la Vertu corrompue par Tav. Modèle Meshy de l'autrice, avec squelette (24 os, nommés comme Mixamo : Hips, Spine, LeftArm…) et une animation « cri » (85 images à 30 i/s). Ses couleurs de glace sont d'origine. La racine « golem_gardien » porte l'échelle 0,024 (armature Mixamo en centimètres) : c'est voulu, ne pas la remettre à 1. Le maillage est d'un seul tenant : pas de pics séparés. Script : tools/blender/golem2.py.
 - rat.glb (0,5 m de long) : le rat Meshy, statique.
 - crabe_glace.glb (3 m de large, 1,2 m de haut) : le crabe géant, crabe de glace (texture recolorée en trois tons : carapace bleu acier à indigo, pointes givrées presque blanches, anciennes taches de lichen en cristaux turquoise, fissures bleu nuit ; voir tools/blender/crabe_tex.py). Statique, pinces vers l'avant (+Z dans Godot). Remplace crabe_noir.glb pour le crabe géant.
+
+## Maison du Gardien (maison/)
+
+Modèles Meshy de l'autrice, texture de couleur seule, refroidie pour la maison figée dans le gel (désaturée, léger voile bleuté ; tools/blender/maison_convert.py et maison_spec.json). Les petits objets viennent d'un lot Meshy découpé par pièce (tools/blender/split_misc.py, boîtes dans maison_misc_boites.json). Face avant vers +Z dans Godot, origine au centre de la base.
+
+| Fichier | Objet | Taille (L × P × H) |
+|---|---|---|
+| lit | lit simple en bois, drap et couverture | 1,3 × 1,9 × 0,9 m |
+| bibliotheque | grande bibliothèque ferrée, pleine de registres | 1,2 × 0,6 × 2 m |
+| caisse_livres | petite bibliothèque basse, livres tombés devant | 1,3 × 1,4 × 0,9 m |
+| pile_livres | pile de registres anciens | 0,5 m de haut |
+| atre | âtre en pierre, vide et éteint | 1,9 × 1 × 1,5 m |
+| porte | porte d'entrée vitrée, avec chambranle | 1,1 × 2,1 m |
+| mur_fenetre | pan de mur en planches avec une petite fenêtre | 2 × 1,3 m |
+| chaise | chaise à dossier (à poser renversée : partie en hâte) | 1 m |
+| chaise_cassee | chaise brisée, débris au sol | 1,2 × 1,5 × 0,7 m |
+| banc | table basse ou tabouret large | 0,75 × 0,5 m |
+| plateau_repas | plateau, deux bols et un pain : le repas interrompu | 0,6 m |
+| etagere_ustensiles | étagère murale, louches et cuillères suspendues | 0,8 m |
+| lampe_suspendue | lampe à huile suspendue, éteinte | 0,9 m avec la chaîne |
+| porte_placard | porte de placard ou volet | 1 m |
+| tonneau_eau | tonneau ouvert avec louche (eau gelée à ajouter) | 0,8 m |
+| poutre_cassee | poutre brisée tombée du toit | 1,6 m |
+| figurine_interdite | petite sculpture en bois d'un visage qui n'est pas Tav : l'objet interdit caché | 0,45 m |
+
+Écartés du lot : spectre de cristal, feu de braises, pots colorés, herbes séchées, bâton à plumes, boulet, chaîne, palissade, établi et petit poêle (trop vivants ou hors sujet).
 
 ## Glace, rochers, végétation, déco, épaves
 
