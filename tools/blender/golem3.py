@@ -2,10 +2,20 @@
 # Les os sont renommés comme dans la première version du golem (Spine02 en bas, Spine en haut, neck…)
 # pour que le code du jeu qui les pilote reste valable.
 # Animations gardées : cri (Zombie_Scream), marche (walking_2_inplace), course (run_fast_10_inplace),
-# marche_regard (Walk_Slowly_and_Look_Around). Les versions qui avancent (Walking, Running) sont retirées.
+# marche_regard (Walk_Slowly_and_Look_Around), attaque (Charged_Upward_Slash, livrée dans un FBX à part).
+# Les versions qui avancent (Walking, Running) sont retirées.
+# Usage : golem3.py -- principal.fbx sortie.glb 6 [autre_anim.fbx …]
 import bpy,sys,os
-f,out,H=sys.argv[sys.argv.index('--')+1:]; H=float(H)
+args=sys.argv[sys.argv.index('--')+1:]; f,out,H=args[:3]; H=float(H); extra=args[3:]
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f)
+# animations livrées à part : on importe le FBX, on garde son action, on jette son modèle
+main=set(bpy.data.objects)
+for x in extra:
+    bpy.ops.import_scene.fbx(filepath=x)
+    for o in [o for o in bpy.data.objects if o not in main]:
+        d=o.data; bpy.data.objects.remove(o)
+        if d is not None and d.users==0:
+            (bpy.data.meshes if isinstance(d,bpy.types.Mesh) else bpy.data.armatures).remove(d)
 arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]; me=[o for o in bpy.data.objects if o.type=='MESH'][0]
 for o in list(bpy.data.objects):
     if o not in (arm,me): bpy.data.objects.remove(o)
@@ -33,7 +43,7 @@ def bags(a):
 for b in arm.data.bones: b.name=nn(b.name[5:])
 for vg in me.vertex_groups:
     if vg.name.startswith('mixamorig:') or vg.name.startswith('tmp__'): vg.name=nn(vg.name.replace('tmp__',''))
-KEEP={'Zombie_Scream':'cri','walking_2_inplace':'marche','run_fast_10_inplace':'course','Walk_Slowly_and_Look_Around':'marche_regard'}
+KEEP={'Zombie_Scream':'cri','walking_2_inplace':'marche','run_fast_10_inplace':'course','Walk_Slowly_and_Look_Around':'marche_regard','Charged_Upward_Slash':'attaque'}
 OBJ=('scale','location','rotation_euler','rotation_quaternion')
 for a in list(bpy.data.actions):
     key=next((k for k in KEEP if '|'+k+'|' in a.name),None)
