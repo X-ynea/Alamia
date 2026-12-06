@@ -133,7 +133,9 @@ func _build_model() -> bool:
 			continue
 		for k in mi.mesh.get_surface_count():
 			var m: Material = mi.mesh.surface_get_material(k)
-			if m is BaseMaterial3D:
+			var has_colors := not (mi.mesh is ArrayMesh) or \
+					(mi.mesh.surface_get_format(k) & Mesh.ARRAY_FORMAT_COLOR) != 0
+			if m is BaseMaterial3D and has_colors:
 				var m2 := m.duplicate() as BaseMaterial3D
 				m2.vertex_color_use_as_albedo = true
 				mi.set_surface_override_material(k, m2)
@@ -142,7 +144,7 @@ func _build_model() -> bool:
 		flame.material_override = _heart_mat
 		_heart = flame
 	else:
-		_heart = model
+		_add_code_heart(model)
 	# Une petite lumière bleue sur la poitrine, pour que le cœur rayonne.
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.45, 0.75, 1.0)
@@ -151,6 +153,39 @@ func _build_model() -> bool:
 	glow.position = Vector3(0, 0.6, 0.25) * MODEL_SCALE
 	_visual.add_child(glow)
 	return true
+
+
+## Modèle sans cœur : on lui en pose un (orbe bleue et noyau blanc) sur la
+## poitrine, aux trois cinquièmes de sa hauteur, contre l'avant du corps.
+func _add_code_heart(model: Node3D) -> void:
+	var box := AABB()
+	var first := true
+	var inv := _visual.global_transform.affine_inverse()
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (inv * mi.global_transform) * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var h := box.size.y if not first else 1.2
+	var front := box.end.z if not first else 0.2
+	var orb := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.06
+	sm.height = 0.12
+	orb.mesh = sm
+	orb.material_override = _heart_mat
+	orb.position = Vector3(box.get_center().x if not first else 0.0, box.position.y + h * 0.6, front * 0.85)
+	_visual.add_child(orb)
+	var core := MeshInstance3D.new()
+	var cm := SphereMesh.new()
+	cm.radius = 0.028
+	cm.height = 0.056
+	core.mesh = cm
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.albedo_color = Color(0.92, 0.97, 1.0)
+	core.material_override = core_mat
+	orb.add_child(core)
+	_heart = orb
 
 
 ## Ancienne version faite en code (cape, capuche, orbe), gardée en secours.
