@@ -60,8 +60,8 @@ func setup(chapter: Node, d: Dictionary) -> void:
 		var n := Models.spawn(get_parent(), "glace/bloc_glace_1.glb", fp, _rng.randf() * TAU, 0.75)
 		if n == null:
 			n = Decor.chunk(get_parent(), fp, 0.8, _ice_mat, _rng)
-		var f := {"node": n, "pos": fp, "ready_at": 0.0}
-		_foods.append(f)
+		var food := {"node": n, "pos": fp, "ready_at": 0.0}
+		_foods.append(food)
 		# Le joueur peut faire craquer le bloc : le bruit attire le Gardien,
 		# qui vient le manger au lieu de poursuivre l'Âme.
 		var it := Interactable.new()
@@ -69,7 +69,7 @@ func setup(chapter: Node, d: Dictionary) -> void:
 		it.prompt = "Faire craquer la glace"
 		it.position = Vector3(0, 0.8, 0)
 		n.add_child(it)
-		it.activated.connect(func(_x): lure(f))
+		it.activated.connect(func(_x): lure(food))
 	_pick_target()
 	_build_frost_overlay()
 
