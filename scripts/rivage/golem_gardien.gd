@@ -156,6 +156,81 @@ var _bones := {}                  # nom → [index, rotation de repos]
 var _anim: AnimationPlayer
 var _anim_name := ""
 var _scream_cd := 4.0
+var _gaits := {}                  # allure → {vitesse au sol (m/s), instants des pas (0..1)}
+var _gait := ""                   # allure jouée en ce moment
+var _gait_prev := 0.0             # position (0..1) dans le cycle à l'image précédente
+var _step_quiet := 0.0            # atténuation des pas (dB) : il cherche en silence
+
+
+## Mesure une allure (animation sur place) : de combien un pied recule pendant
+## un cycle (→ vitesse au sol, pour que les pieds ne glissent pas), et quand
+## chaque pied touche le sol (→ calage des sons de pas).
+func _measure_gait(n: String) -> Dictionary:
+	var a := _anim.get_animation(n)
+	var res := {"vitesse": float({"marche": 1.6, "course": 4.0, "marche_regard": 0.9}.get(n, 1.5)), "pas": [0.0, 0.5]}
+	if _skel == null or not _skel.is_inside_tree():
+		return res
+	var feet: Array = []
+	for fn in ["LeftFoot", "RightFoot"]:
+		var i := _skel.find_bone(fn)
+		if i >= 0:
+			feet.append(i)
+	if feet.size() < 2:
+		return res
+	var to_me: Transform3D = global_transform.affine_inverse() * _skel.global_transform
+	var samples := 48
+	var zmin := INF
+	var zmax := -INF
+	var lows: Array = [[INF, 0.0], [INF, 0.0]]
+	_anim.play(n)
+	for k in samples:
+		var t := a.length * k / samples
+		_anim.seek(t, true)
+		for j in 2:
+			var o: Vector3 = to_me * _skel.get_bone_global_pose(feet[j]).origin
+			if j == 0:
+				zmin = minf(zmin, o.z)
+				zmax = maxf(zmax, o.z)
+			if o.y < float(lows[j][0]):
+				lows[j] = [o.y, float(k) / samples]
+	_anim.stop()
+	var span := zmax - zmin
+	if span > 0.1 and a.length > 0.0:
+		res["vitesse"] = 2.0 * span / a.length
+		res["pas"] = [lows[0][1], lows[1][1]]
+	print("[golem] allure ", n, " : ", snappedf(float(res["vitesse"]), 0.01), " m/s, pas à ", res["pas"])
+	return res
+
+
+## Joue une allure, accordée à la vitesse au sol `v` (m/s).
+func _play_gait(n: String, v: float) -> void:
+	if _anim == null or not _gaits.has(n):
+		return
+	if _gait != n or not _anim.is_playing() or _anim.current_animation != n:
+		_gait = n
+		_anim.play(n, 0.3)
+		_gait_prev = 0.0
+	_anim.speed_scale = clampf(v / float(_gaits[n]["vitesse"]), 0.3, 2.5)
+	# Un son à chaque pied posé.
+	var length := _anim.current_animation_length
+	if length <= 0.0:
+		return
+	var ph := _anim.current_animation_position / length
+	for f in _gaits[n]["pas"]:
+		var fp: float = f
+		var crossed := (_gait_prev < fp and ph >= fp) if ph >= _gait_prev else (fp > _gait_prev or ph >= fp)
+		if crossed:
+			_footstep()
+			_drop_trail()
+	_gait_prev = ph
+
+
+## Immobile (il écoute, il attend) : pose de repos, plus de pas.
+func _stand() -> void:
+	if _anim == null:
+		return
+	if _gait != "":
+		_rest_pose()
 
 
 ## Le modèle de l'autrice (6 m de haut), figé sur la
@@ -173,15 +248,23 @@ func _setup_monster(m: Node3D) -> void:
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
 	if not aps.is_empty():
 		_anim = aps[0]
-		for n in _anim.get_animation_list():
-			if n != "RESET":
-				_anim_name = n
+		_anim_name = "cri" if _anim.has_animation("cri") else ""
+		if _anim_name == "":
+			for n in _anim.get_animation_list():
+				if n != "RESET" and not (n in ["marche", "course", "marche_regard"]):
+					_anim_name = n
 		if _anim_name != "":
 			_anim.get_animation(_anim_name).loop_mode = Animation.LOOP_NONE
-			_rest_pose()
-			_anim.animation_finished.connect(func(_n): _rest_pose())
+		for n in ["marche", "course", "marche_regard"]:
+			if _anim.has_animation(n):
+				_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+				_gaits[n] = _measure_gait(n)
+		_rest_pose()
+		_anim.animation_finished.connect(func(n):
+			if n == _anim_name:
+				_rest_pose())
 	# Pics « virtuels » : invisibles sur le modèle (il a les siens), ils servent
-	# à compter ceux qu'il perd ; un éclat de glace tombe de leur place.
+	# à compter ceux qu'il perd.
 	var spike_mat := StandardMaterial3D.new()
 	spike_mat.albedo_color = Color(0.82, 0.92, 1.0)
 	spike_mat.roughness = 0.15
@@ -207,6 +290,8 @@ func _setup_monster(m: Node3D) -> void:
 func _rest_pose() -> void:
 	if _anim == null or _anim_name == "":
 		return
+	_gait = ""
+	_anim.speed_scale = 1.0
 	_anim.play(_anim_name)
 	_anim.seek(0.0, true)
 	_anim.pause()
@@ -216,6 +301,8 @@ func scream(force := false) -> void:
 	if _anim == null or _anim_name == "" or (_scream_cd > 0.0 and not force):
 		return
 	_scream_cd = 15.0
+	_gait = ""
+	_anim.speed_scale = 1.0
 	_anim.play(_anim_name)
 	_anim.seek(0.0, true)
 
@@ -300,8 +387,8 @@ func _setup_hunt(d: Dictionary) -> void:
 	_area = Rect2(r[0] + MARGIN, r[1] + MARGIN, r[2] - r[0] - 2.0 * MARGIN, r[3] - r[1] - 2.0 * MARGIN)
 	for k in 2:
 		var a := AudioStreamPlayer3D.new()
-		a.max_distance = 34.0
-		a.unit_size = 7.0
+		a.max_distance = 40.0          # audible de loin, nettement plus fort de près
+		a.unit_size = 5.0
 		a.bus = &"Effets"
 		a.position = Vector3(0, 0.5, 0)
 		add_child(a)
@@ -343,7 +430,7 @@ func is_watching() -> bool:
 
 ## Pendant son cri, il ne bouge pas d'un pouce (ni pas, ni rotation).
 func is_screaming() -> bool:
-	return _roar_t > 0.0 or (_anim != null and _anim.is_playing())
+	return _roar_t > 0.0 or (_anim != null and _anim_name != "" and _anim.is_playing() and _anim.current_animation == _anim_name)
 
 
 ## Il s'arrête, se tourne vers `face` et rugit ; s'il doit courir ensuite,
@@ -415,16 +502,42 @@ func _process(delta: float) -> void:
 			_thaw_rongeur()
 
 
+enum Mode { WANDER, HUNT, LISTEN, SEARCH, GO_LAST }
+const SEARCH_SPEED := 1.1
+var mode := Mode.WANDER
+var _mode_t := 0.0
+var _listen_cd := 16.0
+var _last_seen := Vector3.INF
+var _lost := false                   # il a perdu l'Âme de vue (il la cherche)
+var sees := false
+
+
+## Voit-il l'Âme ? (rien entre ses yeux et l'Âme : ruine, statue, mur…)
+func _line_of_sight(p: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.3, 0), p + Vector3(0, 0.9, 0))
+	q.exclude = [ch.player.get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func _set_mode(m: Mode, t := 0.0) -> void:
+	mode = m
+	_mode_t = t
+
+
 func _walk(delta: float) -> void:
 	# Pendant le cri : figé.
 	if is_screaming():
 		return
 	# Lecture du registre : immobile, tourné lentement vers sa maison.
 	if _watch != Vector3.INF:
+		_stand()
 		_turn_to(_watch - position, delta, 0.6)
 		return
 	# Écho, inscription, échec… : il attend la fin de la scène.
 	if ch.busy:
+		_stand()
 		_turn_to(Vector3.ZERO, delta)
 		return
 	# Tav, la première fois que l'Âme approche : « Laisse-le. »
@@ -433,6 +546,9 @@ func _walk(delta: float) -> void:
 	var dp := Vector2(p.x - position.x, p.z - position.z).length()
 	var hunting: bool = ch.zone_id in ZONES and ch.player.can_move
 	var sheltered: bool = ch.zone_id == "gardien"
+	sees = hunting and _line_of_sight(p)
+	if sees:
+		_last_seen = _clamp(Vector3(p.x, 0.1, p.z))
 	if running:
 		_run_t -= delta
 		if _run_t <= 0.0 or not hunting or dp > RUN_LOSE:
@@ -444,25 +560,106 @@ func _walk(delta: float) -> void:
 			_armed[i] = true
 		elif dh < HOT_RADIUS and _armed[i] and hunting and not running and _food.is_empty():
 			_armed[i] = false
+			_lost = false
+			_set_mode(Mode.HUNT)
 			roar(p, true)
 			return
+	# Que fait-il ?
+	if not _food.is_empty():
+		pass
+	elif running:
+		_set_mode(Mode.HUNT)
+	elif hunting and sees:
+		if _lost:
+			# Il la retrouve : il rugit, puis reprend la traque.
+			_lost = false
+			_set_mode(Mode.HUNT)
+			roar(p, false)
+			return
+		if mode == Mode.WANDER or mode == Mode.GO_LAST:
+			_set_mode(Mode.HUNT)
+		if mode == Mode.HUNT:
+			# De temps en temps, il s'arrête et écoute (ses pas se taisent).
+			_listen_cd -= delta
+			if _listen_cd <= 0.0:
+				_listen_cd = _rng.randf_range(14.0, 24.0)
+				_set_mode(Mode.LISTEN, _rng.randf_range(2.0, 4.0))
+	elif hunting and _last_seen != Vector3.INF and mode != Mode.SEARCH and mode != Mode.LISTEN:
+		# Plus de ligne de vue : il va là où il l'a vue pour la dernière fois.
+		if mode != Mode.GO_LAST:
+			_lost = true
+			_set_mode(Mode.GO_LAST)
+	elif sheltered:
+		_lost = false
+		_last_seen = Vector3.INF
+		_set_mode(Mode.WANDER)
+	elif not hunting and mode != Mode.WANDER:
+		_lost = false
+		_last_seen = Vector3.INF
+		_set_mode(Mode.WANDER)
+		_pick_target()
+
 	var v := speed
+	var gait := "marche_regard"
 	var reach := 0.4
+	_step_quiet = 0.0
 	if not _food.is_empty():
 		_target = _food["pos"]
 		reach = 1.6
 		v = RUN_SPEED if running else WALK_SPEED
-	elif hunting:
-		_target = _clamp(Vector3(p.x, position.y, p.z))
-		reach = body_radius * 0.6
-		v = RUN_SPEED if running else WALK_SPEED
+		gait = "course" if running else "marche"
 	elif sheltered:
 		# L'Âme est dans la maison : il s'arrête au seuil et regarde dedans.
 		_target = _threshold
 		v = WALK_SPEED
+		gait = "marche"
 		if Vector2(_threshold.x - position.x, _threshold.z - position.z).length() < 0.5:
+			_stand()
 			_turn_to(Vector3(-1, 0, 0), delta, 1.5)
 			return
+	else:
+		match mode:
+			Mode.HUNT:
+				_target = _clamp(Vector3(p.x, position.y, p.z))
+				reach = body_radius * 0.6
+				v = RUN_SPEED if running else WALK_SPEED
+				gait = "course" if running else "marche"
+			Mode.LISTEN:
+				_mode_t -= delta
+				_stand()
+				_turn_to(Vector3.ZERO, delta)
+				if _mode_t <= 0.0:
+					_set_mode(Mode.SEARCH, _rng.randf_range(3.0, 4.5))
+				return
+			Mode.SEARCH:
+				# Il cherche, plus lent, en regardant autour de lui.
+				_mode_t -= delta
+				v = SEARCH_SPEED
+				_step_quiet = -8.0
+				if _lost and _last_seen != Vector3.INF:
+					if position.distance_to(_target) < 0.8:
+						var a := _rng.randf() * TAU
+						_target = _clamp(_last_seen + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(1.0, 3.0))
+				else:
+					_target = _clamp(Vector3(p.x, position.y, p.z))
+				if _mode_t <= 0.0:
+					if _lost:
+						# Pas retrouvée : il reprend sa ronde.
+						_lost = false
+						_last_seen = Vector3.INF
+						_set_mode(Mode.WANDER)
+						_pick_target()
+					else:
+						_set_mode(Mode.HUNT)
+			Mode.GO_LAST:
+				_target = _last_seen
+				v = WALK_SPEED
+				gait = "marche"
+				if position.distance_to(_last_seen) < 1.0:
+					_target = position
+					_set_mode(Mode.SEARCH, _rng.randf_range(5.0, 7.0))
+			Mode.WANDER:
+				_step_quiet = -4.0
 	var to := _target - position
 	to.y = 0.0
 	if to.length() < reach:
@@ -472,21 +669,27 @@ func _walk(delta: float) -> void:
 			_stop_run()
 			scream()
 			return
-		if hunting:
+		_stand()
+		if mode == Mode.HUNT:
 			_turn_to(to, delta, 2.0)
 			return
-		# Errance : il souffle un peu, puis repart.
-		_idle_t -= delta
-		_turn_to(Vector3.ZERO, delta)
-		if _idle_t <= 0.0:
-			_idle_t = _rng.randf_range(1.5, 3.5)
-			_pick_target()
+		if mode == Mode.WANDER:
+			# Errance : il souffle un peu, puis repart.
+			_idle_t -= delta
+			_turn_to(Vector3.ZERO, delta)
+			if _idle_t <= 0.0:
+				_idle_t = _rng.randf_range(1.5, 3.5)
+				_pick_target()
 		return
 	var dir := _steer(to.normalized())
 	var step := minf(v * delta, to.length())
 	position = _clamp(position + dir * step)
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * (4.0 if running else 2.0))
-	# Pas lourds : un pas par seconde en marchant, presque deux en courant.
+	if _gaits.has(gait):
+		_play_gait(gait, v)
+		_body.rotation.x = move_toward(_body.rotation.x, 0.0, delta)
+		return
+	# Sans animations : marche faite en code, un pas par seconde (presque deux en courant).
 	var cadence := 1.0 / 0.55 if running else (1.0 if v >= WALK_SPEED * 0.9 else 0.6)
 	_step += delta * PI * cadence
 	var n := int(_step / PI)
@@ -532,7 +735,7 @@ func _footstep() -> void:
 	var a: AudioStreamPlayer3D = _feet[_foot_i]
 	_foot_i = (_foot_i + 1) % _feet.size()
 	a.stream = load(str(files[_rng.randi() % files.size()]))
-	a.volume_db = float(e.get("volume_db", 0.0))
+	a.volume_db = float(e.get("volume_db", 0.0)) + _step_quiet
 	a.pitch_scale = (1.15 if running else 1.0) + _rng.randf_range(-0.05, 0.05)
 	a.play()
 
@@ -540,6 +743,8 @@ func _footstep() -> void:
 ## Marche faite en code sur le squelette (le modèle n'a qu'un cri) :
 ## cuisses et bras qui balancent, genoux qui plient, buste qui tangue.
 func _pose_walk(phase: float, amount: float) -> void:
+	if not _gaits.is_empty():
+		return
 	if _skel == null or (_anim and _anim.is_playing()):
 		_body.rotation.z = sin(phase) * 0.05 * amount
 		_body.position.y = absf(sin(phase)) * 0.08 * amount
@@ -687,6 +892,7 @@ func _physics_process(delta: float) -> void:
 	if active and d < 0.0:
 		# Il touche l'Âme : gel immédiat.
 		freeze = 1.0
+		_frost_vis = 1.0
 		_apply_freeze()
 		ch.hurt("gardien", global_position)
 		return
@@ -695,16 +901,25 @@ func _physics_process(delta: float) -> void:
 		freeze = minf(1.0, freeze + delta * lerpf(0.2, 1.1, k))
 	else:
 		freeze = maxf(0.0, freeze - delta * 0.45)
+	# Givre à l'écran : rien au-delà de 12 m, puis il monte sur les bords
+	# jusqu'au contact ; il s'efface doucement quand on s'éloigne.
+	var near := clampf(1.0 - d / (FROST_FROM - body_radius), 0.0, 1.0) if active else 0.0
+	_frost_vis = move_toward(_frost_vis, maxf(freeze, near * 0.8), delta * (0.9 if near * 0.8 > _frost_vis else 0.5))
 	_apply_freeze()
 	if freeze >= 1.0 and active:
 		if ch.hurt("gel", global_position):
 			freeze = 0.45
 
 
+const FROST_FROM := 12.0
+var _frost_vis := 0.0
+
+
 func _apply_freeze() -> void:
 	ch.player.speed_mult = 1.0 - 0.75 * freeze
-	_frost.visible = freeze > 0.01
-	(_frost.material as ShaderMaterial).set_shader_parameter("amount", freeze)
+	var a := maxf(freeze, _frost_vis)
+	_frost.visible = a > 0.01
+	(_frost.material as ShaderMaterial).set_shader_parameter("amount", a)
 
 
 ## Le rongeur gèle s'il passe trop près (il dégèle au bout d'un moment).

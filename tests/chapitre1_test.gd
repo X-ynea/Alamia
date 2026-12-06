@@ -342,6 +342,7 @@ func _run() -> void:
 	await _wait_idle()
 	golem.set_physics_process(false)
 	golem.freeze = 0.0
+	golem._frost_vis = 0.0
 	golem._apply_freeze()
 	golem.regrow()
 	for k in 8:
@@ -368,6 +369,7 @@ func _run() -> void:
 	golem.set_physics_process(false)        # pas de gel pendant ces tests
 	golem.set_process(true)
 	golem._armed = [false, false]
+	golem._listen_cd = 999.0               # pas de pause d'écoute pendant ces mesures
 	while golem.is_screaming():             # le cri de l'appât finit d'abord
 		await get_tree().process_frame
 	golem.position = Vector3(-14.0, 0.1, 31.0)
@@ -421,6 +423,57 @@ func _run() -> void:
 	await _wait(0.4)
 	_check(golem.position == gb, "Pendant un écho, il attend")
 	ch.busy = false
+	# Les vraies animations de l'autrice (marche, course, recherche).
+	_check(golem._gaits.size() == 3, "Animations de marche, de course et de recherche")
+	golem.position = Vector3(-20.0, 0.1, 31.0)
+	await _wait(0.4)
+	_check(golem._anim.current_animation == "marche" and absf(golem._anim.speed_scale - golem.WALK_SPEED / float(golem._gaits["marche"]["vitesse"])) < 0.05, "Il marche avec son animation, à la bonne cadence")
+	# Il s'arrête et écoute, en silence, puis cherche en regardant autour de lui.
+	golem._listen_cd = 0.01
+	await _wait(0.2)
+	var gl: Vector3 = golem.position
+	_check(golem.mode == GolemGardien.Mode.LISTEN, "Il s'arrête et écoute")
+	await _wait(0.5)
+	_check(golem.position == gl, "Pendant qu'il écoute, il ne bouge pas")
+	waited = 0
+	while golem.mode != GolemGardien.Mode.SEARCH and waited < 900:
+		waited += 1
+		await get_tree().process_frame
+	await _wait(0.2)
+	_check(golem.mode == GolemGardien.Mode.SEARCH and golem._anim.current_animation == "marche_regard", "Puis il cherche (marche en regardant autour)")
+	golem._listen_cd = 999.0
+	# Se cacher derrière une ruine : il va là où il l'a vue, puis cherche.
+	golem._set_mode(GolemGardien.Mode.HUNT)
+	golem.position = Vector3(-2.5, 0.1, 24.2)
+	ch.player.global_position = Vector3(-2.5, 0.1, 29.0)
+	await _wait(0.2)
+	_check(golem.sees, "Il voit l'Âme à découvert")
+	ch.player.global_position = Vector3(9.5, 0.1, 24.2)
+	golem._last_seen = Vector3(9.5, 0.1, 24.2)
+	golem.position = Vector3(-2.5, 0.1, 24.2)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not golem.sees and golem.mode == GolemGardien.Mode.GO_LAST, "Derrière une ruine : il ne la voit plus, il va où il l'a vue")
+	ch.player.global_position = Vector3(-2.5, 0.1, 30.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(golem.is_screaming() and golem.mode == GolemGardien.Mode.HUNT, "Il la retrouve : il rugit")
+	while golem.is_screaming():
+		await get_tree().process_frame
+	# Givre à l'écran : seulement de près.
+	golem.set_process(false)
+	golem.set_physics_process(true)
+	golem._frost_vis = 0.0
+	ch.player.global_position = golem.position + Vector3(14.0, 0, 0)
+	await _wait(0.5)
+	_check(golem._frost_vis < 0.01, "Loin de lui : pas de givre à l'écran")
+	ch.player.global_position = golem.position + Vector3(5.5, 0, 0)
+	await _wait(1.5)
+	_check(golem._frost_vis > 0.2 and golem.freeze < 0.01, "Près de lui : le givre monte sur les bords")
+	golem.set_physics_process(false)
+	golem._frost_vis = 0.0
+	golem._apply_freeze()
+	golem.set_process(true)
 	# Première entrée dans le village : plan d'arrivée.
 	print("[test] Arrivée dans le village…")
 	GameState.flags.erase("village_vu")

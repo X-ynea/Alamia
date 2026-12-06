@@ -144,8 +144,29 @@ func _run() -> void:
 		await get_tree().process_frame
 	await _wait(0.5)
 	await _shot("7-poursuite")
-	golem.set_process(false)
 	golem._stop_run()
+	# Il marche vers l'Âme.
+	golem._listen_cd = 999.0
+	golem._set_mode(GolemGardien.Mode.HUNT)
+	golem.position = Vector3(-16.0, 0.1, 30.0)
+	ch.player.global_position = Vector3(-5.0, 0.1, 31.0)
+	await _wait(1.0)
+	await _shot("7-marche")
+	# Il cherche, en regardant autour de lui.
+	golem._set_mode(GolemGardien.Mode.SEARCH, 30.0)
+	await _wait(2.0)
+	await _shot("7-recherche")
+	# Le givre sur les bords de l'écran, tout près de lui.
+	golem.set_process(false)
+	golem._stand()
+	ch.player.global_position = golem.position + Vector3(4.2, 0, 1.5)
+	golem.set_physics_process(true)
+	await _wait(2.0)
+	await _shot("7-givre")
+	golem.set_physics_process(false)
+	golem._frost_vis = 0.0
+	golem.freeze = 0.0
+	golem._apply_freeze()
 	# Les ruines et les bords du village.
 	for v in [["7-ruines", Vector3(-18.0, 0.1, 30.0)], ["7-ruines-est", Vector3(4.0, 0.1, 17.0)],
 			["7-bord-epaves", Vector3(-6.0, 0.1, 34.0)], ["7-bord-port", Vector3(11.5, 0.1, 20.0)]]:
