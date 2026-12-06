@@ -46,10 +46,13 @@ var bell_input: Array = []
 var veins: Array = []
 
 var ice_wall: StaticBody3D
-var ice_wall_mat: StandardMaterial3D
+var ice_wall_mat: ShaderMaterial
 var crystal: MeshInstance3D
 var crystal_light: OmniLight3D
 var snow: CPUParticles3D
+var drift: CPUParticles3D         # neige soufflée au ras du sol
+var nexus_shaft: MeshInstance3D  # colonne de lumière du Nœud
+var mists: Array = []            # matériaux des nappes de brume
 var wind: AudioStreamPlayer      # vent glacé, superposé au thème dans le présent
 var music: AudioStreamPlayer     # thème principal
 var aleph_theme: AudioStreamPlayer  # thème d'Aleph, pendant le premier flash
@@ -106,6 +109,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		stop_audio()
+		Visuals.release()
 		for r in [present_root, past_root]:
 			if is_instance_valid(r) and r.get_parent() == null:
 				r.free()
@@ -226,6 +230,9 @@ func _apply_era(past: bool) -> void:
 		env.fog_light_color = Color(0.8 + warm, 0.87, 0.95)
 		sun.light_color = Color(0.85 + warm, 0.9, 1.0)
 		sun.light_energy = 0.75
+	Visuals.grade(env, past)
+	for mm in mists:
+		mm.set_shader_parameter("color", Color(1.0, 0.86, 0.7) if past else Color(0.95, 0.97, 1.0))
 	for entry in palette:
 		var m: StandardMaterial3D = entry[0]
 		m.albedo_color = entry[2] if past else entry[1]
@@ -428,6 +435,7 @@ func _figure(parent: Node3D, pos: Vector3, rot_y: float, body: Material, arm_out
 	col.position = Vector3(0, 0.9, 0)
 	solid.add_child(col)
 	root.add_child(solid)
+	Visuals.blob_shadow(root, 0.65)
 	_cyl(root, 0.2, 0.36, 1.3, Vector3(0, 0.65, 0), body)
 	_sphere(root, 0.22, Vector3(0, 1.5, 0), body)
 	if arm_out:
@@ -479,10 +487,13 @@ func _refresh_glyphs() -> void:
 func _build_shared() -> void:
 	var r := shared_root
 	# Sol
-	_box(r, Vector3(44, 1, 30), Vector3(0, -0.5, -4), _pmat(SNOW, Color(0.62, 0.72, 0.45)), true)
+	var ground := _pmat(SNOW, Color(0.62, 0.72, 0.45))
+	Visuals.add_grain(ground)
+	_box(r, Vector3(44, 1, 30), Vector3(0, -0.5, -4), ground, true)
 
 	# Falaises au nord, avec un passage au centre
 	var cliff := _pmat(Color(0.52, 0.57, 0.68), Color(0.6, 0.55, 0.5))
+	Visuals.add_grain(cliff, 0.25)
 	_box(r, Vector3(19.5, 4, 2), Vector3(-12.25, 2, -8), cliff, true)
 	_box(r, Vector3(19.5, 4, 2), Vector3(12.25, 2, -8), cliff, true)
 	_box(r, Vector3(44, 6, 2), Vector3(0, 3, -19.5), cliff, true)
@@ -519,6 +530,9 @@ func _build_shared() -> void:
 
 	# Mer : gelée (on marche dessus) dans le présent, de l'eau dans le passé
 	_box(r, Vector3(44, 1, 14), Vector3(0, -0.52, 17), _pmat(Color(0.5, 0.66, 0.84), Color(0.25, 0.5, 0.7)), true)
+	# Brume basse sur la mer et au pied des falaises
+	mists.append(Visuals.mist(r, Vector2(46, 12), Vector3(0, 0.35, 16.5), 0.4))
+	mists.append(Visuals.mist(r, Vector2(46, 4), Vector3(0, 0.25, -6.0), 0.25))
 
 	# Rochers
 	var rock := _pmat(Color(0.46, 0.51, 0.62), Color(0.5, 0.48, 0.45))
@@ -528,7 +542,10 @@ func _build_shared() -> void:
 
 func _build_present() -> void:
 	var r := present_root
-	var ice_body := _mat(Color(0.42, 0.62, 0.88, 0.9))
+	var ice_body := Visuals.ice_material(Color(0.5, 0.72, 0.95), 0.9)
+
+	# Paillettes de neige au sol et sur la mer gelée
+	Visuals.snow_sparkle(r, Vector2(44, 44), Vector3(0, 0.012, 2))
 
 	# Alamiens figés à l'instant de la Léthargie
 	_figure(r, Vector3(-5, 0, 1), 0.8, ice_body)
@@ -570,7 +587,7 @@ func _build_present() -> void:
 	_interactable(r, Vector3(2.9, 0, 11.7), "lire:barque", "Lire l'inscription")
 
 	# Mur de glace qui ferme le passage vers le nord
-	ice_wall_mat = _mat(Color(0.55, 0.78, 1.0, 0.7), VEIN, 0.25)
+	ice_wall_mat = Visuals.ice_material(Color(0.55, 0.8, 1.0), 0.75, 0.3)
 	var ws := BoxShape3D.new()
 	ws.size = Vector3(5, 3.5, 1.2)
 	ice_wall = _solid(r, ws, Vector3(0, 1.75, -8))
@@ -593,6 +610,7 @@ func _build_present() -> void:
 	crystal_light.position = Vector3(0, 2.2, -13)
 	r.add_child(crystal_light)
 	nexus_spot = _interactable(r, Vector3(0, 0, -11.3), "nexus", "Briser le Nœud")
+	nexus_shaft = Visuals.light_shaft(r, Vector3(0, 0.3, -13), VEIN)
 
 	# Inscription du socle du Nœud
 	_box(r, Vector3(1.0, 0.5, 0.08), Vector3(1.35, 0.3, -12.0), stone, false, PI / 4.0)
@@ -605,7 +623,7 @@ func _build_present() -> void:
 
 	# Neige qui tombe autour d'Aël
 	snow = CPUParticles3D.new()
-	snow.amount = 400
+	snow.amount = 220 if Visuals.is_light() else 400
 	snow.lifetime = 7.0
 	snow.preprocess = 7.0
 	snow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -623,6 +641,8 @@ func _build_present() -> void:
 	flake.material = _mat(Color.WHITE, Color.WHITE, 0.3)
 	snow.mesh = flake
 	r.add_child(snow)
+	drift = Visuals.drift_snow()
+	r.add_child(drift)
 
 
 func _build_past() -> void:
@@ -694,6 +714,8 @@ func _process(delta: float) -> void:
 		camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-delta * 5.0))
 	if snow and player and snow.is_inside_tree():
 		snow.global_position = player.global_position + Vector3(0, 9, 0)
+	if drift and player and drift.is_inside_tree():
+		drift.global_position = player.global_position + Vector3(-4, 0.25, -1)
 	if crystal and not node_broken:
 		crystal.rotate_y(delta * 0.4)
 
@@ -850,7 +872,7 @@ func _open_wall() -> void:
 	_sfx("glace_brisee")
 	ui.toast("Quelque chose se brise au nord…")
 	var t := create_tween()
-	t.tween_property(ice_wall_mat, "albedo_color:a", 0.0, 1.5)
+	t.tween_property(ice_wall_mat, "shader_parameter/alpha", 0.0, 1.5)
 	await t.finished
 	ice_wall.queue_free()
 	await ui.say("Voix", "Oui… Continue. Le chemin s'ouvre pour toi.", TAV_VOICE)
@@ -918,6 +940,7 @@ func _break_nexus() -> void:
 	await ui.fade(0.8, 0.15, Color(0.8, 0.92, 1.0))
 	crystal.visible = false
 	crystal_light.visible = false
+	nexus_shaft.visible = false
 	for v in veins:
 		v.visible = false
 	_sfx("sceau_brise")

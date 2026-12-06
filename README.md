@@ -54,6 +54,7 @@ Sur téléphone, tenir l'écran à l'horizontale. Le jeu reste pensé pour ordin
 | `scripts/ui.gd` | Répliques, indications, titres, fondus |
 | `scripts/touch_controls.gd` | Joystick et bouton tactiles (téléphone, tablette) |
 | `scripts/interactable.gd` | Point d'interaction (statue, cloche, barque…) |
+| `scripts/visuals.gd`, `shaders/` | Effets visuels légers pour le Web : glace, ombres douces, grain du sol, paillettes, brume, lumière du Nœud, neige soufflée, couleurs par époque |
 | `assets/audio/theme_principal.ogg` | Thème principal, par nojisuma |
 | `assets/audio/theme_aleph.ogg` | Thème d'Aleph (premier flash), par nojisuma |
 | `assets/audio/cloche_*.ogg` | Les trois cloches (l'aiguë est dérivée de la moyenne) |
