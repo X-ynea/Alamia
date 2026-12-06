@@ -717,7 +717,23 @@ func _near_door(p: Vector3, radius: float) -> bool:
 			_: at = Vector2(c, r[3] + 1.5)
 		if Vector2(p.x, p.z).distance_to(at) < radius:
 			return true
+	# Les passages du village (habillage.json) restent dégagés, et rien sous les ruines.
+	if _keep_clear.is_empty():
+		var hd := Textes.load_json("res://data/habillage.json")
+		for g in hd.get("passages", []):
+			var a := Vector2(g["gauche"][0], g["gauche"][1])
+			var b := Vector2(g["droite"][0], g["droite"][1])
+			_keep_clear.append([(a + b) * 0.5, a.distance_to(b) * 0.5 + 2.5])
+		for r in hd.get("ruines", []):
+			_keep_clear.append([Vector2(r["pos"][0], r["pos"][1]), 3.6 * float(r.get("echelle", 1.0))])
+		_keep_clear.append([Vector2.INF, 0.0])
+	for k in _keep_clear:
+		if Vector2(p.x, p.z).distance_to(k[0]) < float(k[1]):
+			return true
 	return false
+
+
+var _keep_clear: Array = []
 
 
 ## Murs d'un intérieur ; le côté qui a la porte est coupé en deux.

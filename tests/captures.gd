@@ -156,6 +156,28 @@ func _run() -> void:
 	golem._set_mode(GolemGardien.Mode.SEARCH, 30.0)
 	await _wait(2.0)
 	await _shot("7-recherche")
+	# L'attaque, à l'instant de l'impact, puis le HUD à 2 flammes.
+	ch.flames = 5
+	ch.flames_hud.set_flames(5)
+	golem._recover_t = 0.0
+	golem._set_mode(GolemGardien.Mode.HUNT)
+	golem.position = Vector3(-12.0, 0.1, 31.5)
+	golem.rotation.y = PI / 2.0
+	ch.player.global_position = Vector3(-8.4, 0.1, 31.5)
+	var tries2 := 0
+	while not golem.is_attacking() and tries2 < 2000:
+		tries2 += 1
+		await get_tree().process_frame
+	while golem.is_attacking() and golem._attack_t < 1.15:
+		await get_tree().process_frame
+	await _shot("7-attaque")
+	await _wait(1.0)
+	await _shot("7-coup")
+	golem.set_process(false)
+	while ch.busy or ch.ui.busy:
+		await get_tree().process_frame
+	ch.flames = 5
+	ch.flames_hud.set_flames(5)
 	# Le givre sur les bords de l'écran, tout près de lui.
 	golem.set_process(false)
 	golem._stand()

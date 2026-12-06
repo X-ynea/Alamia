@@ -338,7 +338,11 @@ func _run() -> void:
 	ch.player.global_position = Vector3(gp.x + 0.5, 0.1, gp.z)
 	for k in 5:
 		await get_tree().physics_frame
-	_check(ch.failures == gf + 1, "S'il touche l'Âme : gel immédiat")
+	_check(ch.flames == 2 and ch.failures == gf, "S'il touche l'Âme : 3 flammes de moins")
+	ch._invincible = 0.0
+	for k in 5:
+		await get_tree().physics_frame
+	_check(ch.failures == gf + 1, "Un deuxième coup : l'Âme s'éteint")
 	await _wait_idle()
 	golem.set_physics_process(false)
 	golem.freeze = 0.0
@@ -445,7 +449,7 @@ func _run() -> void:
 	# Se cacher derrière une ruine : il va là où il l'a vue, puis cherche.
 	golem._set_mode(GolemGardien.Mode.HUNT)
 	golem.position = Vector3(-2.5, 0.1, 24.2)
-	ch.player.global_position = Vector3(-2.5, 0.1, 29.0)
+	ch.player.global_position = Vector3(-2.5, 0.1, 31.0)
 	await _wait(0.2)
 	_check(golem.sees, "Il voit l'Âme à découvert")
 	ch.player.global_position = Vector3(9.5, 0.1, 24.2)
@@ -460,6 +464,35 @@ func _run() -> void:
 	_check(golem.is_screaming() and golem.mode == GolemGardien.Mode.HUNT, "Il la retrouve : il rugit")
 	while golem.is_screaming():
 		await get_tree().process_frame
+	# L'attaque : à quelques mètres, un coup de griffe (3 flammes), ancré au sol.
+	ch.flames = 5
+	ch.flames_hud.set_flames(5)
+	ch._invincible = 0.0
+	golem._recover_t = 0.0
+	golem._set_mode(GolemGardien.Mode.HUNT)
+	golem.position = Vector3(-8.0, 0.1, 31.5)
+	golem.rotation.y = PI / 2.0
+	ch.player.global_position = Vector3(-4.6, 0.1, 31.5)
+	waited = 0
+	while not golem.is_attacking() and waited < 600:
+		waited += 1
+		await get_tree().process_frame
+	_check(golem.is_attacking(), "Tout près, il attaque")
+	var ga: Vector3 = golem.position
+	waited = 0
+	while golem.is_attacking() and ch.flames == 5 and waited < 900:
+		waited += 1
+		await get_tree().process_frame
+	_check(ch.flames == 2 and ch.last_hurt == "gardien", "Le coup de griffe : 3 flammes de moins")
+	_check(golem.position == ga, "Pendant l'attaque, il reste ancré au sol")
+	while golem.is_attacking():
+		await get_tree().process_frame
+	_check(golem._recover_t > 0.0, "Après le coup, il se fige un moment (le temps de fuir)")
+	_check(golem.dark > 0.3, "Il traque : les bords de l'écran s'assombrissent")
+	ch.player.global_position = Vector3(-4.0, 0.1, 36.0)
+	await _wait_idle()
+	ch.flames = 5
+	ch.flames_hud.set_flames(5)
 	# Givre à l'écran : seulement de près.
 	golem.set_process(false)
 	golem.set_physics_process(true)

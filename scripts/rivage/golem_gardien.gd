@@ -168,7 +168,7 @@ var _step_quiet := 0.0            # atténuation des pas (dB) : il cherche en si
 func _measure_gait(n: String) -> Dictionary:
 	var a := _anim.get_animation(n)
 	var res := {"vitesse": float({"marche": 1.6, "course": 4.0, "marche_regard": 0.9}.get(n, 1.5)), "pas": [0.0, 0.5]}
-	if _skel == null or not _skel.is_inside_tree():
+	if _skel == null or not _skel.is_inside_tree() or a.length <= 0.0:
 		return res
 	var feet: Array = []
 	for fn in ["LeftFoot", "RightFoot"]:
@@ -178,27 +178,45 @@ func _measure_gait(n: String) -> Dictionary:
 	if feet.size() < 2:
 		return res
 	var to_me: Transform3D = global_transform.affine_inverse() * _skel.global_transform
-	var samples := 48
-	var zmin := INF
-	var zmax := -INF
-	var lows: Array = [[INF, 0.0], [INF, 0.0]]
+	# Un échantillon toutes les deux images (une longue animation peut
+	# contenir plusieurs cycles de pas).
+	var samples := clampi(int(a.length * 15.0), 32, 400)
+	var zs: Array = [[], []]
 	_anim.play(n)
 	for k in samples:
-		var t := a.length * k / samples
-		_anim.seek(t, true)
+		_anim.seek(a.length * k / samples, true)
 		for j in 2:
 			var o: Vector3 = to_me * _skel.get_bone_global_pose(feet[j]).origin
-			if j == 0:
-				zmin = minf(zmin, o.z)
-				zmax = maxf(zmax, o.z)
-			if o.y < float(lows[j][0]):
-				lows[j] = [o.y, float(k) / samples]
+			zs[j].append(o.z)
 	_anim.stop()
-	var span := zmax - zmin
-	if span > 0.1 and a.length > 0.0:
-		res["vitesse"] = 2.0 * span / a.length
-		res["pas"] = [lows[0][1], lows[1][1]]
-	print("[golem] allure ", n, " : ", snappedf(float(res["vitesse"]), 0.01), " m/s, pas à ", res["pas"])
+	# Chaque pied posé = le pied le plus en avant (puis il recule sous le corps).
+	var steps: Array = []
+	var stride := 0.0
+	for j in 2:
+		var z: Array = zs[j]
+		var mean := 0.0
+		for v in z:
+			mean += float(v)
+		mean /= samples
+		var hi := -INF
+		for v in z:
+			hi = maxf(hi, float(v))
+		for k in samples:
+			var zk: float = z[k]
+			var prev: float = z[(k - 1 + samples) % samples]
+			var next: float = z[(k + 1) % samples]
+			if zk - mean > 0.3 * (hi - mean) and zk > prev and zk >= next:
+				steps.append(float(k) / samples)
+				stride += zk - mean
+	if steps.is_empty():
+		return res
+	# Distance parcourue par cycle de l'animation : à chaque pas, le pied
+	# avant recule d'environ deux fois son avance sur la moyenne.
+	var travel := 2.0 * stride
+	res["vitesse"] = maxf(0.1, travel / a.length)
+	steps.sort()
+	res["pas"] = steps
+	print("[golem] allure ", n, " : ", snappedf(float(res["vitesse"]), 0.01), " m/s, ", steps.size(), " pas par cycle")
 	return res
 
 
@@ -329,7 +347,36 @@ func _build_frost_overlay() -> void:
 	m.shader = load("res://shaders/givre_ecran.gdshader")
 	_frost.material = m
 	_frost.visible = false
+	# Sous le givre : les bords de l'écran s'assombrissent quand il traque l'Âme.
+	_dark = ColorRect.new()
+	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dm := ShaderMaterial.new()
+	dm.shader = load("res://shaders/vignette_traque.gdshader")
+	_dark.material = dm
+	_dark.visible = false
+	layer.add_child(_dark)
 	layer.add_child(_frost)
+
+
+## Vignette sombre : il cherche (un peu), il poursuit (plus), il court ou
+## attaque (beaucoup) ; rien pendant sa ronde tranquille.
+var _dark: ColorRect
+var dark := 0.0
+
+
+func _update_dark(delta: float) -> void:
+	var want := 0.0
+	if ch.zone_id in ZONES and not ch.busy:
+		if running or is_attacking():
+			want = 0.9
+		elif mode == Mode.HUNT:
+			want = 0.6
+		elif mode == Mode.SEARCH or mode == Mode.LISTEN or mode == Mode.GO_LAST:
+			want = 0.4
+	dark = move_toward(dark, want, delta * 1.2)
+	_dark.visible = dark > 0.01
+	(_dark.material as ShaderMaterial).set_shader_parameter("amount", dark)
 
 
 func spikes_left() -> int:
@@ -428,6 +475,60 @@ func is_watching() -> bool:
 	return _watch != Vector3.INF
 
 
+## L'attaque : un coup de griffe montant, sur place (ancré au sol, comme
+## pour le cri). L'impact tombe vers 1,2 s ; portée d'environ 5 m devant lui.
+const ATTACK_RANGE := 4.5            # il attaque quand l'Âme est à cette distance
+const ATTACK_REACH := 5.2            # le coup touche jusque-là, devant lui
+const ATTACK_HIT_T := 1.2
+var _attack_t := -1.0                # temps depuis le début de l'attaque (< 0 : pas d'attaque)
+var _attack_len := 3.2
+var _attack_hit := false
+var _recover_t := 0.0                # après un coup réussi, il se fige un moment
+
+
+func is_attacking() -> bool:
+	return _attack_t >= 0.0
+
+
+func attack(face: Vector3) -> void:
+	var dir := face - position
+	if Vector2(dir.x, dir.z).length() > 0.1:
+		rotation.y = atan2(dir.x, dir.z)
+	_stop_run()
+	_attack_t = 0.0
+	_attack_hit = false
+	_attack_len = 1.6
+	if _anim and _anim.has_animation("attaque"):
+		_gait = ""
+		_anim.speed_scale = 1.0
+		_anim.play("attaque", 0.15)
+		_attack_len = _anim.get_animation("attaque").length
+	if ch.sfx:
+		ch.sfx.play_at("golem.rugissement", global_position + Vector3(0, 4, 0), 45.0)
+
+
+func _update_attack(delta: float) -> void:
+	if _attack_t < 0.0:
+		return
+	_attack_t += delta
+	var hit_t := ATTACK_HIT_T if _attack_len > 2.0 else _attack_len * 0.5
+	if not _attack_hit and _attack_t >= hit_t:
+		_attack_hit = true
+		var p: Vector3 = ch.player.global_position
+		var to := Vector3(p.x - position.x, 0, p.z - position.z)
+		var fwd := Vector3(sin(rotation.y), 0, cos(rotation.y))
+		var in_front := to.length() < body_radius + 0.8 or (to.length() < ATTACK_REACH and fwd.dot(to.normalized()) > 0.3)
+		if in_front and ch.zone_id in ZONES and ch.hurt("gardien", global_position):
+			# Touché : il se fige un moment, le temps de fuir.
+			_recover_t = _rng.randf_range(1.0, 2.0)
+			freeze = maxf(freeze, 0.35)
+	if _attack_t >= _attack_len:
+		_attack_t = -1.0
+		_rest_pose()
+		if _recover_t <= 0.0:
+			_recover_t = 0.5
+
+
 ## Pendant son cri, il ne bouge pas d'un pouce (ni pas, ni rotation).
 func is_screaming() -> bool:
 	return _roar_t > 0.0 or (_anim != null and _anim_name != "" and _anim.is_playing() and _anim.current_animation == _anim_name)
@@ -474,6 +575,8 @@ func _process(delta: float) -> void:
 			_charge_after = false
 			running = true
 			_run_t = RUN_TIME
+	_update_attack(delta)
+	_update_dark(delta)
 	if eating:
 		_eat(delta)
 	else:
@@ -527,8 +630,8 @@ func _set_mode(m: Mode, t := 0.0) -> void:
 
 
 func _walk(delta: float) -> void:
-	# Pendant le cri : figé.
-	if is_screaming():
+	# Pendant le cri et l'attaque : figé, ancré au sol.
+	if is_screaming() or is_attacking():
 		return
 	# Lecture du registre : immobile, tourné lentement vers sa maison.
 	if _watch != Vector3.INF:
@@ -539,6 +642,11 @@ func _walk(delta: float) -> void:
 	if ch.busy:
 		_stand()
 		_turn_to(Vector3.ZERO, delta)
+		return
+	# Après un coup : figé un moment.
+	if _recover_t > 0.0:
+		_recover_t -= delta
+		_stand()
 		return
 	# Tav, la première fois que l'Âme approche : « Laisse-le. »
 	_tav_line()
@@ -620,6 +728,9 @@ func _walk(delta: float) -> void:
 	else:
 		match mode:
 			Mode.HUNT:
+				if dp < ATTACK_RANGE and sees and _food.is_empty():
+					attack(p)
+					return
 				_target = _clamp(Vector3(p.x, position.y, p.z))
 				reach = body_radius * 0.6
 				v = RUN_SPEED if running else WALK_SPEED
@@ -890,8 +1001,8 @@ func _physics_process(delta: float) -> void:
 	var p: Vector3 = ch.player.global_position
 	var d := Vector2(p.x - position.x, p.z - position.z).length() - body_radius
 	if active and d < 0.0:
-		# Il touche l'Âme : gel immédiat.
-		freeze = 1.0
+		# Il touche l'Âme : un coup (3 flammes) et un gel brutal.
+		freeze = maxf(freeze, 0.6)
 		_frost_vis = 1.0
 		_apply_freeze()
 		ch.hurt("gardien", global_position)
