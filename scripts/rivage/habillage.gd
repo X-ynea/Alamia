@@ -27,7 +27,9 @@ func setup(chapter: Node) -> void:
 	for s in d.get("statues", []):
 		var p: Array = s["pos"]
 		var pos := Vector3(p[0], 0.1, p[1])
-		var rot := deg_to_rad(float(s.get("rot", 0)))
+		# Les modèles de statue regardent vers +Z (le sud) : on les retourne pour
+		# que « rot » = 0 les fasse regarder vers le nord.
+		var rot := deg_to_rad(float(s.get("rot", 0))) + PI
 		var st := Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
 		if st and s.has("objet"):
 			# L'objet tenu (rame, harpon) : posé contre la statue.
