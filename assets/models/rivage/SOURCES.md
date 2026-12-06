@@ -14,28 +14,27 @@ Origine au centre de la base, posé au sol (y = 0), mesures en mètres. Textures
 
 ## Statues (statues/)
 
-La statue de l'autrice, posée dans Blender puis figée en maillage statique (sans squelette : les corps figés ne bougent jamais). Teinte bleutée de la glace. Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »), pour qu'on lise tout de suite que ce sont des statues de glace. Face vers +Z dans Godot.
+Les six personnages Meshy de l'autrice (pêcheur, pêcheuse, garde, garde femme, villageois, villageoise), recolorés en tons de glace (tools/blender/hum_ice_tex.py). Les tissus clairs deviennent du givre, le cuir et le bois un bleu plus profond, les verts un bleu froid, de sorte que les vêtements et les accessoires restent lisibles. Ils sont dans leur pose d'origine, avec leurs accessoires (filet, seau, lance, bouclier). Au pied de chaque statue : une dalle de glace (« glace_socle ») et 4 à 6 cristaux (« glace_cristal_N »). Maillages statiques, face vers +Z dans Godot, environ 12 000 triangles chacune.
 
-| Fichier | Pose | Hauteur |
+| Fichier | Personnage | Hauteur |
 |---|---|---|
-| statue_debout | debout, bras le long du corps | 1,75 m |
-| statue_marche | en pleine marche | 1,75 m |
-| statue_bras_tendu | bras droit tendu devant | 1,75 m |
-| statue_poing_leve | bras levé (révolte, ou Gardien « main levée ») | 1,75 m |
-| statue_se_protege | mains levées devant le visage, effrayée | 1,75 m |
-| statue_pecheuse_harpon | pose de la pêcheuse au harpon (harpon à ajouter : objets/harpon.glb) | 1,75 m |
-| statue_rameuse | pose de rameuse (rame : objets/rame.glb) | 1,75 m |
-| statue_enfant_debout | enfant debout | 1,15 m |
-| statue_accroupi | accroupi, bras serrés (l'enfant caché) | 0,75 m |
+| statue_pecheur | pêcheur, filet et seau | 1,75 m |
+| statue_pecheuse | pêcheuse, filet et seau | 1,75 m |
+| statue_garde | garde (lance, bouclier) : les Gardiens de la Vertu | 1,75 m |
+| statue_garde_femme | garde femme (lance, bouclier) | 1,75 m |
+| statue_villageois | villageois | 1,75 m |
+| statue_villageoise | villageoise | 1,75 m |
+| statue_enfant_debout | enfant debout (ancienne statue, faute de modèle d'enfant) | 1,15 m |
+| statue_accroupi | enfant accroupi (ancienne statue) | 0,75 m |
 
-Un groupe de révoltés = plusieurs instances (poing_leve, marche, se_protege) côte à côte, tournées différemment.
+Pour une foule, varier les modèles, la rotation et l'échelle (0,95 à 1,05).
 
 ## Personnages (personnages/ et rat.glb)
 
 - ael.glb (1 m) : Aël, manteau blanc dégradé vers le bleu (couleurs de sommets COLOR_0), intérieur de capuche et visage dans l'ombre. Le cœur est fait de deux nœuds émissifs, « coeur_flamme » (bleu) et « coeur_noyau » (presque blanc), en forme de flamme sur la poitrine, comme la flamme du HUD. Une OmniLight bleue faible au même endroit le fera rayonner.
 - noeud.glb (2,5 m) : le Nœud, pierre bleu-gris avec des fissures lumineuses (texture d'émission conservée).
 - glace_griffe.glb (bloc avec griffe, 1,5 m) et griffes_glace.glb (griffes seules).
-- golem_gardien.glb (6 m, pics compris) : A4, l'âme du Gardien de la Vertu corrompue par Tav. Assemblé dans Blender avec les blocs de glace de l'autrice (glace_1, glace_2, stalagmite) et sa statue « poing levé », prise dans le torse en bleu nuit (nœud « gardien_prisonnier »). Chaque partie est un nœud (jambe_g/d, bassin, torse, torse_haut, epaule_g/d, bras_g/d, poing_g/d, tete). Les 14 pics sont des nœuds « pic_1 » à « pic_14 », origine à leur base : les mettre à l'échelle 0 les fait rentrer dans le corps, et les faire tomber est possible aussi. Face +Z. Environ 28 000 triangles affichés. Script : tools/blender/golem.py.
+- golem_gardien.glb (6 m) : A4, l'âme du Gardien de la Vertu corrompue par Tav. Modèle Meshy de l'autrice, avec squelette (24 os, nommés comme Mixamo : Hips, Spine, LeftArm…) et une animation « cri » (85 images à 30 i/s). Ses couleurs de glace sont d'origine. La racine « golem_gardien » porte l'échelle 0,024 (armature Mixamo en centimètres) : c'est voulu, ne pas la remettre à 1. Le maillage est d'un seul tenant : pas de pics séparés. Script : tools/blender/golem2.py.
 - rat.glb (0,5 m de long) : le rat Meshy, statique.
 - crabe_glace.glb (3 m de large, 1,2 m de haut) : le crabe géant, crabe de glace (texture recolorée en trois tons : carapace bleu acier à indigo, pointes givrées presque blanches, anciennes taches de lichen en cristaux turquoise, fissures bleu nuit ; voir tools/blender/crabe_tex.py). Statique, pinces vers l'avant (+Z dans Godot). Remplace crabe_noir.glb pour le crabe géant.
 
