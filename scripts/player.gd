@@ -406,13 +406,16 @@ func _process(delta: float) -> void:
 	_flicker += delta * lerpf(2.2, 7.0, soul_near)
 	var beat := 0.5 + 0.5 * sin(_flicker * 2.0)
 	heart_boost = maxf(0.0, heart_boost - delta * 0.8)
-	_heart.scale = Vector3.ONE * (1.0 + beat * lerpf(0.08, 0.35, soul_near) + heart_boost * 0.6)
+	if _heart_scale == Vector3.ZERO:
+		_heart_scale = _heart.scale
+	_heart.scale = _heart_scale * (1.0 + beat * lerpf(0.08, 0.35, soul_near) + heart_boost * 0.6)
 	if not _falling and _visual.scale.y > 0.5:
 		_heart_mat.emission_energy_multiplier = (1.0 + power * 1.5) * (1.0 + beat * lerpf(0.3, 2.5, soul_near)) * (1.0 + heart_boost * 3.0)
 
 
 ## Une flamme rallumée : le cœur-flamme pulse fort un instant.
 var heart_boost := 0.0
+var _heart_scale := Vector3.ZERO   # taille de repos du cœur (il bat autour)
 
 
 func heart_pulse() -> void:
