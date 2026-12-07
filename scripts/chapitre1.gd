@@ -956,6 +956,9 @@ func _in_rects(pos: Vector3, skip: Array = []) -> bool:
 
 
 func is_walkable(pos: Vector3) -> bool:
+	# Pendant le flash d'Ilo, le souvenir ne couvre que le port et le village.
+	if in_flash and port and port.flash and port.flash.active and not port.flash.walkable(pos):
+		return false
 	var q := Vector2(pos.x, pos.z)
 	for s in _shores:
 		if (s["rect"] as Rect2).has_point(q) and Geometry2D.is_point_in_polygon(q, s["poly"]):
@@ -987,6 +990,8 @@ func _place_at_zone(id: String) -> void:
 ## Entrée dans une sous-zone : on l'annonce et on enregistre la partie.
 func _enter_zone(id: String, announce: bool) -> void:
 	zone_id = id
+	if in_flash:
+		return          # un souvenir : ni annonce, ni sauvegarde, ni changement de musique
 	GameState.zone = id
 	if not (id in GameState.visited):
 		GameState.visited.append(id)

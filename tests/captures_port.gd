@@ -91,6 +91,59 @@ func _run() -> void:
 	ch._snap_camera()
 	await _wait(1.0)
 	await _shot("j8-pont-ilo")
+	# Le flash d'Ilo.
+	var flash: FlashIlo = ch.port.flash
+	ch.player.global_position = Vector3(62.2, 0.1, 20.4)
+	ch._snap_camera()
+	await _wait(0.5)
+	flash.start()
+	await _wait(0.45)
+	await _shot("f1-givre")
+	while not ch.in_flash:
+		await get_tree().process_frame
+	await _wait(0.9)
+	await _shot("f2-soir")
+	while not flash.stranger_boat.visible:
+		await get_tree().process_frame
+	await _wait(3.5)
+	await _shot("f3-barque")
+	while not ch.ui.busy:
+		await get_tree().process_frame
+	await _wait(0.4)
+	await _shot("f4-etranger")
+	while flash.step != "course" or ch.busy:
+		await get_tree().process_frame
+	ch.player.global_position = Vector3(25, 0.1, 18)
+	ch._snap_camera()
+	await _wait(0.8)
+	await _shot("f5-port-vivant")
+	ch.player.global_position = Vector3(10.5, 0.1, 12.5)
+	ch._snap_camera()
+	await _wait(0.8)
+	await _shot("f6-enfants")
+	var door := Vector3(-28.9, 0.1, 20.0)
+	flash._route_i = 99
+	flash.ilo.position = door
+	ch.player.global_position = door + Vector3(3.0, 0, 0)
+	ch._snap_camera()
+	while flash.step != "maison":
+		await get_tree().process_frame
+	while not ch.ui.busy:
+		await get_tree().process_frame
+	await _wait(0.4)
+	await _shot("f7-gardien")
+	while not ("soleil" in ch.ui._text.text):
+		await get_tree().process_frame
+	await _wait(0.3)
+	await _shot("f8-fresque")
+	while flash.step != "fin":
+		await get_tree().process_frame
+	await _wait(0.35)
+	await _shot("f9-couleurs-vides")
+	while flash.active:
+		await get_tree().process_frame
+	await _wait(0.5)
+	await _shot("f10-golem")
 	GameState.delete_save()
 	get_tree().quit(0)
 

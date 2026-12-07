@@ -34,6 +34,10 @@ var _waves_on := false
 var _creak_t := 6.0
 var _rng := RandomNumberGenerator.new()
 var _frost_fx: CPUParticles3D
+var present_nodes: Array = []     # ce qui n'existe que dans le présent (glace, usure, statues)
+var past_nodes: Array = []        # ce qui n'existe que dans le flash d'Ilo (eau, séchoirs pleins…)
+var flash: FlashIlo               # 1.3.2 : le flash d'Ilo
+var _lantern_light: OmniLight3D
 
 
 func setup(chapter: Node) -> void:
@@ -42,16 +46,29 @@ func setup(chapter: Node) -> void:
 	if data.is_empty():
 		return
 	_rng.seed = 1303
+	var n0 := get_child_count()
 	_build_basin()
+	present_nodes.append_array(get_children().slice(n0))
 	_build_quay()
 	_build_belfry(_v(data.get("beffroi", [34.4, 8.6])))
 	_build_stele(_v(data.get("stele", [20.6, 12.6])))
 	_build_ilo_mooring(_v(data.get("ilo_amarre", [37.4, 14.4])))
+	n0 = get_child_count()
 	_build_statues()
 	_build_props()
+	present_nodes.append_array(get_children().slice(n0))
+	n0 = get_child_count()
+	_build_past()
+	past_nodes.append_array(get_children().slice(n0))
+	for n in past_nodes:
+		if n is Node3D:
+			n.visible = false
 	porte = PorteGlace.new()
 	add_child(porte)
 	porte.setup(ch, self)
+	flash = FlashIlo.new()
+	add_child(flash)
+	flash.setup(ch, self)
 	_creak_t = ch.sfx.random_delay("port.barque_craque", Vector2(7, 16))
 
 
@@ -182,7 +199,20 @@ func _build_belfry(pos: Vector3) -> void:
 			(mi as MeshInstance3D).material_override = soot
 	else:
 		Decor.mesh(root, Decor.box_mesh(Vector3(0.3, 0.42, 0.3)), Vector3(0, 4.75, 0), Decor.flat(Color(0.08, 0.08, 0.09)))
+	if lantern:
+		present_nodes.append(lantern)
+	# La lanterne allumée (dans le flash seulement).
+	var lit := Decor.mesh(root, Decor.box_mesh(Vector3(0.28, 0.38, 0.28)), Vector3(0, 4.72, 0), Decor.glow(Color(1.0, 0.72, 0.38), 2.2))
+	past_nodes.append(lit)
+	_lantern_light = OmniLight3D.new()
+	_lantern_light.light_color = Color(1.0, 0.68, 0.36)
+	_lantern_light.light_energy = 1.6
+	_lantern_light.omni_range = 9.0
+	_lantern_light.position = Vector3(0, 4.6, 0.4)
+	root.add_child(_lantern_light)
+	past_nodes.append(_lantern_light)
 	# Stalactites de plusieurs mètres sous la poutre et le toit.
+	var c0 := root.get_child_count()
 	Decor.icicles(root, Vector3(0, 3.58, 0.22), 5.0, _rng)
 	Decor.icicles(root, Vector3(0, 3.9, 0.95), 5.6, _rng)
 	for k in 4:
@@ -193,6 +223,7 @@ func _build_belfry(pos: Vector3) -> void:
 		c.radial_segments = 5
 		Decor.mesh(root, c, Vector3(_rng.randf_range(-2.6, 2.6), 4.1 - c.height * 0.5, 0.98),
 				Decor.flat(Color(0.75, 0.88, 1.0, 0.85), 0.2), Vector3.ZERO, Vector3.ONE, false)
+	present_nodes.append_array(root.get_children().slice(c0))
 	# Les trois cloches et leur glyphe gravé sur le cadre, côté quai (sud).
 	for i in 3:
 		var s: float = BELL_SIZES[i]
@@ -288,8 +319,9 @@ func _build_stele(pos: Vector3) -> void:
 	hidden.rotation.x = -0.5
 	root.add_child(hidden)
 	_hidden_labels.append(hidden)
+	present_nodes.append(hidden)
 	var frost := Decor.snow(Color(0.8, 0.86, 0.95), 0.4, 0.1)
-	Decor.mesh(root, Decor.box_mesh(Vector3(1.5, 0.08, 0.3)), Vector3(0, 0.26, 0.36), frost, Vector3(-0.3, 0, 0))
+	present_nodes.append(Decor.mesh(root, Decor.box_mesh(Vector3(1.5, 0.08, 0.3)), Vector3(0, 0.26, 0.36), frost, Vector3(-0.3, 0, 0)))
 	stele = Interactable.new()
 	stele.id = "stele"
 	stele.prompt = "Lire l'inscription"
@@ -311,7 +343,7 @@ func _build_ilo_mooring(pos: Vector3) -> void:
 	add_child(name_l)
 	# Le bout de corde pourrie qui pend vers la glace.
 	var rope := Decor.flat(Color(0.42, 0.38, 0.32), 0.95)
-	Decor.mesh(self, CylinderMesh.new(), pos + Vector3(0.35, 0.3, 0.05), rope, Vector3(0, 0, 1.1), Vector3(0.04, 0.3, 0.04))
+	present_nodes.append(Decor.mesh(self, CylinderMesh.new(), pos + Vector3(0.35, 0.3, 0.05), rope, Vector3(0, 0, 1.1), Vector3(0.04, 0.3, 0.04)))
 
 
 ## Les âmes figées en plein geste. Les corps ne bougent jamais.
@@ -415,6 +447,36 @@ func _build_props() -> void:
 	for k in 10:
 		var p := Vector3(_rng.randf_range(16.5, 36.0), 0.1, _rng.randf_range(14.0, 29.0))
 		Decor.drift(self, p, _rng.randf_range(0.5, 1.0), drift_mat2, _rng)
+
+
+## Le port du flash d'Ilo, le soir de l'arrivée de l'étranger : l'eau du
+## bassin n'est pas gelée, les barques flottent (celle d'Ilo à sa place, au
+## sud du quai), les séchoirs sont pleins.
+func _build_past() -> void:
+	var r: Array = data.get("bassin", [38, 5, 54, 16])
+	var water := Decor.mesh(self, PlaneMesh.new(), Vector3((float(r[0]) + float(r[2])) * 0.5, -0.25, (float(r[1]) + float(r[3])) * 0.5),
+			Decor.water(), Vector3.ZERO, Vector3((float(r[2]) - float(r[0])) * 0.5, 1, (float(r[3]) - float(r[1])) * 0.5), false)
+	water.name = "EauDuSoir"
+	for b in data.get("barques_prises", []).slice(0, 2):
+		Models.spawn(self, "objets/barque_a.glb", Vector3(b[0], -0.3, b[1]), deg_to_rad(float(b[2])))
+	var ia: Array = data.get("ilo_amarre", [37.4, 14.4])
+	var ilo_boat := Models.spawn(self, "objets/barque_b.glb", Vector3(float(ia[0]) + 2.0, -0.3, float(ia[1]) + 0.4), deg_to_rad(80.0))
+	if ilo_boat:
+		ilo_boat.name = "BarqueIloSoir"
+	for sp in data.get("sechoirs", []):
+		Models.spawn(self, "objets/sechoir_poissons.glb", _v(sp), deg_to_rad(float(sp[2])), 1.0)
+
+
+## Le présent (glace, usure, âmes figées) ou le soir du flash d'Ilo.
+func set_era(past: bool) -> void:
+	for n in present_nodes:
+		if is_instance_valid(n) and n is Node3D:
+			n.visible = not past
+	for n in past_nodes:
+		if is_instance_valid(n) and n is Node3D:
+			n.visible = past
+	if porte:
+		porte.set_era(past)
 
 
 # ---------------------------------------------------------------- Jeu

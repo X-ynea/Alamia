@@ -48,6 +48,7 @@ var crab_seen := false
 var _hidden_labels: Array = []
 var _rng := RandomNumberGenerator.new()
 var _far_crack_t := 60.0
+var present_nodes: Array = []     # brèche, statue d'Ilo, barque, talus, planche : présent seulement
 
 
 func setup(chapter: Node) -> void:
@@ -60,10 +61,14 @@ func setup(chapter: Node) -> void:
 	plank_broken = filled
 	crab_seen = GameState.flags.get("crabe_jetee_vu", false)
 	_build_jetty()
+	var n0 := get_child_count()
 	_build_breach()
 	_build_slope()
 	_build_plank()
 	_build_ilo()
+	for c in get_children().slice(n0):
+		if not (c is StaticBody3D):
+			present_nodes.append(c)
 	_build_ball()
 	_build_crab_shadow()
 	_far_crack_t = ch.sfx.random_delay("port.glace_lointaine", Vector2(40, 90))
@@ -260,6 +265,15 @@ func refresh() -> void:
 		barque_spot.enabled = GameState.flags.get("flash_ilo", false) and not ("piece_alkka" in GameState.items)
 	if ilo_spot:
 		ilo_spot.enabled = filled
+
+
+## Le présent, ou le soir du flash d'Ilo (pas de brèche, pas de statue).
+func set_era(past: bool) -> void:
+	for n in present_nodes:
+		if is_instance_valid(n) and n is Node3D:
+			n.visible = not past
+	if past:
+		_ball_mesh.visible = false
 
 
 # ---------------------------------------------------------------- La boule
@@ -592,8 +606,8 @@ func _move_shadow(path: Array, duration: float) -> void:
 func _on_ilo(_node) -> void:
 	if ch.busy or ch.ui.busy:
 		return
-	if ch.has_method("start_flash_ilo"):
-		ch.start_flash_ilo()
+	if ch.port and ch.port.flash:
+		ch.port.flash.start()
 
 
 ## Après le flash : la pièce d'Alkka, l'inscription « Ilo, du Rivage. » et le

@@ -207,6 +207,52 @@
       ],
       "volume_db": -10,
       "note": "Comptine des enfants (S13)."
+    },
+    "entree": {
+      "fichiers": [
+        "res://assets/audio/transition_entree.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Entrée dans le flash (même son que la démo)."
+    },
+    "sortie": {
+      "fichiers": [
+        "res://assets/audio/transition_sortie.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Retour au présent."
+    },
+    "theme_aleph": {
+      "fichiers": [
+        "res://assets/audio/theme_aleph.ogg"
+      ],
+      "volume_db": -8,
+      "boucle": true,
+      "note": "Thème d'Aleph, quand la barque de l'étranger arrive."
+    },
+    "barque_quai": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_2.ogg"
+      ],
+      "volume_db": -8,
+      "provisoire": true,
+      "note": "La coque touche le quai en bois (à trouver)."
+    },
+    "piece": {
+      "fichiers": [
+        "res://assets/audio/objet_trouve.ogg"
+      ],
+      "volume_db": -10,
+      "provisoire": true,
+      "note": "La pièce d'Alkka qui passe de main en main (le tintement d'une pièce, à trouver)."
+    },
+    "givre_forme": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_cede.ogg"
+      ],
+      "volume_db": -6,
+      "provisoire": true,
+      "note": "Fin du flash : la glace qui se forme d'un coup quand le Gardien devient le golem (un crissement rapide, à trouver)."
     }
   },
   "tav": {

@@ -620,6 +620,35 @@ func _run() -> void:
 	_check("piece_alkka" in GameState.items, "La pièce d'Alkka est trouvée")
 	GameState.flags.erase("flash_ilo")
 
+	print("[test] Flash d'Ilo (1.3.2)…")
+	var flash: FlashIlo = ch.port.flash
+	var golem_proc: bool = ch.golem.is_processing()
+	var golem_phys: bool = ch.golem.is_physics_processing()
+	await _go(Vector3(62.2, 0.1, 20.4))
+	_check(jetee.ilo_spot.enabled, "La main d'Ilo se touche")
+	flash.start()
+	await _until(func(): return flash.step == "course" and not ch.busy)
+	_check(ch.in_flash and flash.active, "Le souvenir commence")
+	_check(not ch.is_walkable(Vector3(26, 0.1, 0)) and not ch.is_walkable(Vector3(46, 0.1, 10)), "Pendant le souvenir : ni rivière ni bassin")
+	_check(ch.is_walkable(Vector3(20, 0.1, 20)), "Pendant le souvenir : on marche dans le port")
+	_check(not ch.golem.visible and not jetee.ilo_spot.is_visible_in_tree(), "Le golem et la statue d'Ilo n'existent pas encore")
+	_check(flash.stranger.position.x < 36.8, "L'étranger s'éloigne vers le village")
+	var door := Vector3(-28.9, 0.1, 20.0)
+	flash._route_i = 99
+	flash.ilo.position = door
+	await _go(door + Vector3(3.0, 0, 0))
+	await _until(func(): return not flash.active and not ch.busy)
+	await _wait_idle()
+	_check(not ch.in_flash, "Retour au présent")
+	_check(ch.carnet.knows("tal") and ch.carnet.knows("aR") and ch.carnet.knows("mau"), "Le Gardien montre la fresque : soleil, mer, Vertu")
+	_check(GameState.flags.get("ordre_cloches", false) and GameState.flags.get("flash_ilo", false), "L'ordre des cloches est appris")
+	_check(ch.golem.visible and Vector2(ch.golem.global_position.x - door.x, ch.golem.global_position.z - door.z).length() < 1.5, "Le golem se dresse à la place du Gardien")
+	_check(not jetee.ilo_spot.enabled, "Le souvenir ne se rejoue pas")
+	_check("flash_ilo.sortie" in ch.sfx.played, "Son du retour au présent")
+	await _wait(3.2)
+	ch.golem.set_process(golem_proc)
+	ch.golem.set_physics_process(golem_phys)
+
 	await _go(Vector3(-31.6, 0.1, 20))      # retour chez le Gardien (la suite du test en part)
 	await _wait(0.5)
 

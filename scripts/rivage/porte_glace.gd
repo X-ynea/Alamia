@@ -154,6 +154,41 @@ func _build_old_bridge() -> void:
 					Vector3(_rng.randf_range(0.5, 0.9), 0, _rng.randf_range(-0.2, 0.2)), Vector3(0.025, 0.45, 0.025), false)
 
 
+## Dans le flash : la rivière coule tranquillement sous un petit pont de bois
+## et de corde. Dans le présent : la glace, la plaque, les poteaux.
+var _past: Array = []
+
+func set_era(past: bool) -> void:
+	if _past.is_empty():
+		_build_past()
+	for c in get_children():
+		if c is StaticBody3D:
+			continue
+		if c is Node3D:
+			(c as Node3D).visible = (c in _past) == past
+
+
+func _build_past() -> void:
+	var r := _river()
+	var n0 := get_child_count()
+	Decor.mesh(self, PlaneMesh.new(), Vector3((float(r[0]) + float(r[2])) * 0.5, -0.05, (float(r[1]) + float(r[3])) * 0.5),
+			Decor.water(), Vector3.ZERO, Vector3((float(r[2]) - float(r[0])) * 0.5, 1, (float(r[3]) - float(r[1])) * 0.5), false)
+	var px := _plate_x()
+	var wood := Decor.flat(Color(0.55, 0.42, 0.3), 0.9)
+	var rope := Decor.flat(Color(0.7, 0.62, 0.46), 0.9)
+	var z0 := float(r[1]) - 0.6
+	var z1 := float(r[3]) + 0.6
+	var z := z0
+	while z < z1:
+		Decor.mesh(self, Decor.box_mesh(Vector3(1.6, 0.07, 0.24)), Vector3(px, 0.2 + 0.08 * sin((z - z0) / (z1 - z0) * PI), z), wood)
+		z += 0.3
+	for side in [-0.85, 0.85]:
+		for zz in [z0, z1]:
+			Decor.mesh(self, CylinderMesh.new(), Vector3(px + side, 0.6, zz), wood, Vector3.ZERO, Vector3(0.12, 0.55, 0.12))
+		Decor.mesh(self, Decor.box_mesh(Vector3(0.04, 0.04, z1 - z0)), Vector3(px + side, 0.85, (z0 + z1) * 0.5), rope)
+	_past.append_array(get_children().slice(n0))
+
+
 # ---------------------------------------------------------------- Jeu
 
 ## Un coup de cloche : une craquelure, `n` nouvelles fissures, du givre qui tombe.

@@ -93,6 +93,113 @@
     "vers_noeud": "Par là. Le Nœud t'attend.",
     "vers_greve": "… Comme tu veux. Mais ne traîne pas.",
     "crabe_jetee": "Ce n'est rien. Le froid fait craquer la glace.",
-    "barque_ilo": "Laisse ça. Ça ne t'apportera rien."
+    "barque_ilo": "Laisse ça. Ça ne t'apportera rien.",
+    "retour_flash": "Ce n'était qu'un souvenir. Ne t'attarde pas sur eux… Avance."
+  },
+  "flash_ilo": {
+    "_aide": "Le flash d'Ilo (1.3.2), réécrit le 7 déc. avec l'autrice. Chaque réplique : [qui, texte] ; « (…) » entre parenthèses : une indication de jeu, pas dite. Tav se tait pendant tout le flash.",
+    "arrivee": [
+      [
+        "etranger",
+        "Bonsoir ! Pardon, je ne voulais pas t'interrompre. Je viens de très loin. On m'a dit qu'il existait une île où les gens vivaient autrement… Je voulais voir ça de mes yeux."
+      ],
+      [
+        "ilo",
+        "… Personne ne vient jamais ici."
+      ],
+      [
+        "etranger",
+        "Alors je suis le premier."
+      ],
+      [
+        "etranger",
+        "Et ça, qu'est-ce que tu fais ?"
+      ],
+      [
+        "ilo",
+        "Je sonne le soir. Trois coups. Au dernier coup, tout le monde rentre chez soi."
+      ],
+      [
+        "etranger",
+        "Tout le monde ? Même ceux qui n'ont pas fini leur journée ?"
+      ],
+      [
+        "ilo",
+        "Ceux qui restent dehors, le givre les prend. Jusqu'au matin."
+      ],
+      [
+        "etranger",
+        "Mais… c'est absurde. Qui a décidé ça ?"
+      ],
+      [
+        "ilo",
+        "Notre grande déesse protectrice, Tav. La Vertu qui nous guide."
+      ],
+      [
+        "etranger",
+        "Chez moi, personne ne dit aux gens quand rentrer. Chacun est libre. Les cloches, on ne les sonne que pour les fêtes : une naissance, un mariage, une bonne pêche."
+      ]
+    ],
+    "piece": [
+      "etranger",
+      "Tiens. En souvenir que les choix existent."
+    ],
+    "ilo_part": [
+      "ilo",
+      "Je dois aller voir le Gardien !"
+    ],
+    "villageois": [
+      "Ilo ! Les cloches ne sonnent pas… Il est l'heure, non ?",
+      "Tu as vu cette barque ? D'où elle vient ?",
+      "Dépêche-toi de sonner, mon garçon, avant que la Vertu ne s'impatiente.",
+      "Mes petits sont encore dehors… Je ne sais pas quand les rentrer, sans les cloches."
+    ],
+    "ilo_repond": "J'y vais… J'y vais.",
+    "comptine": "Quand le soleil se couche, quand la mer s'endort, la Vertu veille encore.",
+    "gardien": [
+      [
+        "ilo",
+        "Gardien… pourquoi on doit sonner les cloches ? Pourquoi on doit tous rentrer ?"
+      ],
+      [
+        "gardien",
+        "Pourquoi ? On ne demande pas pourquoi, Ilo. La Vertu décide pour nous."
+      ]
+    ],
+    "fresque": [
+      [
+        "gardien",
+        "Le soleil se couche."
+      ],
+      [
+        "gardien",
+        "La mer s'endort."
+      ],
+      [
+        "gardien",
+        "Et la Vertu veille. C'est l'ordre que Tav a voulu."
+      ]
+    ],
+    "va_sonner": [
+      "gardien",
+      "Va sonner, maintenant, mon petit."
+    ],
+    "gardien_seul": [
+      [
+        "gardien",
+        "Je n'aime pas ça…"
+      ],
+      [
+        "gardien",
+        "Pas lui. Pas comme la petite Neha…"
+      ]
+    ],
+    "noms": {
+      "etranger": "L'étranger",
+      "ilo": "Ilo",
+      "gardien": "Le Gardien",
+      "villageois": "Une voix du village"
+    },
+    "carnet_ordre": "Noté dans le carnet : l'ordre des cloches du soir (soleil, mer, Vertu)"
   }
 }
