@@ -1,4 +1,7 @@
 extends Node3D
+
+## L'Âme est revenue après un échec (kind : le dernier danger, ex. « gardien_furieux »).
+signal revived(kind: String)
 ## Chapitre 1, le Rivage.
 ## Le Rivage est construit à partir de data/rivage.json : chaque sous-zone est
 ## une dalle de neige ou de glace. Le contenu arrive étape par étape :
@@ -46,6 +49,7 @@ var zone_id := ""                # sous-zone où se trouve Aël
 var busy := false
 var failures := 0
 var last_hurt := ""                 # le dernier danger qui a touché l'Âme
+var respawn_at := Vector3.INF       # où revenir après le prochain échec (sinon : début de la sous-zone)
 var _carnet_prev_move := false
 var _fail_lines_used := 0
 
@@ -1127,7 +1131,14 @@ func fail(kind := "mort") -> void:
 		sfx.play("tav.cri_echec")          # le cri en même temps que le texte
 		await ui.say("Voix", line, Color(1.0, 0.6, 0.6))
 	await ui.fade(1.0, 0.8)
-	_place_at_zone(zone_id)
+	if respawn_at != Vector3.INF:
+		player.global_position = respawn_at
+		player.velocity = Vector3.ZERO
+		respawn_at = Vector3.INF
+		if camera:
+			_snap_camera()
+	else:
+		_place_at_zone(zone_id)
 	player.revive()
 	flames = flames_hud.max_flames
 	flames_hud.set_flames(flames)
@@ -1135,6 +1146,7 @@ func fail(kind := "mort") -> void:
 	await ui.fade(0.0, 1.0)
 	busy = false
 	player.can_move = true
+	revived.emit(last_hurt)
 
 
 # ---------------------------------------------------------------- Déroulé

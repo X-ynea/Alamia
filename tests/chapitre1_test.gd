@@ -547,6 +547,42 @@ func _run() -> void:
 	golem._frost_vis = 0.0
 	golem._apply_freeze()
 	golem.set_process(true)
+	# Trois erreurs au port : furieux, il franchit les filets et éteint tout.
+	ch.flames = 5
+	ch.flames_hud.set_flames(5)
+	ch._invincible = 0.0
+	golem._recover_t = 0.0
+	golem._set_mode(GolemGardien.Mode.WANDER)
+	golem.position = Vector3(9.0, 0.1, 20.0)
+	ch.player.global_position = Vector3(19.5, 0.1, 20.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(ch.zone_id == "port", "L'Âme au port")
+	var fr0: int = ch.failures
+	var revived_kinds: Array = []
+	ch.revived.connect(func(k: String): revived_kinds.append(k), CONNECT_ONE_SHOT)
+	golem.charge_port()
+	_check(golem.charging and golem.is_screaming(), "Charge du port : il rugit, puis s'élance")
+	waited = 0
+	while ch.failures == fr0 and waited < 2000:
+		waited += 1
+		await get_tree().process_frame
+	_check(ch.failures == fr0 + 1 and ch.last_hurt == "gardien_furieux", "Il franchit les filets et éteint toutes les flammes d'un coup")
+	_check(golem.position.x > 13.5 and not golem.charging, "Il reste près de la barrière du port")
+	await _wait_idle()
+	var fresque_front: Vector3 = mg.fresque.global_position + Vector3(0, 0, 1.3)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(ch.zone_id == "gardien" and Vector2(ch.player.global_position.x - fresque_front.x, ch.player.global_position.z - fresque_front.z).length() < 0.5, "L'Âme revient devant la fresque de la maison du Gardien")
+	_check(revived_kinds == ["gardien_furieux"], "Signal « revived » pour le port")
+	waited = 0
+	while golem.position.x > 13.0 and waited < 2000:
+		waited += 1
+		await get_tree().process_frame
+	_check(golem.position.x <= 13.0, "Puis il rentre au village")
+	golem._recover_t = 0.0
+	ch.player.global_position = Vector3(-10.0, 0.1, 31.0)
+	await get_tree().process_frame
 	# Première entrée dans le village : plan d'arrivée.
 	print("[test] Arrivée dans le village…")
 	GameState.flags.erase("village_vu")

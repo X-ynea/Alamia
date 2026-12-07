@@ -365,12 +365,13 @@
       "boule": 1,
       "griffes": 2,
       "gel": 2,
-      "gardien": 3
+      "gardien": 3,
+      "gardien_furieux": 99
     },
     "invincible_s": 1.4
   },
   "gardien_corrompu": {
-    "_aide": "A4 : l'âme du Gardien de la Vertu, corrompue par Tav. Golem de glace d'environ 6 m, couvert de pics. Il traque l'Âme dans le village sans jamais en sortir : il marche vers l'Âme, plus lentement que l'Âme. Près d'un « point sensible » ([x, z] : le seuil de sa maison, quand l'Âme veut y entrer ; rayon 6 m), il s'arrête, rugit (figé pendant le cri), puis court un peu plus vite que l'Âme pendant 6 s au plus, ou jusqu'à ce que l'Âme soit à 15 m ou à l'abri. Dans la maison, l'Âme est à l'abri : il s'arrête au « seuil » et regarde dedans. Hors du village, il erre autour de « pos » (« errance » mètres, à « vitesse » m/s). Pendant un écho, il ne bouge plus. À moins de « aura » mètres, l'Âme gèle peu à peu (plus vite de près), ralentit, puis perd des flammes (vie → degats → gel). Tout près (environ 4,5 m devant lui), il attaque : un coup de griffe qui éteint 3 flammes (degats → gardien) ; le deuxième coup est mortel. Après un coup, il reste figé un moment, le temps de fuir. Il va manger un bloc de glace (« nourriture ») quand ses pics s'usent ; faire craquer un bloc l'attire, même en pleine course. Quand l'Âme lit le registre, il s'immobilise et se tourne vers la maison. Première entrée dans le village : il rugit, vu de près (plan d'arrivée).",
+    "_aide": "A4 : l'âme du Gardien de la Vertu, corrompue par Tav. Golem de glace d'environ 6 m, couvert de pics. Il traque l'Âme dans le village sans jamais en sortir : il marche vers l'Âme, plus lentement que l'Âme. Près d'un « point sensible » ([x, z] : le seuil de sa maison, quand l'Âme veut y entrer ; rayon 6 m), il s'arrête, rugit (figé pendant le cri), puis court un peu plus vite que l'Âme pendant 6 s au plus, ou jusqu'à ce que l'Âme soit à 15 m ou à l'abri. Dans la maison, l'Âme est à l'abri : il s'arrête au « seuil » et regarde dedans. Hors du village, il erre autour de « pos » (« errance » mètres, à « vitesse » m/s). Pendant un écho, il ne bouge plus. À moins de « aura » mètres, l'Âme gèle peu à peu (plus vite de près), ralentit, puis perd des flammes (vie → degats → gel). Tout près (environ 4,5 m devant lui), il attaque : un coup de griffe qui éteint 3 flammes (degats → gardien) ; le deuxième coup est mortel. Après un coup, il reste figé un moment, le temps de fuir. Il va manger un bloc de glace (« nourriture ») quand ses pics s'usent ; faire craquer un bloc l'attire, même en pleine course. Quand l'Âme lit le registre, il s'immobilise et se tourne vers la maison. Première entrée dans le village : il rugit, vu de près (plan d'arrivée). Trois erreurs d'affilée au port : il charge (golem.charge_port), franchit les filets, éteint toutes les flammes d'un coup (degats → gardien_furieux) ; l'Âme revient devant la fresque de sa maison.",
     "pos": [
       -22,
       21
