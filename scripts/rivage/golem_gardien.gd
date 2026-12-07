@@ -367,8 +367,8 @@ var dark := 0.0
 
 func _update_dark(delta: float) -> void:
 	var want := 0.0
-	if ch.zone_id in ZONES and not ch.busy:
-		if running or is_attacking():
+	if (ch.zone_id in ZONES or charging) and not ch.busy:
+		if running or charging or is_attacking():
 			want = 0.9
 		elif mode == Mode.HUNT:
 			want = 0.6
@@ -518,15 +518,73 @@ func _update_attack(delta: float) -> void:
 		var to := Vector3(p.x - position.x, 0, p.z - position.z)
 		var fwd := Vector3(sin(rotation.y), 0, cos(rotation.y))
 		var in_front := to.length() < body_radius + 0.8 or (to.length() < ATTACK_REACH and fwd.dot(to.normalized()) > 0.3)
-		if in_front and ch.zone_id in ZONES and ch.hurt("gardien", global_position):
+		var kind := "gardien_furieux" if charging else "gardien"
+		if charging and in_front and ch.maison and ch.maison.fresque:
+			# Après cette mort-là, l'Âme revient devant la fresque de sa maison.
+			var f: Vector3 = ch.maison.fresque.global_position
+			ch.respawn_at = Vector3(f.x, 0.1, f.z + 1.3)
+		if in_front and (ch.zone_id in ZONES or charging) and ch.hurt(kind, global_position):
 			# Touché : il se fige un moment, le temps de fuir.
 			_recover_t = _rng.randf_range(1.0, 2.0)
 			freeze = maxf(freeze, 0.35)
+			if charging:
+				_end_charge()
+		elif charging:
+			ch.respawn_at = Vector3.INF
 	if _attack_t >= _attack_len:
 		_attack_t = -1.0
 		_rest_pose()
 		if _recover_t <= 0.0:
 			_recover_t = 0.5
+
+
+## Trois erreurs d'affilée au port (port.gd) : furieux, il franchit les
+## poteaux et les filets, court vers l'Âme et éteint toutes ses flammes d'un
+## coup (« gardien_furieux »). L'Âme revient devant la fresque de sa maison ;
+## lui reste figé un moment près de la barrière, puis rentre au village.
+const CHARGE_SPEED := 5.7
+const CHARGE_TIME := 15.0
+var charging := false
+var _charge_t := 0.0
+
+
+func charge_port() -> void:
+	if charging or eating:
+		return
+	_stop_run()
+	_watch = Vector3.INF
+	charging = true
+	_charge_t = CHARGE_TIME
+	roar(ch.player.global_position, false)
+
+
+func _end_charge() -> void:
+	charging = false
+	_recover_t = maxf(_recover_t, 4.0)
+	_lost = false
+	_last_seen = Vector3.INF
+	_set_mode(Mode.WANDER)
+	_pick_target()
+
+
+func _charge(delta: float) -> void:
+	_charge_t -= delta
+	var p: Vector3 = ch.player.global_position
+	var to := Vector3(p.x - position.x, 0, p.z - position.z)
+	if _charge_t <= 0.0 or not ch.player.can_move:
+		_end_charge()
+		return
+	if to.length() < ATTACK_RANGE:
+		attack(p)
+		return
+	var dir := _steer(to.normalized())
+	position += dir * minf(CHARGE_SPEED * delta, to.length())
+	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * 5.0)
+	if _gaits.has("course"):
+		_play_gait("course", CHARGE_SPEED)
+	else:
+		_step += delta * PI / 0.5
+		_pose_walk(_step, 1.4)
 
 
 ## Pendant son cri, il ne bouge pas d'un pouce (ni pas, ni rotation).
@@ -647,6 +705,9 @@ func _walk(delta: float) -> void:
 	if _recover_t > 0.0:
 		_recover_t -= delta
 		_stand()
+		return
+	if charging:
+		_charge(delta)
 		return
 	# Tav, la première fois que l'Âme approche : « Laisse-le. »
 	_tav_line()
@@ -794,7 +855,8 @@ func _walk(delta: float) -> void:
 		return
 	var dir := _steer(to.normalized())
 	var step := minf(v * delta, to.length())
-	position = _clamp(position + dir * step)
+	# Hors du village (après une charge vers le port) : il y rentre à pied.
+	position = _clamp(position + dir * step) if _area.has_point(Vector2(position.x, position.z)) else position + dir * step
 	rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), delta * (4.0 if running else 2.0))
 	if _gaits.has(gait):
 		_play_gait(gait, v)

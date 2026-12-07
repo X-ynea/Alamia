@@ -216,7 +216,7 @@ func death_anim(cause: String) -> String:
 		from_behind = to_hit.length() > 0.01 and facing.dot(to_hit.normalized()) < -0.3
 	var n := "mort"
 	match cause:
-		"gardien": n = "mort_en_arriere"
+		"gardien", "gardien_furieux": n = "mort_en_arriere"
 		"gel": n = "mort_lente_arriere"
 		"griffes": n = "mort_dans_le_dos" if from_behind else "mort_blessure"
 		"boule": n = "mort_dans_le_dos" if from_behind else "chute"
