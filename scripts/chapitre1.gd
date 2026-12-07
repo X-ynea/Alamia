@@ -25,6 +25,7 @@ var world: Node3D
 var banquise: Banquise
 var epaves: Epaves
 var maison: MaisonGardien
+var port: Port                     # 1.3 : le port et ses cloches (avec la porte de glace, 1.3.3)
 var wall_meshes: Array = []       # murs provisoires des intérieurs (cachés si la maison a ses modèles)
 var golem: GolemGardien
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
@@ -128,6 +129,9 @@ func _ready() -> void:
 		world.add_child(golem)
 		golem.setup(self, gd)
 		golem.obstacles = (get_node("Habillage") as Habillage).obstacles
+	port = Port.new()
+	world.add_child(port)
+	port.setup(self)
 	save_indicator = SaveIndicator.new()
 	add_child(save_indicator)
 	GameState.saved.connect(_on_saved)
@@ -409,11 +413,16 @@ func _build_greybox() -> void:
 		if z.get("interieur", false):
 			var c: Array = z["sol"]
 			mat = _mat(Color(c[0], c[1], c[2]))
+		var clear_ice: Array = z.get("glace_claire", [])
 		for r in zone_rects(z):
 			height += 0.002  # évite le scintillement entre dalles qui se chevauchent
 			var top := 0.1 + height
 			var size := Vector3(r[2] - r[0], top - bottom, r[3] - r[1])
-			_box(size, _rect_center(r) + Vector3(0, (top + bottom) * 0.5, 0), mat, true)
+			var floor_box := _box(size, _rect_center(r) + Vector3(0, (top + bottom) * 0.5, 0), mat, true)
+			# Glace claire (bassin du port) : on y marche, mais c'est le port
+			# qui la dessine (eau sombre, barques prises dessous).
+			if r in clear_ice:
+				floor_box.visible = false
 	_build_shorelines()
 	_scatter_props()
 	# Murs des intérieurs (maison du Gardien), avec une ouverture pour la porte.
@@ -470,8 +479,10 @@ func _build_shorelines() -> void:
 		if z.get("interieur", false):
 			continue
 		# Sentier tordu et cachette : bords à peine ondulés (sinon raccourcis).
-		var amp := 0.12 if z.has("chemin") or z["id"] == "filets" else 1.0
+		var amp := 0.12 if (z.has("chemin") and not z.has("glace_claire")) or z["id"] == "filets" else 1.0
 		for r in zone_rects(z):
+			if r in z.get("glace_claire", []):
+				continue       # bords du bassin : dessinés par le port
 			_shore_rect(r, rng, snow, ice, foam, amp)
 
 
@@ -669,7 +680,7 @@ func _scatter_props() -> void:
 	rng.seed = 5151
 	var drift_mat := Decor.snow(Color(0.7, 0.76, 0.87), 0.0, 0.14, 1.0)
 	for z in zones:
-		if z["id"] in ["banquise", "epaves", "gardien", "filets", "sentier"] or z.get("interieur", false):
+		if z["id"] in ["banquise", "epaves", "gardien", "filets", "sentier", "port", "jetee", "porte"] or z.get("interieur", false):
 			continue
 		var r: Array = z["rect"]
 		var area: float = (r[2] - r[0]) * (r[3] - r[1])

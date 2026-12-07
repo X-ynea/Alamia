@@ -316,5 +316,120 @@
       ],
       "note": "Musique du village et de la maison du Gardien (A change in the wind, nojisuma), en boucle, après le plan d'arrivée."
     }
+  },
+  "port": {
+    "_aide": "Port et cloches (1.3), porte de glace (1.3.3). Sons provisoires repris de sons existants quand l'autrice n'en a pas encore fourni (voir « provisoire »).",
+    "vagues": {
+      "fichiers": [
+        "res://assets/audio/vagues.ogg"
+      ],
+      "volume_db": -14,
+      "boucle": true,
+      "note": "Pas de vent au port : seulement les vagues, au large."
+    },
+    "cloche_0": {
+      "fichiers": [
+        "res://assets/audio/cloche_aigue.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Petite cloche (aiguë), glyphe mer.",
+      "bus": "echo"
+    },
+    "cloche_1": {
+      "fichiers": [
+        "res://assets/audio/cloche_moyenne.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Cloche moyenne, glyphe Vertu.",
+      "bus": "echo"
+    },
+    "cloche_2": {
+      "fichiers": [
+        "res://assets/audio/cloche_grave.ogg"
+      ],
+      "volume_db": -4,
+      "note": "Grande cloche (grave), glyphe soleil.",
+      "bus": "echo"
+    },
+    "cloche_echo_0": {
+      "fichiers": [
+        "res://assets/audio/cloche_aigue.ogg"
+      ],
+      "volume_db": -20,
+      "bus": "lointain",
+      "note": "L'écho que la mer renvoie, avec un léger retard (rivage.json → port → echo_s)."
+    },
+    "cloche_echo_1": {
+      "fichiers": [
+        "res://assets/audio/cloche_moyenne.ogg"
+      ],
+      "volume_db": -20,
+      "bus": "lointain"
+    },
+    "cloche_echo_2": {
+      "fichiers": [
+        "res://assets/audio/cloche_grave.ogg"
+      ],
+      "volume_db": -20,
+      "bus": "lointain"
+    },
+    "gardien_lointain": {
+      "fichiers": [
+        "res://assets/audio/rivage/golem/rugissement.ogg"
+      ],
+      "volume_db": -12,
+      "bus": "lointain",
+      "note": "Le Gardien répond aux cloches depuis le village (mauvais ordre) : il ne vient pas, on l'entend seulement."
+    },
+    "barque_craque": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_1.ogg",
+        "res://assets/audio/rivage/bois_craque_2.ogg"
+      ],
+      "volume_db": -18,
+      "hasard_s": [
+        7,
+        16
+      ],
+      "note": "Les barques prises dans la glace craquent de temps en temps."
+    },
+    "craquelure": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_craque_1.ogg",
+        "res://assets/audio/rivage/glace_craque_2.ogg",
+        "res://assets/audio/rivage/glace_craque_3.ogg"
+      ],
+      "volume_db": -6,
+      "provisoire": true,
+      "note": "Deux fissures sur la plaque de la rivière à chaque coup de cloche. Provisoire : craquements existants (l'autrice cherche un craquement sourd et long)."
+    },
+    "givre_retombe": {
+      "fichiers": [
+        "res://assets/audio/rivage/givre_retombe.ogg"
+      ],
+      "volume_db": -6,
+      "note": "Mauvais ordre : le gel répare la plaque et le givre retombe sur les cloches."
+    },
+    "plaque_tombe": {
+      "fichiers": [
+        "res://assets/audio/glace_brisee.ogg"
+      ],
+      "volume_db": -3,
+      "note": "Bon ordre : la plaque bascule et fait pont (glace_brisee). Le choc lourd qui suit reste à trouver."
+    },
+    "glace_lointaine": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_craque_1.ogg",
+        "res://assets/audio/rivage/glace_craque_2.ogg",
+        "res://assets/audio/rivage/glace_craque_3.ogg"
+      ],
+      "volume_db": -22,
+      "bus": "lointain",
+      "hasard_s": [
+        40,
+        90
+      ],
+      "note": "Après la jetée : de temps en temps, un craquement au loin sous la glace du port, sans rien voir."
+    }
   }
 }

@@ -561,6 +561,40 @@ func _run() -> void:
 	for k in 3:
 		await get_tree().process_frame
 
+	print("[test] Port et cloches (1.3)…")
+	await _go(Vector3(17, 0.1, 20))
+	await _wait(0.5)
+	_check(ch.zone_id == "port", "Entrée au port")
+	_check(ch.is_walkable(Vector3(46, 0.1, 10)), "On marche sur la glace claire du bassin")
+	var port: Port = ch.port
+	_check(port.bells.size() == 3 and port.stele != null, "Le beffroi a ses trois cloches, la stèle est là")
+	await _wait(3.0)
+	_check(ch.wind.volume_db < -40.0, "Pas de vent au port, seulement les vagues")
+	await _go(Vector3(34.4, 0.1, 9.9))
+	for i in [2, 0, 1]:
+		port.ring(i)
+	_check(port.porte.crack_count() == 6, "Deux fissures sur la plaque à chaque coup")
+	await _until(func(): return not port.locked)
+	await _wait_idle()
+	_check(port.porte.crack_count() == 0 and not port.porte.open and port.errors == 1, "Avant le flash, l'ordre ne marche pas : le gel répare la plaque")
+	_check("port.gardien_lointain" in ch.sfx.played, "Le Gardien répond aux cloches depuis le village")
+	_check(GameState.flags.get("cloches_tot_dit", false), "Tav : « Ce n'est pas l'heure. »")
+	GameState.flags["ordre_cloches"] = true
+	for i in [0, 2, 1]:
+		port.ring(i)
+	await _until(func(): return not port.locked)
+	await _wait_idle()
+	_check(not port.porte.open and port.errors == 2, "Mauvais ordre après le flash : deuxième erreur d'affilée")
+	for i in [2, 0, 1]:
+		port.ring(i)
+	await _until(func(): return not port.locked)
+	await _wait_idle()
+	_check(port.porte.open and port.errors == 0, "Soleil, mer, Vertu : la plaque tombe en pont")
+	_check(not is_instance_valid(port.porte._gap_body), "On peut traverser la rivière")
+	_check(GameState.flags.get("porte_ouverte", false), "Porte ouverte enregistrée")
+	await _go(Vector3(-31.6, 0.1, 20))      # retour chez le Gardien (la suite du test en part)
+	await _wait(0.5)
+
 	print("[test] Pause…")
 	ch.pause_menu.open()
 	_check(get_tree().paused and ch.pause_menu.is_open(), "Pause ouverte : le jeu est figé")
@@ -664,6 +698,16 @@ func _check(ok: bool, what: String) -> void:
 	else:
 		failed = true
 		printerr("  ✘ ", what)
+
+
+## Attend qu'une condition soit vraie (au plus 20 s).
+func _until(cond: Callable) -> void:
+	var start := Time.get_ticks_msec()
+	while not cond.call():
+		if Time.get_ticks_msec() - start > 20000:
+			_check(false, "Délai dépassé")
+			return
+		await get_tree().process_frame
 
 
 func _wait(seconds: float) -> void:
