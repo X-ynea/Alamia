@@ -221,6 +221,7 @@ func _build_ilo() -> void:
 	var boat_pos := _v(bp, -0.35)
 	var rot := Models.facing(boat_pos - p) + PI
 	var st := Models.clean_statue(Models.spawn(self, "statues/statue_pecheur.glb", p, rot + PI, 1.0, 0.45, 2.0))
+	Port.own_meshes(st)
 	if st == null:
 		Decor.frozen_figure(self, p, rot, Decor.snow(Color(0.7, 0.85, 1.0), 1.0))
 	Decor.drift(self, p + Vector3(0, 0.05, 0), 0.5, Decor.snow(Color(0.74, 0.79, 0.88), 0.0, 0.12, 1.0), _rng)

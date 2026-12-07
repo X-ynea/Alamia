@@ -215,6 +215,7 @@ func _person(model: String, pos: Vector3, rot: float, cloth: Color) -> Node3D:
 	root.rotation.y = rot
 	add_child(root)
 	var n := Models.spawn(root, model, Vector3.ZERO, 0.0)
+	Port.own_meshes(n)
 	if n:
 		var skin := Decor.flat(cloth, 0.85)
 		for mi in n.find_children("*", "MeshInstance3D", true, false):

@@ -357,6 +357,7 @@ func _build_statues() -> void:
 		var pos := Vector3(p[0], 0.1, p[1])
 		var rot := deg_to_rad(float(s.get("rot", 0))) + PI
 		var st := Models.clean_statue(Models.spawn(self, str(s["modele"]), pos, rot, float(s.get("echelle", 1.0)), 0.45, 2.0))
+		own_meshes(st)
 		# La neige est montée jusqu'aux genoux, en couches tassées.
 		Decor.drift(self, pos + Vector3(0, 0.05, 0), _rng.randf_range(0.55, 0.75), drift_mat, _rng)
 		var fwd := Vector3(sin(rot + PI), 0, cos(rot + PI))      # vers où la statue regarde
@@ -388,6 +389,18 @@ func _build_statues() -> void:
 				Models.snow(b2, 0.6)
 		if st == null:
 			Decor.frozen_figure(self, pos, rot, Decor.snow(Color(0.7, 0.85, 1.0), 1.0))
+
+
+## Ses propres maillages : sans ça, une statue qui partage son modèle avec une
+## statue d'écho laisse le moteur se plaindre (« material is null ») quand le
+## chapitre est libéré.
+static func own_meshes(n: Node3D) -> void:
+	if n == null:
+		return
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		if m.mesh:
+			m.mesh = m.mesh.duplicate()
 
 
 ## Une corde gelée en arc, figée en l'air (elle ne retombera jamais).
