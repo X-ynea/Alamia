@@ -116,10 +116,6 @@ func _run() -> void:
 	ch.view.close()
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
-	# Le corps du Gardien, poitrine ouverte, et ses empreintes vers le golem.
-	ch.player.global_position = Vector3(-11.0, 0.1, 12.5)
-	await _wait(1.0)
-	await _shot("6-gardien-corps")
 	# L'âtre contre le mur ouest, la flamme d'Aël qui s'y envole, le feu bleu.
 	ch.player.global_position = Vector3(-35.2, 0.1, 21.2)
 	await _wait(1.2)
@@ -154,11 +150,11 @@ func _run() -> void:
 	while ch.busy or ch.ui.busy:
 		await get_tree().process_frame
 	print("[captures] (arrivée terminée)")
-	# Une poursuite : l'Âme près du corps du Gardien, il rugit puis court.
-	golem._armed = [true, true]
+	# Une poursuite : l'Âme près du seuil de sa maison, il rugit puis court.
+	golem._armed.fill(true)
 	golem._recover_t = 0.0
-	golem.position = Vector3(-11.0, 0.1, 17.0)
-	ch.player.global_position = Vector3(-3.0, 0.1, 12.0)     # à 4 m du corps du Gardien
+	golem.position = Vector3(-15.0, 0.1, 19.0)
+	ch.player.global_position = Vector3(-24.5, 0.1, 22.5)    # près du seuil de sa maison
 	var until := Time.get_ticks_msec() + 20000
 	while not golem.running and Time.get_ticks_msec() < until:
 		await get_tree().process_frame

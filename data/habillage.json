@@ -1,5 +1,5 @@
 {
-  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Les statues de la foule ne bougent jamais. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie. « lueurs » : petites flammes bleues cachées (rares : 2 ou 3 dans tout le Rivage) ; chacune rallume 1 flamme, une seule fois (« id » pour la sauvegarde, « y » : hauteur).",
+  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Plus de foule tournée vers le nord ni de statue du Gardien (le Gardien n'est plus que le golem) : quelques âmes figées dans des gestes calmes, en attendant celles du flash d'Ilo. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie. « lueurs » : petites flammes bleues cachées (rares : 2 ou 3 dans tout le Rivage) ; chacune rallume 1 flamme, une seule fois (« id » pour la sauvegarde, « y » : hauteur).",
   "maisons": [],
   "statues": [
     {
@@ -11,16 +11,6 @@
       "rot": -90,
       "note": "Le vieil homme, regard bas, là où était le seuil de sa maison (écho à venir).",
       "echo": "vieil_homme"
-    },
-    {
-      "modele": "statues/statue_gardien_vide.glb",
-      "pos": [
-        -6.5,
-        9.5
-      ],
-      "rot": 180,
-      "note": "Le Gardien de la Vertu, main levée, face à la foule (écho à venir).",
-      "echo": "gardien"
     },
     {
       "modele": "statues/statue_villageoise.glb",
@@ -36,117 +26,41 @@
     {
       "modele": "statues/statue_pecheur.glb",
       "pos": [
-        -9.0,
-        14.0
-      ],
-      "rot": 6,
-      "echelle": 0.98
-    },
-    {
-      "modele": "statues/statue_pecheuse.glb",
-      "pos": [
-        -5.5,
-        13.2
-      ],
-      "rot": -10,
-      "echelle": 0.97
-    },
-    {
-      "modele": "statues/statue_villageois.glb",
-      "pos": [
-        -7.2,
-        15.6
-      ],
-      "rot": 2,
-      "echelle": 1.02
-    },
-    {
-      "modele": "statues/statue_villageoise.glb",
-      "pos": [
-        -11.0,
-        17.5
-      ],
-      "rot": 14,
-      "echelle": 0.96
-    },
-    {
-      "modele": "statues/statue_pecheur.glb",
-      "pos": [
-        -3.6,
-        16.4
-      ],
-      "rot": -18,
-      "echelle": 1.0
-    },
-    {
-      "modele": "statues/statue_enfant_debout.glb",
-      "pos": [
-        -8.4,
-        18.4
-      ],
-      "rot": 0
-    },
-    {
-      "modele": "statues/statue_villageois.glb",
-      "pos": [
-        -6.0,
-        19.6
-      ],
-      "rot": -4,
-      "echelle": 0.99
-    },
-    {
-      "modele": "statues/statue_villageoise.glb",
-      "pos": [
-        -10.2,
-        21.6
-      ],
-      "rot": 10,
-      "echelle": 0.96
-    },
-    {
-      "modele": "statues/statue_pecheuse.glb",
-      "pos": [
-        -7.4,
-        23.4
-      ],
-      "rot": 3,
-      "echelle": 1.0
-    },
-    {
-      "modele": "statues/statue_pecheuse.glb",
-      "pos": [
         -12.0,
-        25.0
+        14.5
       ],
-      "rot": 25,
-      "echelle": 0.95
+      "rot": 125,
+      "echelle": 0.98,
+      "note": "Âme figée au quotidien (en attendant les statues du flash d'Ilo)."
     },
     {
-      "modele": "statues/statue_pecheur.glb",
+      "modele": "statues/statue_villageoise.glb",
       "pos": [
-        -4.4,
-        25.6
+        -4.0,
+        16.5
       ],
-      "rot": -12,
-      "echelle": 0.99
+      "rot": -110,
+      "echelle": 0.96,
+      "note": "Âme figée au quotidien (en attendant les statues du flash d'Ilo)."
+    },
+    {
+      "modele": "statues/statue_pecheuse.glb",
+      "pos": [
+        -9.5,
+        25.5
+      ],
+      "rot": 160,
+      "echelle": 1.0,
+      "note": "Âme figée au quotidien (en attendant les statues du flash d'Ilo)."
     },
     {
       "modele": "statues/statue_enfant_debout.glb",
       "pos": [
-        -9.0,
-        27.2
+        0.5,
+        30.0
       ],
-      "rot": -6
-    },
-    {
-      "modele": "statues/statue_pecheur.glb",
-      "pos": [
-        -6.6,
-        29.0
-      ],
-      "rot": 5,
-      "echelle": 0.96
+      "rot": 215,
+      "note": "Âme figée au quotidien (en attendant les statues du flash d'Ilo)."
     }
   ],
   "objets": [

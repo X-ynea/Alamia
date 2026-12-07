@@ -391,8 +391,8 @@ func spikes_left() -> int:
 
 ## Il traque l'Âme dans le village, sans jamais en sortir :
 ## - il marche vers l'Âme, plus lentement que l'Âme (environ 58 % de la vitesse de l'Âme) ;
-## - près de ses « points sensibles » (le corps du Gardien, le seuil de sa
-##   maison), il s'arrête, rugit (figé pendant tout le cri), puis court
+## - près de son « point sensible » (le seuil de sa maison, quand l'Âme
+##   veut y entrer), il s'arrête, rugit (figé pendant tout le cri), puis court
 ##   (110 % de la vitesse de l'Âme) pendant 6 s au plus, ou jusqu'à ce que
 ##   l'Âme soit loin (15 m) ou à l'abri ;
 ## - dans la maison, l'Âme est à l'abri : il s'arrête au seuil et regarde dedans ;
@@ -425,7 +425,7 @@ func _setup_hunt(d: Dictionary) -> void:
 	focus = Node3D.new()
 	focus.position = Vector3(0, 2.6, 0)
 	add_child(focus)
-	for h in d.get("points_sensibles", [[-6.5, 9.5], [-27.0, 20.0]]):
+	for h in d.get("points_sensibles", [[-27.0, 20.0]]):
 		_hots.append(Vector3(h[0], 0.1, h[1]))
 		_armed.append(true)
 	var t: Array = d.get("seuil", [-28.2, 20.0])

@@ -329,7 +329,7 @@ func _run() -> void:
 	ch.view.close()
 	await _wait_idle()
 	_check(not ("tal" in ch.carnet.known_words), "La fresque gelée n'apprend pas encore les mots")
-	_check(ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place")
+	_check(not ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place (plus de statue du Gardien)")
 	# L'âtre : Aël y confie sa flamme ; feu bleu, toutes les flammes rallumées.
 	_check(mg.hearth != null and mg.hearth.global_position.x < -36.0, "L'âtre est contre le mur ouest")
 	ch.flames = 1
@@ -351,7 +351,6 @@ func _run() -> void:
 	ch.player.global_position = back_pos
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_check(ch.get_node("Habillage").gardien_murmur != null, "Murmure près du corps du Gardien")
 
 	print("[test] Le Gardien corrompu (A4)…")
 	golem.regrow()
@@ -409,7 +408,7 @@ func _run() -> void:
 	print("[test] La traque du Gardien…")
 	golem.set_physics_process(false)        # pas de gel pendant ces tests
 	golem.set_process(true)
-	golem._armed = [false, false]
+	golem._armed.fill(false)
 	golem._listen_cd = 999.0               # pas de pause d'écoute pendant ces mesures
 	while golem.is_screaming():             # le cri de l'appât finit d'abord
 		await get_tree().process_frame
@@ -423,13 +422,13 @@ func _run() -> void:
 	var moved := golem.position.distance_to(g0)
 	print("    (marche : %.2f m en 0,5 s)" % moved)
 	_check(golem.position.x > g0.x and moved > 0.6 and moved < 2.6 * 0.5 + 0.3 and not golem.running, "Il marche vers l'Âme, moins vite que l'Âme")
-	# Point sensible : le corps du Gardien. Il rugit (figé), puis court.
-	golem._armed = [true, true]
-	golem.position = Vector3(-14.0, 0.1, 16.0)
-	ch.player.global_position = Vector3(-3.0, 0.1, 12.0)
+	# Point sensible : le seuil de sa maison. Il rugit (figé), puis court.
+	golem._armed.fill(true)
+	golem.position = Vector3(-16.0, 0.1, 20.0)
+	ch.player.global_position = Vector3(-24.5, 0.1, 22.5)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_check(golem.is_screaming() and golem._charge_after, "Près du corps du Gardien : il rugit")
+	_check(golem.is_screaming() and golem._charge_after, "L'Âme près du seuil de sa maison : il rugit")
 	var gs: Vector3 = golem.position
 	var gr: float = golem.rotation.y
 	await _wait(0.4)
