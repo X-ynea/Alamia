@@ -25,21 +25,21 @@
   },
   "echos": {
     "_aide": "Échos des statues : une phrase, sans changer d'époque. « qui » est le nom affiché. Facultatif : « murmure » (bribes entendues de loin, pour une statue cachée), « carnet » (ce qui s'écrit dans le carnet, en langage courant, une fois l'écho entendu en entier) et « carnet_qui ».",
+    "pecheur_barque": {
+      "qui": "Un pêcheur, dans sa barque",
+      "texte": "Encore quelques coups de rame… Je serai rentré avant les cloches."
+    },
     "pecheuse": {
       "qui": "Une pêcheuse, harpon à la main",
-      "texte": "L'étranger a raison. Ce soir, on ira au sanctuaire."
+      "texte": "Ma mère pêchait ici. Ma fille pêchera ici. C'est bien ainsi."
     },
     "vieil_homme": {
       "qui": "Un vieil homme, sur son seuil",
-      "texte": "Si Tav le savait… Mais elle sait tout, non ?"
-    },
-    "gardien": {
-      "qui": "Un Gardien de la Vertu, main levée",
-      "texte": "Rentrez chez vous. La Vertu vous protège."
+      "texte": "On raconte des choses, au port, depuis hier… Non. Je n'ai rien entendu."
     },
     "enfant": {
       "qui": "Un enfant, caché derrière des filets",
-      "texte": "Maman nous a dit de pas regarder le monsieur.",
+      "texte": "Maman a dit de pas regarder le monsieur de la barque.",
       "murmure": "Maman… pas… regarder…",
       "murmure_qui": "Une petite voix",
       "carnet": "pas regarder",
@@ -47,7 +47,7 @@
     },
     "rameuse": {
       "qui": "Une femme, une rame à la main",
-      "texte": "Pour une fois, c'est moi qui choisis."
+      "texte": "Range ta rame, petit. Les cloches vont sonner, il faut rentrer."
     }
   },
   "murmures": {

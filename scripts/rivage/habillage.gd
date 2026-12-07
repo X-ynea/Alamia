@@ -39,7 +39,7 @@ func setup(chapter: Node) -> void:
 			var echo := EchoStatue.new()
 			add_child(echo)
 			echo.setup(ch, {"id": s["echo"], "pos": [p[0], p[1]], "rot": rot, "modele": s["modele"]})
-			echo.position.y = 0.1
+			echo.position.y = 0.1 + float(s.get("y", 0.0))
 			ch.echos[echo.id] = echo
 			Models.solid(self, pos, 0.45, 2.0)
 			st = echo._figure

@@ -1,7 +1,19 @@
 {
-  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Plus de foule tournée vers le nord ni de statue du Gardien (le Gardien n'est plus que le golem) : quelques âmes figées dans des gestes calmes, en attendant celles du flash d'Ilo. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie. « lueurs » : petites flammes bleues cachées (rares : 2 ou 3 dans tout le Rivage) ; chacune rallume 1 flamme, une seule fois (« id » pour la sauvegarde, « y » : hauteur).",
+  "_aide": "Habillage du Rivage avec les modèles 3D de l'autrice (assets/models/rivage/). Positions [x, z] en mètres (nord = z négatif). « rot » en degrés (0 : la statue regarde vers le nord). « echelle » : taille. Plus de foule tournée vers le nord ni de statue du Gardien (le Gardien n'est plus que le golem) : quelques âmes figées dans des gestes calmes, en attendant celles du flash d'Ilo. On peut déplacer, ajouter ou retirer des lignes sans toucher au code. Monde de glace : pas de maisons, pas de végétation (arbres, herbes, bûches, rochers moussus) ni d'objets trop vivants (poissons, lanternes, tables, coffres, feu) ; ceux-là sont pour les flashs. Les objets reçoivent de la neige sur le dessus (« neige » : 0 pour aucune). « echo » : la statue est une statue d'écho (data/textes.json → echos). « ruines » : maisons en ruine givrées (collision, ombre, neige ; le golem les contourne). « limites » : les bords du village, de « de » à « a » [x, z], « type » : barques, filets (avec bittes d'amarrage) ou congeres (congères et blocs de glace) ; on ne les traverse pas. « passages » : deux poteaux (« gauche », « droite ») de part et d'autre d'une sortie. « lueurs » : petites flammes bleues cachées (rares : 2 ou 3 dans tout le Rivage) ; chacune rallume 1 flamme, une seule fois (« id » pour la sauvegarde, « y » : hauteur). « y » (statue) : hauteur en plus (ex. assise dans une barque).",
   "maisons": [],
   "statues": [
+    {
+      "modele": "statues/statue_pecheur.glb",
+      "pos": [
+        6.24,
+        81.12
+      ],
+      "rot": -26.6,
+      "y": 0.22,
+      "echelle": 0.95,
+      "note": "Banquise : un pêcheur figé dans sa barque prise dans la glace, qui rentrait au village. Premier écho, à 2,5 m des traces du rongeur (on le voit en suivant le rongeur).",
+      "echo": "pecheur_barque"
+    },
     {
       "modele": "statues/statue_villageois.glb",
       "pos": [
@@ -64,6 +76,16 @@
     }
   ],
   "objets": [
+    {
+      "modele": "objets/barque_a.glb",
+      "pos": [
+        6.24,
+        81.12
+      ],
+      "rot": 153.4,
+      "neige": 0.6,
+      "note": "La barque du pêcheur, prise dans la glace de la banquise (pas d'obstacle : elle ne bloque pas le chemin)."
+    },
     {
       "modele": "deco/seau.glb",
       "pos": [
