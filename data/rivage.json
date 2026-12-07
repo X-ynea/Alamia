@@ -1,5 +1,5 @@
 {
-  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone. Une sous-zone « intérieur » a des murs, avec une ouverture (« porte ») sur un côté : nord, sud, est ou ouest. « chemin » : des rectangles en plus qui font partie de la sous-zone (pour un chemin qui tourne). « lumiere » (facultatif) : couleur et force du soleil, et brume, dans cette sous-zone. « clotures » : des filets de pêche tendus qu'on ne traverse pas, en segments [x1, z1, x2, z2]. On ne peut pas marcher en dehors des sous-zones (la mer n'est pas gelée partout).",
+  "_aide": "Plan du chapitre 1, le Rivage. Le nord est vers le haut du plan (z négatif dans le jeu). Chaque sous-zone a un rectangle [x_min, z_min, x_max, z_max] en mètres, un point de départ (où Aël revient après un échec ou au chargement) et une couleur de sol provisoire. Les dangers renvoient Aël au départ de sa sous-zone. Une sous-zone « intérieur » a des murs, avec une ouverture (« porte ») sur un côté : nord, sud, est ou ouest. « chemin » : des rectangles en plus qui font partie de la sous-zone (pour un chemin qui tourne). « lumiere » (facultatif) : couleur et force du soleil, et brume, dans cette sous-zone. « clotures » : des filets de pêche tendus qu'on ne traverse pas, en segments [x1, z1, x2, z2]. On ne peut pas marcher en dehors des sous-zones (la mer n'est pas gelée partout). « rive_droite » : bords droits, sans rive de neige (la jetée de pierre).",
   "titre": "Chapitre 1 — Le Rivage",
   "depart": "banquise",
   "sous_zones": [
@@ -175,9 +175,9 @@
       "nom": "La jetée d'Ilo",
       "rect": [
         38,
-        16,
+        17.4,
         66,
-        24
+        22.6
       ],
       "depart": [
         40,
@@ -187,7 +187,8 @@
         0.52,
         0.5,
         0.48
-      ]
+      ],
+      "rive_droite": true
     },
     {
       "id": "porte",
@@ -687,13 +688,13 @@
     ],
     "caisses": [
       [
-        33.4,
-        24.4,
+        22.6,
+        28.2,
         15
       ],
       [
-        34.6,
-        25.6,
+        24.2,
+        28.8,
         -20
       ],
       [
@@ -728,5 +729,115 @@
         2.6
       ]
     ]
+  },
+  "jetee": {
+    "_aide": "Sous-zone 1.3.1 : la jetée d'Ilo (scripts/rivage/jetee.gd). Positions [x, z]. « allee » : les deux parapets bas [z nord, z sud] qui guident la boule comme une gouttière. « niche » : le vieil escalier d'amarrage, une ouverture dans le parapet nord [x début, x fin] où l'on s'abrite. « breche » : le trou dans la glace [x début, x fin], à combler avec une boule assez grosse. « pente » : où la boule se forme (en haut) ; sans planche, elle dévale jusqu'à « mer » et s'y brise. « planche » : le bordage tombé, au repos [x, z, angle] puis poussé en travers du chemin [x, z, angle] ; la boule le cogne et tourne vers la jetée. « boule » : vitesses (m/s), pause avant de se reformer (s), rayon au départ et à l'arrivée (m), rayon minimal pour combler la brèche. « ilo » : la statue d'Ilo, au bout ; « barque_ilo » : sa barque [x, z, angle]. « crabe » : l'ombre du crabe géant, la première fois qu'Aël avance sur la jetée (« declenche_x ») : son trajet (validé), l'arrêt sous Aël devant la brèche, la durée de chaque partie (s).",
+    "allee": [
+      18.6,
+      21.4
+    ],
+    "niche": [
+      45.4,
+      47.2
+    ],
+    "breche": [
+      57.2,
+      59.4
+    ],
+    "pente": [
+      30.5,
+      15.0
+    ],
+    "mer": [
+      38.9,
+      28.9
+    ],
+    "planche": {
+      "repos": [
+        33.2,
+        25.2,
+        -30
+      ],
+      "posee": [
+        35.4,
+        22.3,
+        35
+      ]
+    },
+    "boule": {
+      "vitesse_pente": 3.2,
+      "vitesse_jetee": 4.4,
+      "pause": 2.5,
+      "rayon": [
+        0.35,
+        1.25
+      ],
+      "rayon_breche": 1.0
+    },
+    "ilo": [
+      63.4,
+      20.0
+    ],
+    "barque_ilo": [
+      64.2,
+      24.1,
+      80
+    ],
+    "crabe": {
+      "declenche_x": 50.0,
+      "trajet": [
+        [
+          65.2,
+          35
+        ],
+        [
+          63.3,
+          27
+        ],
+        [
+          60.5,
+          23.2
+        ],
+        [
+          56.5,
+          20
+        ],
+        [
+          54.3,
+          17
+        ],
+        [
+          49.6,
+          14.6
+        ],
+        [
+          44.2,
+          11.5
+        ],
+        [
+          39.5,
+          7.6
+        ],
+        [
+          36,
+          4
+        ],
+        [
+          31.7,
+          -1
+        ],
+        [
+          27.4,
+          -9
+        ]
+      ],
+      "arret": [
+        56.2,
+        20
+      ],
+      "approche_s": 6.0,
+      "pause_s": 2.5,
+      "depart_s": 11.0
+    }
   }
 }

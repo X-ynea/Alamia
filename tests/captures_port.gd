@@ -55,6 +55,42 @@ func _run() -> void:
 		await get_tree().process_frame
 	await _wait(0.5)
 	await _shot("p9-pont")
+	# La jetée : l'entrée, la niche, la brèche, Ilo au bout.
+	var jetee: Jetee = ch.jetee
+	for v in [["j1-entree", Vector3(40, 0.1, 20)], ["j2-niche", Vector3(46.3, 0.1, 18.6)],
+			["j3-breche", Vector3(55, 0.1, 20)]]:
+		ch.player.global_position = v[1]
+		ch._snap_camera()
+		await _wait(1.0)
+		await _shot(v[0])
+	# L'ombre du crabe, à l'arrêt sous Aël.
+	while ch.busy:
+		await get_tree().process_frame
+	if not jetee.crab_seen:
+		jetee.crab_seen = true
+		jetee._crab_passes()
+		await _wait(1.0)
+		await _shot("j4-crabe-approche")
+		await _wait(1.7)
+		await _shot("j5-crabe-arret")
+		await _wait(3.0)
+		await _shot("j6-crabe-port")
+		while ch.busy:
+			await get_tree().process_frame
+	# La boule sur la jetée, puis la brèche comblée.
+	ch.player.global_position = Vector3(44, 0.1, 17.0)
+	ch._snap_camera()
+	jetee._on_plank(null)
+	while not jetee._onto_jetty:
+		await get_tree().process_frame
+	await _wait(0.8)
+	await _shot("j7-boule")
+	while not jetee.plank_broken:
+		await get_tree().process_frame
+	ch.player.global_position = Vector3(60.5, 0.1, 20)
+	ch._snap_camera()
+	await _wait(1.0)
+	await _shot("j8-pont-ilo")
 	GameState.delete_save()
 	get_tree().quit(0)
 

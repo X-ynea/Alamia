@@ -26,6 +26,7 @@ var banquise: Banquise
 var epaves: Epaves
 var maison: MaisonGardien
 var port: Port                     # 1.3 : le port et ses cloches (avec la porte de glace, 1.3.3)
+var jetee: Jetee                   # 1.3.1 : la jetée d'Ilo
 var wall_meshes: Array = []       # murs provisoires des intérieurs (cachés si la maison a ses modèles)
 var golem: GolemGardien
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
@@ -132,6 +133,9 @@ func _ready() -> void:
 	port = Port.new()
 	world.add_child(port)
 	port.setup(self)
+	jetee = Jetee.new()
+	world.add_child(jetee)
+	jetee.setup(self)
 	save_indicator = SaveIndicator.new()
 	add_child(save_indicator)
 	GameState.saved.connect(_on_saved)
@@ -215,6 +219,10 @@ func save_blocked_reason() -> String:
 		var bp := epaves.bloc.global_position
 		if epaves.bloc.is_awake() and Vector2(bp.x - p2.x, bp.z - p2.z).length() < 6.0:
 			return "Le bloc à griffes est trop près."
+	if zone_id in Port.ZONES and jetee:
+		var why := jetee.save_blocked()
+		if why != "":
+			return why
 	return ""
 
 
@@ -476,7 +484,7 @@ func _build_shorelines() -> void:
 	var foam := ShaderMaterial.new()
 	foam.shader = load("res://shaders/foam.gdshader")
 	for z in zones:
-		if z.get("interieur", false):
+		if z.get("interieur", false) or z.get("rive_droite", false):
 			continue
 		# Sentier tordu et cachette : bords à peine ondulés (sinon raccourcis).
 		var amp := 0.12 if (z.has("chemin") and not z.has("glace_claire")) or z["id"] == "filets" else 1.0

@@ -431,5 +431,85 @@
       ],
       "note": "Après la jetée : de temps en temps, un craquement au loin sous la glace du port, sans rien voir."
     }
+  },
+  "jetee": {
+    "_aide": "Jetée d'Ilo (1.3.1). Sons provisoires repris de sons existants (« provisoire ») en attendant ceux de l'autrice (page To do, section 1.3).",
+    "boule_roule": {
+      "fichiers": [
+        "res://assets/audio/rivage/boule_roule.ogg"
+      ],
+      "volume_db": -20,
+      "note": "La boule qui roule sur la pente puis sur la jetée."
+    },
+    "boule_eclate": {
+      "fichiers": [
+        "res://assets/audio/rivage/boule_eclate.ogg"
+      ],
+      "volume_db": -6,
+      "note": "La boule se brise (dans la mer, ou sur Aël)."
+    },
+    "boule_mer": {
+      "fichiers": [
+        "res://assets/audio/rivage/plouf.ogg"
+      ],
+      "volume_db": -14,
+      "note": "La boule tombe dans la mer."
+    },
+    "planche": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_1.ogg"
+      ],
+      "volume_db": -8,
+      "provisoire": true,
+      "note": "Planche poussée dans la neige (un raclement de bois, à trouver)."
+    },
+    "boule_planche": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_2.ogg"
+      ],
+      "volume_db": -4,
+      "provisoire": true,
+      "note": "La boule cogne la planche (un choc sourd, à trouver)."
+    },
+    "breche_gele": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_craque_2.ogg"
+      ],
+      "volume_db": -6,
+      "provisoire": true,
+      "note": "La boule se tasse dans la brèche et gèle (crissement de neige puis glace qui se forme, à trouver)."
+    },
+    "crabe_craque": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_cede.ogg"
+      ],
+      "volume_db": -8,
+      "bus": "lointain",
+      "provisoire": true,
+      "note": "Le crabe passe sous la glace : un long craquement très grave et sourd (à trouver ; joué plus grave en attendant)."
+    },
+    "crabe_eau": {
+      "fichiers": [
+        "res://assets/audio/rivage/crabe_eau.ogg"
+      ],
+      "volume_db": -14,
+      "note": "L'eau qui bouge sous la glace pendant que l'ombre passe."
+    },
+    "crabe_vagues": {
+      "fichiers": [
+        "res://assets/audio/rivage/plouf.ogg"
+      ],
+      "volume_db": -18,
+      "bus": "lointain",
+      "note": "Plus loin, quelque chose fend les vagues avant de disparaître."
+    },
+    "piece": {
+      "fichiers": [
+        "res://assets/audio/objet_trouve.ogg"
+      ],
+      "volume_db": -6,
+      "provisoire": true,
+      "note": "La pièce d'Alkka trouvée (le tintement d'une pièce, à trouver)."
+    }
   }
 }
