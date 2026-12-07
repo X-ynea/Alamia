@@ -706,7 +706,7 @@
     ]
   },
   "porte": {
-    "_aide": "Sous-zone 1.3.3 : la porte de glace, une rivière gelée au nord du port (scripts/rivage/porte_glace.gd). « riviere » : la bande d'eau gelée [x0, z0, x1, z1], infranchissable (éclats de glace entassés sur les rives) tant que la plaque n'est pas tombée. « plaque » : le pied de la grosse plaque dressée (côté port) ; elle bascule vers le nord en travers de la rivière et fait pont. « fissures_par_coup » : fissures ajoutées à chaque coup de cloche.",
+    "_aide": "Sous-zone 1.3.3 : la porte de glace, une rivière gelée au nord du port (scripts/rivage/porte_glace.gd). « riviere » : la bande d'eau gelée [x0, z0, x1, z1], infranchissable (éclats de glace entassés sur les rives) tant que la plaque n'est pas tombée. « plaque » : le pied de la grosse plaque dressée (côté port) ; elle bascule vers le nord en travers de la rivière et fait pont. « fissures_par_coup » : fissures ajoutées à chaque coup de cloche. « fissure » : derrière la porte, la longue fissure noire que le crabe a laissée, vers la baie (nord-ouest). « rongeur_greve » : où le rongeur part, vers la grève (nord-est).",
     "riviere": [
       14,
       -1.6,
@@ -729,6 +729,36 @@
         28.4,
         2.6
       ]
+    ],
+    "fissure": [
+      [
+        25.6,
+        -2.2
+      ],
+      [
+        23.8,
+        -3.6
+      ],
+      [
+        22.6,
+        -4.4
+      ],
+      [
+        20.4,
+        -5.2
+      ],
+      [
+        18.8,
+        -6.4
+      ],
+      [
+        16.6,
+        -8.6
+      ]
+    ],
+    "rongeur_greve": [
+      31.0,
+      -9.5
     ]
   },
   "jetee": {

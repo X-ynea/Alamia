@@ -66,6 +66,8 @@ func setup(chapter: Node) -> void:
 	porte = PorteGlace.new()
 	add_child(porte)
 	porte.setup(ch, self)
+	# Le compte des erreurs repart à zéro après la mort d'Aël.
+	ch.revived.connect(func(_kind: String): reset_errors())
 	flash = FlashIlo.new()
 	add_child(flash)
 	flash.setup(ch, self)
@@ -587,10 +589,10 @@ func _judge() -> void:
 	_frost_fx.emitting = true
 	await get_tree().create_timer(1.3).timeout
 	if errors >= int(data.get("erreurs_max", 3)):
-		errors = 0
+		# Trois erreurs d'affilée : le Gardien perd patience. Il franchit la
+		# barrière du port et court vers Aël (golem_gardien.gd → charge_port).
 		locked = false
-		ch.sfx.play("golem.rugissement")
-		if ch.golem and ch.golem.has_method("charge_port"):
+		if ch.golem:
 			ch.golem.charge_port()
 		return
 	ch.sfx.play("port.gardien_lointain")

@@ -55,6 +55,10 @@ func _run() -> void:
 		await get_tree().process_frame
 	await _wait(0.5)
 	await _shot("p9-pont")
+	ch.player.global_position = Vector3(25.0, 0.1, -3.8)
+	ch._snap_camera()
+	await _wait(2.5)
+	await _shot("p10-fissure")
 	# La jetée : l'entrée, la niche, la brèche, Ilo au bout.
 	var jetee: Jetee = ch.jetee
 	for v in [["j1-entree", Vector3(40, 0.1, 20)], ["j2-niche", Vector3(46.3, 0.1, 18.6)],

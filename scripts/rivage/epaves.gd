@@ -176,6 +176,8 @@ func _follow(delta: float) -> void:
 		return
 	if not rongeur.at_end() and rongeur.active:
 		return
+	if rongeur.has_meta("en_balade"):
+		return       # il est parti devant (vers la grève, porte_glace.gd)
 	rongeur.active = false
 	var p: Vector3 = ch.player.global_position
 	p.y = 0.0

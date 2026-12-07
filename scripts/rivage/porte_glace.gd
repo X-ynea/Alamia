@@ -25,6 +25,9 @@ var _crack_mat: StandardMaterial3D
 var _plate_size := Vector3(3.6, 4.4, 0.55)
 var _rng := RandomNumberGenerator.new()
 var _frost_fx: CPUParticles3D
+var _vein_mat: StandardMaterial3D  # les veines de givre qui pulsent vers la baie
+var _beyond := ""                 # où en est la suite : « », « rongeur », « attend », « fini »
+var _wait_t := 0.0
 
 
 func setup(chapter: Node, owner_port: Node) -> void:
@@ -40,6 +43,7 @@ func setup(chapter: Node, owner_port: Node) -> void:
 	_build_river()
 	_build_plate()
 	_build_old_bridge()
+	_build_fissure()
 	if GameState.flags.get("porte_ouverte", false):
 		_lay_flat()
 
@@ -187,6 +191,89 @@ func _build_past() -> void:
 			Decor.mesh(self, CylinderMesh.new(), Vector3(px + side, 0.6, zz), wood, Vector3.ZERO, Vector3(0.12, 0.55, 0.12))
 		Decor.mesh(self, Decor.box_mesh(Vector3(0.04, 0.04, z1 - z0)), Vector3(px + side, 0.85, (z0 + z1) * 0.5), rope)
 	_past.append_array(get_children().slice(n0))
+
+
+## Derrière la porte, vers la baie (nord-ouest) : une longue fissure noire dans
+## la glace, la trace du crabe aperçu depuis la jetée. Les veines de givre
+## pulsent dans la même direction.
+func _build_fissure() -> void:
+	var pts: Array = data.get("fissure", [])
+	if pts.size() < 2:
+		return
+	var black := Decor.flat(Color(0.01, 0.02, 0.04), 0.3)
+	_vein_mat = Decor.glow(Color(0.45, 0.7, 1.0), 0.6)
+	for k in pts.size() - 1:
+		var a := Vector3(float(pts[k][0]), 0.13, float(pts[k][1]))
+		var b := Vector3(float(pts[k + 1][0]), 0.13, float(pts[k + 1][1]))
+		var mid := (a + b) * 0.5
+		var ang := atan2(b.x - a.x, b.z - a.z)
+		var w := lerpf(0.5, 0.18, float(k) / pts.size())
+		Decor.mesh(self, Decor.box_mesh(Vector3(w, 0.03, a.distance_to(b) + 0.2)), mid, black, Vector3(0, ang, 0), Vector3.ONE, false)
+		for side in [-1.0, 1.0]:
+			var off: Vector3 = Vector3(cos(ang), 0, -sin(ang)) * float(side) * (w * 0.5 + 0.12)
+			Decor.mesh(self, Decor.box_mesh(Vector3(0.05, 0.02, a.distance_to(b))), mid + off + Vector3(0, 0.005, 0),
+					_vein_mat, Vector3(0, ang + side * 0.06, 0), Vector3.ONE, false)
+
+
+func _process(delta: float) -> void:
+	if _vein_mat:
+		_vein_mat.emission_energy_multiplier = 0.4 + 0.5 * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.0025))
+	if not open or ch == null or ch.in_flash or ch.player == null:
+		return
+	_update_beyond(delta)
+
+
+## De l'autre côté : Tav montre la baie ; le rongeur s'arrête devant la
+## fissure, la regarde, puis part vers la grève. Le suivre ne lui plaît pas.
+func _update_beyond(delta: float) -> void:
+	var p: Vector3 = ch.player.global_position
+	var r := _river()
+	var rongeur: Node3D = ch.epaves.rongeur if ch.epaves else null
+	match _beyond:
+		"":
+			if p.z < float(r[1]) - 0.6 and ch.zone_id == "porte" and not ch.busy:
+				_beyond = "rongeur"
+				if not GameState.flags.get("tav_vers_noeud", false):
+					GameState.flags["tav_vers_noeud"] = true
+					ch.ui.say("Voix", str(Textes.tav("vers_noeud")), ch.TAV_VOICE, true)
+				if rongeur:
+					rongeur.set_meta("en_balade", true)
+					_wait_t = 0.0
+		"rongeur":
+			if rongeur == null:
+				_beyond = "fini"
+				return
+			var f: Array = data.get("fissure", [[25.6, -2.2]])
+			var at := Vector3(float(f[1][0]) + 0.6, 0.0, float(f[1][1]) + 0.4)
+			if Vector2(rongeur.position.x - at.x, rongeur.position.z - at.z).length() > 0.3 and _wait_t == 0.0:
+				rongeur.trot_to(at, delta)
+				return
+			# Il regarde la fissure un moment…
+			_wait_t += delta
+			if _wait_t < 1.8:
+				return
+			# … puis part vers la grève, au nord-est.
+			var g := _v2(data.get("rongeur_greve", [31.0, -9.5]))
+			if Vector2(rongeur.position.x - g.x, rongeur.position.z - g.z).length() > 0.3:
+				rongeur.trot_to(g, delta)
+			else:
+				_beyond = "attend"
+		"attend":
+			if ch.zone_id == "greve":
+				_beyond = "fini"
+				if rongeur:
+					rongeur.remove_meta("en_balade")
+				if not GameState.flags.get("tav_vers_greve", false):
+					GameState.flags["tav_vers_greve"] = true
+					ch.ui.say("Voix", str(Textes.tav("vers_greve")), ch.TAV_VOICE, true)
+			elif ch.zone_id != "porte" and rongeur:
+				# Aël est reparti ailleurs : le rongeur revient le suivre.
+				rongeur.remove_meta("en_balade")
+				_beyond = "fini"
+
+
+func _v2(p: Array) -> Vector3:
+	return Vector3(float(p[0]), 0.0, float(p[1]))
 
 
 # ---------------------------------------------------------------- Jeu
