@@ -16,7 +16,8 @@ extends Node3D
 ##
 ## PROVISOIRE : la tour, les salles, la lampe et la cloche sont en formes simples
 ## (en attendant les modèles de l'autrice) ; le mobilier reprend les modèles de
-## la maison du Gardien. L'escalier se monte d'une pression (fondu).
+## la maison du Gardien.
+## Validé par l'autrice le 8 déc. : l'escalier se monte d'une pression (fondu).
 ## Réglages : data/rivage.json → greve → « phare ».
 
 signal bell_started

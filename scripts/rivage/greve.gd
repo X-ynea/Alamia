@@ -14,6 +14,9 @@ extends Node3D
 ## - Le rongeur attend au pied du phare ; il repart devant l'Âme à la descente.
 ## Au retour, après la cloche de brume : fuir le crabe (crabe.gd), qui sent la
 ## flamme de l'Âme, en se cachant (tonneaux, caisses, barque retournée).
+## Réglages validés par l'autrice le 8 déc. (vent 16 s, gel 5 s, anciennes
+## traces sûres mais en impasse, crabe de 6 m qui sent à 18 m et voit à 8 m,
+## cloche toutes les 6 s, poursuite abandonnée si l'Âme passe dans la baie).
 ## Réglages : data/rivage.json → « greve » ; sons : data/sons.json → « greve »,
 ## « crabe », « cachette », « phare ».
 
