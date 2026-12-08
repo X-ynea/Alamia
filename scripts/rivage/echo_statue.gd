@@ -9,6 +9,8 @@ extends Node3D
 ## que l'Âme n'est pas entrée dans sa cachette. De près, on entend seulement
 ## des bribes de sa phrase (« murmure ») et un halo pulse un instant à sa place.
 
+const ECHOS_FOR_TAV := 5          # échos entendus avant la réplique de Tav
+
 var id := ""
 var ch: Node
 var interactable: Interactable
@@ -188,16 +190,13 @@ func _on_activated(_node) -> void:
 		GameState.heard.append({"texte": note, "qui": str(line.get("carnet_qui", line.get("qui", "")))})
 		ch.carnet.refresh()
 		ch.notify_learned("Noté dans le carnet : « %s »" % note)
-	# Tous les échos entendus : Tav n'aime pas ça.
+	# Cinq échos entendus : Tav n'aime pas ça. (Le seuil reste à cinq même
+	# s'il en manque un en jeu, comme l'écho du phare à venir.)
 	var heard := 0
-	var total := 0
 	for k in echos:
-		if k.begins_with("_"):
-			continue
-		total += 1
-		if GameState.flags.get("echo_" + k, false):
+		if not k.begins_with("_") and GameState.flags.get("echo_" + k, false):
 			heard += 1
-	if heard >= total and not GameState.flags.get("cinq_echos_vu", false):
+	if heard >= ECHOS_FOR_TAV and not GameState.flags.get("cinq_echos_vu", false):
 		GameState.flags["cinq_echos_vu"] = true
 		var tav_line := str(Textes.data().get("tav", {}).get("cinq_echos", ""))
 		if tav_line != "":

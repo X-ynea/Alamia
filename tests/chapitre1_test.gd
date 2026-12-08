@@ -244,7 +244,7 @@ func _run() -> void:
 	_check(not space2.intersect_ray(ray2).is_empty(), "Les filets ferment aussi le côté ouest")
 	_check(not ch.is_walkable(Vector3(9.0, 0, 4.5)), "De l'eau sépare le village du sentier")
 	_check(ch.is_walkable(Vector3(18.5, 0, -3.7)) and ch.is_walkable(Vector3(5, 0, 0)) and ch.is_walkable(Vector3(9, 0, 3.0)) and not ch.is_walkable(Vector3(9, 0, -1.5)), "Le sentier tordu relie la porte de glace à la cachette")
-	for k in ["pecheur_barque", "pecheuse", "vieil_homme", "rameuse"]:
+	for k in ["pecheur_barque", "pecheuse", "vieil_homme"]:
 		GameState.flags["echo_" + k] = true
 	var enfant: EchoStatue = ch.echos["enfant"]
 	# Le parcours des sous-zones est passé par la cachette : on la referme.
@@ -272,7 +272,7 @@ func _run() -> void:
 	_check("pas regarder" in ch.carnet.plain_text(), "Le carnet affiche « pas regarder »")
 	_check(GameState.flags.get("aide_vue_carnet", false), "Aide : comment ouvrir le carnet")
 	_check("village.enfant_appel" in ch.sfx.played, "« mama ? » la première fois près de la cachette")
-	_check(GameState.flags.get("cinq_echos_vu", false), "Les cinq échos : Tav a réagi")
+	_check(not GameState.flags.get("cinq_echos_vu", false), "Quatre échos seulement (en attendant celui du phare) : Tav ne réagit pas encore")
 
 	print("[test] Murmure d'une âme…")
 	var mur := Murmure.new()
@@ -332,7 +332,7 @@ func _run() -> void:
 	var pb: EchoStatue = ch.echos.get("pecheur_barque")
 	var pb_edge: Vector3 = pb.global_position.lerp(Vector3(4.0, pb.global_position.y, 80.0), 0.8 / 2.5) if pb else Vector3.ZERO
 	_check(pb != null and ch.banquise.is_safe(Vector3(pb_edge.x, 0.1, pb_edge.z)) and pb.global_position.distance_to(pb_edge) < 1.8, "Écho du pêcheur dans sa barque, à portée depuis la glace sûre")
-	_check(not ch.echos.has("gardien") and ch.echos.has("vieil_homme") and ch.echos.has("rameuse"), "Statues d'écho du village en place (plus de statue du Gardien)")
+	_check(not ch.echos.has("gardien") and ch.echos.has("vieil_homme") and not ch.echos.has("rameuse"), "Statues d'écho du village en place (plus de Gardien ni de rameuse)")
 	# L'âtre : Aël y confie sa flamme ; feu bleu, toutes les flammes rallumées.
 	_check(mg.hearth != null and mg.hearth.global_position.x < -36.0, "L'âtre est contre le mur ouest")
 	ch.flames = 1

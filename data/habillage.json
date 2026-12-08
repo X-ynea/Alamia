@@ -32,8 +32,7 @@
       ],
       "rot": 8,
       "objet": "objets/rame.glb",
-      "note": "La femme qui tient une rame comme une arme (écho à venir).",
-      "echo": "rameuse"
+      "note": "La femme qui tient une rame (plus d'écho : il sera remplacé par celui du gardien du phare, 1.4)."
     },
     {
       "modele": "statues/statue_pecheur.glb",
