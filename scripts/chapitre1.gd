@@ -30,6 +30,7 @@ var epaves: Epaves
 var maison: MaisonGardien
 var port: Port                     # 1.3 : le port et ses cloches (avec la porte de glace, 1.3.3)
 var jetee: Jetee                   # 1.3.1 : la jetée d'Ilo
+var greve: Greve                   # 1.4 : la grève collante et le phare (1.4.1)
 var wall_meshes: Array = []       # murs provisoires des intérieurs (cachés si la maison a ses modèles)
 var golem: GolemGardien
 var echos: Dictionary = {}       # id → EchoStatue (toutes les statues d'écho)
@@ -141,6 +142,11 @@ func _ready() -> void:
 	jetee = Jetee.new()
 	world.add_child(jetee)
 	jetee.setup(self)
+	greve = Greve.new()
+	world.add_child(greve)
+	greve.setup(self)
+	if greve.phare and greve.phare.echo_statue:
+		echos[greve.phare.echo_statue.id] = greve.phare.echo_statue
 	save_indicator = SaveIndicator.new()
 	add_child(save_indicator)
 	GameState.saved.connect(_on_saved)
@@ -228,6 +234,10 @@ func save_blocked_reason() -> String:
 		var why := jetee.save_blocked()
 		if why != "":
 			return why
+	if greve:
+		var why2 := greve.save_blocked()
+		if why2 != "":
+			return why2
 	return ""
 
 
@@ -693,7 +703,7 @@ func _scatter_props() -> void:
 	rng.seed = 5151
 	var drift_mat := Decor.snow(Color(0.7, 0.76, 0.87), 0.0, 0.14, 1.0)
 	for z in zones:
-		if z["id"] in ["banquise", "epaves", "gardien", "filets", "sentier", "port", "jetee", "porte"] or z.get("interieur", false):
+		if z["id"] in ["banquise", "epaves", "gardien", "filets", "sentier", "port", "jetee", "porte", "greve", "phare"] or z.get("interieur", false):
 			continue
 		var r: Array = z["rect"]
 		var area: float = (r[2] - r[0]) * (r[3] - r[1])

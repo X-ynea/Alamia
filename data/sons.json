@@ -557,5 +557,142 @@
       "provisoire": true,
       "note": "La pièce d'Alkka trouvée (le tintement d'une pièce, à trouver)."
     }
+  },
+  "greve": {
+    "_aide": "Grève collante (1.4). Sons PROVISOIRES repris de sons existants (« provisoire ») en attendant ceux de l'autrice (page To do, section 1.4).",
+    "grains": {
+      "fichiers": [
+        "res://assets/audio/rivage/craque/craque_01.ogg",
+        "res://assets/audio/rivage/craque/craque_02.ogg",
+        "res://assets/audio/rivage/craque/craque_03.ogg"
+      ],
+      "volume_db": -20,
+      "provisoire": true,
+      "note": "L'Âme ralentit dans les grains collants : un crissement sec et collant (à trouver)."
+    },
+    "gel": {
+      "fichiers": [
+        "res://assets/audio/rivage/glace_craque_1.ogg",
+        "res://assets/audio/rivage/glace_craque_2.ogg",
+        "res://assets/audio/rivage/glace_craque_3.ogg"
+      ],
+      "volume_db": -8,
+      "provisoire": true,
+      "note": "L'Âme gèle sur place : un crissement de glace qui monte (à trouver)."
+    },
+    "rafale": {
+      "fichiers": [
+        "res://assets/audio/vent_glace.ogg"
+      ],
+      "volume_db": -4,
+      "duree_max": 2.6,
+      "provisoire": true,
+      "note": "Coup de vent qui efface les traces : une rafale courte (le vent glacé, plus fort, en attendant)."
+    }
+  },
+  "crabe": {
+    "_aide": "Le crabe géant (grève 1.4, baie 1.5). Sons PROVISOIRES sauf le rugissement.",
+    "rugit": {
+      "fichiers": [
+        "res://assets/audio/rivage/crabe_rugit.ogg"
+      ],
+      "volume_db": -4,
+      "duree_max": 4.0,
+      "note": "Il repère l'Âme (début du rugissement)."
+    },
+    "rugit_loin": {
+      "fichiers": [
+        "res://assets/audio/rivage/crabe_rugit.ogg"
+      ],
+      "volume_db": -10,
+      "bus": "lointain",
+      "duree_max": 6.0,
+      "note": "Premier coup de cloche : il rugit au loin, au récif du Nœud."
+    },
+    "pas": {
+      "fichiers": [
+        "res://assets/audio/rivage/golem/pas_1.ogg",
+        "res://assets/audio/rivage/golem/pas_2.ogg",
+        "res://assets/audio/rivage/golem/pas_3.ogg",
+        "res://assets/audio/rivage/golem/pas_4.ogg"
+      ],
+      "volume_db": -6,
+      "provisoire": true,
+      "note": "Ses pas : des pattes dures qui raclent la glace et les rochers (à trouver ; les pas du golem en attendant). Son principal dans les cachettes."
+    },
+    "course": {
+      "fichiers": [
+        "res://assets/audio/rivage/golem/pas_1.ogg",
+        "res://assets/audio/rivage/golem/pas_2.ogg",
+        "res://assets/audio/rivage/golem/pas_3.ogg",
+        "res://assets/audio/rivage/golem/pas_4.ogg"
+      ],
+      "volume_db": -3,
+      "provisoire": true,
+      "note": "Sa course quand il fonce sur l'Âme (facultatif ; ses pas, plus forts)."
+    },
+    "frappe_phare": {
+      "fichiers": [
+        "res://assets/audio/glace_brisee.ogg"
+      ],
+      "volume_db": -2,
+      "provisoire": true,
+      "note": "Il frappe le phare : un choc énorme sur la pierre, la cloche se tait (à trouver)."
+    },
+    "frappe": {
+      "fichiers": [
+        "res://assets/audio/rivage/griffes_1.ogg",
+        "res://assets/audio/rivage/griffes_2.ogg"
+      ],
+      "volume_db": -2,
+      "provisoire": true,
+      "note": "Il frappe l'Âme (les griffes du bloc, en attendant)."
+    }
+  },
+  "cachette": {
+    "entrer": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_1.ogg"
+      ],
+      "volume_db": -10,
+      "provisoire": true,
+      "note": "Entrer dans un tonneau, une caisse, sous la barque : un bois creux, étouffé (à trouver)."
+    },
+    "sortir": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_2.ogg"
+      ],
+      "volume_db": -10,
+      "provisoire": true,
+      "note": "En sortir (à trouver)."
+    }
+  },
+  "phare": {
+    "_aide": "Le phare (1.4.1). Sons PROVISOIRES.",
+    "cloche_brume": {
+      "fichiers": [
+        "res://assets/audio/cloche_grave.ogg"
+      ],
+      "volume_db": -2,
+      "bus": "echo",
+      "provisoire": true,
+      "note": "La cloche de brume, qui sonne seule (la grande cloche du port, en attendant une cloche plus grave et plus longue)."
+    },
+    "lampe": {
+      "fichiers": [
+        "res://assets/audio/absorption.ogg"
+      ],
+      "volume_db": -8,
+      "provisoire": true,
+      "note": "La lampe se rallume : une flamme qui prend, un tintement de verre (à trouver)."
+    },
+    "page": {
+      "fichiers": [
+        "res://assets/audio/rivage/bois_craque_2.ogg"
+      ],
+      "volume_db": -22,
+      "provisoire": true,
+      "note": "Facultatif : une page du journal qu'on tourne (à trouver)."
+    }
   }
 }

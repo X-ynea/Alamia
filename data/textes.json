@@ -21,7 +21,9 @@
     "banquise": "Suis le rongeur : la glace ne tient que sur ses traces.",
     "epaves": "Observe le bloc de glace : après avoir frappé, il lui faut du temps pour se reprendre.",
     "echo": "Touche une statue pour entendre son écho.",
-    "carnet": "Ton carnet garde ce que tu apprends : ouvre-le avec C (ou Tab), ou avec le bouton « Carnet » en haut à droite."
+    "carnet": "Ton carnet garde ce que tu apprends : ouvre-le avec C (ou Tab), ou avec le bouton « Carnet » en haut à droite.",
+    "greve": "Suis les traces du rongeur : hors de ses traces, les grains collent et gèlent.",
+    "cachette": "Dans une cachette, tu ne bouges plus : attends que ses pas s'éloignent (E pour sortir)."
   },
   "echos": {
     "_aide": "Échos des statues : une phrase, sans changer d'époque. « qui » est le nom affiché. Facultatif : « murmure » (bribes entendues de loin, pour une statue cachée), « carnet » (ce qui s'écrit dans le carnet, en langage courant, une fois l'écho entendu en entier) et « carnet_qui ».",
@@ -44,6 +46,12 @@
       "murmure_qui": "Une petite voix",
       "carnet": "pas regarder",
       "carnet_qui": "un enfant, derrière les filets"
+    },
+    "gardien_phare": {
+      "qui": "Le gardien du phare",
+      "texte": "Une voile, au sud… d'une couleur qu'on n'a pas de mot pour décrire. Je dois le dire au Gardien.",
+      "carnet": "Une voile, au sud… d'une couleur qu'on n'a pas de mot pour décrire.",
+      "carnet_qui": "le gardien du phare"
     }
   },
   "murmures": {
@@ -90,7 +98,10 @@
     "vers_greve": "… Comme tu veux. Mais ne traîne pas.",
     "crabe_jetee": "Ce n'est rien. Le froid fait craquer la glace.",
     "barque_ilo": "Laisse ça. Ça ne t'apportera rien.",
-    "retour_flash": "Ce n'était qu'un souvenir. Ne t'attarde pas sur eux… Avance."
+    "retour_flash": "Ce n'était qu'un souvenir. Ne t'attarde pas sur eux… Avance.",
+    "phare_lampe": "Ne la gaspille pas, s'il te plaît… elle m'est… elle t'est précieuse.",
+    "cloche_phare": "Mon cher petit… Il arrive. Va-t'en vite, petite âme, il cherche ta flamme.",
+    "devant_crabe": "Méfie-toi de lui, petite âme. Il protège… l'île. Il ne fait pas la différence."
   },
   "flash_ilo": {
     "_aide": "Le flash d'Ilo (1.3.2), réécrit le 7 déc. avec l'autrice. Chaque réplique : [qui, texte] ; « (…) » entre parenthèses : une indication de jeu, pas dite. Tav se tait pendant tout le flash.",

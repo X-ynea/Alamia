@@ -244,7 +244,7 @@ func _run() -> void:
 	_check(not space2.intersect_ray(ray2).is_empty(), "Les filets ferment aussi le côté ouest")
 	_check(not ch.is_walkable(Vector3(9.0, 0, 4.5)), "De l'eau sépare le village du sentier")
 	_check(ch.is_walkable(Vector3(18.5, 0, -3.7)) and ch.is_walkable(Vector3(5, 0, 0)) and ch.is_walkable(Vector3(9, 0, 3.0)) and not ch.is_walkable(Vector3(9, 0, -1.5)), "Le sentier tordu relie la porte de glace à la cachette")
-	for k in ["pecheur_barque", "pecheuse", "vieil_homme"]:
+	for k in ["pecheur_barque", "pecheuse", "vieil_homme", "gardien_phare"]:
 		GameState.flags["echo_" + k] = true
 	var enfant: EchoStatue = ch.echos["enfant"]
 	# Le parcours des sous-zones est passé par la cachette : on la referme.
@@ -272,7 +272,7 @@ func _run() -> void:
 	_check("pas regarder" in ch.carnet.plain_text(), "Le carnet affiche « pas regarder »")
 	_check(GameState.flags.get("aide_vue_carnet", false), "Aide : comment ouvrir le carnet")
 	_check("village.enfant_appel" in ch.sfx.played, "« mama ? » la première fois près de la cachette")
-	_check(not GameState.flags.get("cinq_echos_vu", false), "Quatre échos seulement (en attendant celui du phare) : Tav ne réagit pas encore")
+	_check(GameState.flags.get("cinq_echos_vu", false), "Les cinq échos (avec celui du gardien du phare) : Tav réagit")
 
 	print("[test] Murmure d'une âme…")
 	var mur := Murmure.new()
@@ -643,8 +643,9 @@ func _run() -> void:
 	_check(port.porte._beyond == "attend", "Le rongeur regarde la fissure, puis part vers la grève")
 	await _go(Vector3(32, 0.1, -10))
 	await _wait(0.3)
-	_check(GameState.flags.get("tav_vers_greve", false) and not ch.epaves.rongeur.has_meta("en_balade"), "Suivre le rongeur vers la grève : Tav soupire")
+	_check(GameState.flags.get("tav_vers_greve", false) and port.porte._beyond == "fini", "Suivre le rongeur vers la grève : Tav soupire")
 	await _wait_idle()
+	await _test_greve()
 	print("[test] Jetée d'Ilo (1.3.1)…")
 	var jetee: Jetee = ch.jetee
 	await _go(Vector3(41, 0.1, 20))
@@ -784,6 +785,192 @@ func _run() -> void:
 	else:
 		print("[test] OK : fondations du chapitre 1")
 		get_tree().quit(0)
+
+
+## Grève collante (1.4) et phare (1.4.1).
+func _test_greve() -> void:
+	print("[test] Grève collante (1.4)…")
+	var g: Greve = ch.greve
+	var r: Rongeur = ch.epaves.rongeur
+	_check(g != null and g.path.size() > 10 and g.length > 60.0, "Le chemin du rongeur est chargé")
+	_check(ch.zone_id == "greve", "Sur la grève")
+	await _until(func(): return g.rongeur_mode == "guide")
+	_check(str(r.get_meta("en_balade", "")) == "greve" and g.nearest(r.position)[1] < 0.6, "Le rongeur rejoint son chemin")
+	g.interval = 2.0                  # la cloche sonne plus vite pendant le test
+	g.crab_slow *= 3.0
+	for b in g.boules:            # les boules attendent (on les teste à part)
+		b.reset()
+		b.set_process(false)
+	# Hors des traces : l'Âme ralentit, puis repart sur les traces.
+	var collant: float = g.collant_s
+	g.collant_s = 40.0             # (test : on a le temps de regarder)
+	await _go(Vector3(45, 0.1, -9))
+	await _physics(6)
+	_check(g.stick > 0.1 and ch.player.speed_mult < 0.95, "Hors des traces, les grains collent : l'Âme ralentit")
+	_check(g.save_blocked() != "", "Pas de sauvegarde dans les grains")
+	await _go(g._point_at(0.0))
+	await _physics(150)
+	_check(g.stick < 0.05 and ch.player.speed_mult > 0.97, "De retour sur les traces, l'Âme repart normalement")
+	g.collant_s = collant
+	# Trop longtemps hors des traces : le gel prend l'Âme sur place.
+	await _go(Vector3(45, 0.1, -9))
+	await _until(func(): return ch.busy)
+	_check(ch.last_hurt == "gel", "Le gel sur place : c'est la mort")
+	await _wait_idle()
+	_check(ch.zone_id == "greve" and ch.player.global_position.distance_to(g._point_at(0.0)) < 3.0, "Retour au début de la grève")
+	_check(ch.flames == ch.flames_hud.max_flames and g.stick == 0.0, "Flammes rallumées, grains oubliés")
+	# Suivre le rongeur : il avance devant l'Âme et laisse des traces.
+	await _until(func(): return g.rongeur_mode == "guide")
+	var guard := 0
+	while g.rongeur_s < 30.0 and guard < 3000:
+		guard += 1
+		ch.player.global_position = g._point_at(maxf(0.0, g.rongeur_s - 2.0)) + Vector3(0, 0.1, 0)
+		await get_tree().physics_frame
+	_check(g.revealed_hi >= 29.0 and g.print_count() > 50, "Le rongeur avance et laisse des traces fraîches")
+	_check(g.on_tracks(g._point_at(20.0)) and not g.on_tracks(g._point_at(45.0)), "Les traces s'arrêtent où le rongeur n'est pas encore allé")
+	_check(g.on_tracks(g.old_path[8]) and g.old_path.back().distance_to(g.path.back()) > 8.0, "Les anciennes traces givrées mènent à une impasse")
+	# Le vent efface les traces si l'on attend trop.
+	var prints: int = g.print_count()
+	var gusts0: int = g.gusts
+	g.wind_t = g.vent_s - 0.05
+	await _wait(0.3)
+	_check(g.gusts == gusts0 + 1 and g.print_count() < prints and "greve.rafale" in ch.sfx.played, "Coup de vent : les traces s'effacent")
+	_check(g.on_tracks(ch.player.global_position), "… sauf sous l'Âme")
+	await _until(func(): return g.rongeur_mode == "guide")
+	_check(r.position.distance_to(ch.player.global_position) < 3.5, "Le rongeur revient remontrer le chemin")
+	# Une boule de neige.
+	var b0: BouleNeige = g.boules[0]
+	b0.set_process(true)
+	await _until(func(): return b0.active() and b0.radius > 0.5)
+	var f0: int = ch.flames
+	await _go(b0.global_position)
+	await _wait(0.1)
+	_check(ch.flames < f0, "Une boule de neige dévale les dunes et touche l'Âme")
+	b0.set_process(false)
+	b0.reset()
+	ch.gain_flame(5)
+	await _wait(1.5)
+	# La petite flamme bleue, loin du chemin.
+	_check(g.lueur != null and not g.lueur.taken, "Une petite flamme bleue au milieu des grains")
+	await _go(g.lueur.global_position)
+	await _wait(0.2)
+	_check(GameState.flags.get("lueur_greve", false), "On peut aller la chercher")
+	_check(ch.get_tree().get_nodes_in_group("interactable").filter(func(n): return n.prompt == "Se cacher").size() >= 4, "Des cachettes sur la grève et à la porte de glace")
+	# Jusqu'au phare.
+	guard = 0
+	while g.rongeur_s < g.length - 0.05 and guard < 5000:
+		guard += 1
+		ch.player.global_position = g._point_at(maxf(0.0, g.rongeur_s - 2.0)) + Vector3(0, 0.1, 0)
+		await get_tree().physics_frame
+	_check(g.rongeur_s >= g.length - 0.05, "Le rongeur s'arrête au pied du phare")
+	await _go(g.path.back() + Vector3(0.5, 0.1, -0.5))
+	await _wait(0.3)
+	_check(ch.zone_id == "phare" and g.guide_dir == 1, "Le phare : le rongeur attend au pied")
+
+	print("[test] Le phare (1.4.1)…")
+	var ph: Phare = g.phare
+	_check(not ph.inside(ch.player.global_position) and ph.current_floor == -1, "Dehors, au pied du phare")
+	await _go(ph.at(ph.door_angle, ph.r_in - 1.0, 0, 0.05))
+	_check(ph.current_floor == 0 and not ph.floor_roots[1].visible and not ph.floor_roots[2].visible, "L'entrée : les salles du haut sont cachées")
+	_check(g.guide_dir == -1, "Au retour, le rongeur repartira devant l'Âme")
+	var up: Interactable = ph.stairs.filter(func(s): return s[1] == 0 and s[2])[0][0]
+	_check(up.can_interact(), "L'escalier en colimaçon se monte")
+	ph.climb(0, true)
+	await _wait_idle()
+	_check(ph.current_floor == 1 and ch.player.global_position.y > 4.5, "La salle de vie, à l'étage")
+	ph._on_journal(null)
+	await _until(func(): return ch.view.is_open)
+	ch.view.close()
+	await _wait_idle()
+	_check("journal" in GameState.read and "journal" in GameState.heard_tav, "Le journal : les glyphes et la traduction de Tav dans le carnet")
+	_check("Mer calme. Rien à signaler." in ch.carnet.plain_text(), "« Mer calme. Rien à signaler. »")
+	ph.climb(1, true)
+	await _wait_idle()
+	_check(ph.current_floor == 2 and ch.player.global_position.y > 9.5, "Le sommet")
+	_check(ph.echo_statue != null and ch.echos.has("gardien_phare"), "Le gardien du phare, figé, avec son écho")
+	ph.echo_statue._on_activated(null)
+	await _wait_idle()
+	_check(GameState.flags.get("echo_gardien_phare", false) and GameState.heard.any(func(h): return "voile" in str(h.get("texte", ""))), "Son écho s'écrit dans « Entendu »")
+	_check(not ch.carnet.real_known("journal"), "… sans changer la traduction de Tav")
+	ch.flames = 2
+	ch.flames_hud.set_flames(2)
+	ph.offer_flame()
+	await _wait_idle()
+	_check(ph.lamp_on and GameState.flags.get("phare_allume", false), "La lampe rallumée par la flamme de l'Âme")
+	_check(ch.flames == ch.flames_hud.max_flames, "… qui retrouve toutes ses flammes")
+	_check(GameState.flags.get("tav_phare_lampe", false) and GameState.zone == "phare", "« Ne la gaspille pas… » ; point de sauvegarde")
+	_check(ch.respawn_at.distance_to(ph.top_spot()) < 0.01, "On reviendra en haut du phare")
+
+	print("[test] La cloche de brume et le crabe…")
+	_check(g.crab != null and g.crab.is_home(), "Le crabe est au récif du Nœud")
+	ph.bell_started.emit()
+	await _wait(0.2)
+	_check(g.bell_active and g.strokes == 1 and g.crab.state == "vient", "Premier coup : le crabe rugit au loin et se met en route")
+	_check("crabe.rugit_loin" in ch.sfx.played and "phare.cloche_brume" in ch.sfx.played, "Rugissement lointain, cloche de brume")
+	_check(g.save_blocked() != "", "Pas de sauvegarde pendant que le crabe rôde")
+	await _until(func(): return g.crab.state != "vient")
+	_check(g.strokes == 5, "Au 5e coup, il est devant le phare")
+	# L'Âme est restée dans le phare : il ne sent rien, il frappe le phare.
+	await _until(func(): return g.crab.state == "retour")
+	_check(not g.bell_active and "crabe.frappe_phare" in ch.sfx.played, "Il ne sent rien : il frappe le phare, la cloche se tait")
+	await _until(func(): return g.crab.is_home())
+	_check(g.crab.is_home(), "Il rentre au Nœud")
+	# Deuxième fois : l'Âme est dehors, tout près : il sent sa flamme et suit son chemin.
+	ph.bell_started.emit()
+	ph.climb(2, false)
+	await _wait_idle()
+	ph.climb(1, false)
+	await _wait_idle()
+	await _go(g._point_at(g.length - 20.0))
+	await _until(func(): return g.crab.state in ["suit", "charge"])
+	_check(g.crab.state in ["suit", "charge"], "Il sent la flamme de l'Âme : il hurle et prend son chemin")
+	_check(GameState.flags.get("tav_devant_crabe", false), "« Méfie-toi de lui, petite âme… »")
+	# L'Âme se cache : il ne sent plus rien.
+	var c: Dictionary = g.cachettes[3]
+	ch.player.global_position = c["pos"] + Vector3(1.0, 0.0, 0.0)
+	g.hide_in(c)
+	await _until(func(): return not g._hide_busy)
+	_check(not g.hidden.is_empty() and g._hide_black.visible and not ch.player.visible, "Dans la cachette : l'écran est noir, on ne voit que la flamme")
+	_check(not ch.player.can_move and g.save_blocked() != "", "L'Âme ne bouge plus")
+	await _until(func(): return g.crab.state == "retour")
+	_check(g.crab.state == "retour", "Il ne sent plus la flamme : il repart vers le récif")
+	await _until(func(): return g.crab.flat_distance(ch.player.global_position) > g.flair_m + 2.0)
+	g.leave_hiding()
+	await _until(func(): return not g._hide_busy)
+	_check(g.hidden.is_empty() and ch.player.can_move and ch.player.visible, "L'Âme sort de la cachette")
+	await _wait(0.2)
+	_check(g.crab.state == "retour", "Attente suffisante : il continue sa route")
+	await _until(func(): return g.crab.is_home())
+	# Troisième fois : l'Âme traîne ; le crabe repère sa flamme et fonce.
+	await _go(ph.top_spot())
+	ph.bell_started.emit()
+	ph.climb(2, false)
+	await _wait_idle()
+	ph.climb(1, false)
+	await _wait_idle()
+	await _go(ph.at(ph.door_angle, ph.r_out + 1.5, 0, 0.05))
+	await _until(func(): return ch.busy)
+	_check(g.kills == 1, "Il voit l'Âme : il court, un seul coup suffit")
+	await _wait_idle()
+	_check(ph.floor_of(ch.player.global_position) == 2, "Retour en haut du phare")
+	_check(g.crab.is_home() and not g.bell_active, "Cloche silencieuse, le crabe repart du Nœud")
+	_check(g.save_blocked() == "", "On peut de nouveau sauvegarder")
+	for b in g.boules:
+		b.set_process(true)
+	# On redescend, et on quitte la grève par la porte de glace.
+	ph.climb(2, false)
+	await _wait_idle()
+	ph.climb(1, false)
+	await _wait_idle()
+	await _go(Vector3(26.4, 0.1, -3.4))
+	await _wait(0.3)
+	_check(ch.zone_id == "porte" and ch.player.speed_mult == 1.0 and ch.respawn_at == Vector3.INF, "De retour à la porte de glace")
+	_check(not r.has_meta("en_balade"), "Le rongeur suit de nouveau l'Âme")
+
+
+func _physics(n: int) -> void:
+	for k in n:
+		await get_tree().physics_frame
 
 
 func _go(pos: Vector3) -> void:

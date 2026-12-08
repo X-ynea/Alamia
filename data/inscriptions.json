@@ -220,6 +220,16 @@
         "aR",
         "mau"
       ]
+    },
+    "journal": {
+      "nom": "Journal du phare",
+      "glyphes": "ukaro aR. oranÉ",
+      "vraie": "Une voile au sud. Inconnue.",
+      "tav": "Mer calme. Rien à signaler.",
+      "carnet": true,
+      "vraie_debloquee_par": "",
+      "usure": 0.2,
+      "_provisoire": "Glyphes PROVISOIRES (mot à mot : là-bas, mer. étranger) : la phrase « Une voile au sud. Inconnue. » n'est pas encore traduite en langue d'Alamia (page To do, section 1.4)."
     }
   },
   "cloches": {
