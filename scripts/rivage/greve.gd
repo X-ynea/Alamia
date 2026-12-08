@@ -670,11 +670,11 @@ func _build_hide_overlay() -> void:
 	_hide_hint.add_theme_color_override("font_color", Color(0.55, 0.62, 0.75, 0.7))
 	_hide_hint.anchor_left = 0.5
 	_hide_hint.anchor_right = 0.5
-	_hide_hint.anchor_top = 1.0
-	_hide_hint.anchor_bottom = 1.0
+	_hide_hint.anchor_top = 0.0
+	_hide_hint.anchor_bottom = 0.0
 	_hide_hint.offset_left = -80
 	_hide_hint.offset_right = 80
-	_hide_hint.offset_top = -70
+	_hide_hint.offset_top = 90
 	_hide_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hide_black.add_child(_hide_hint)
 
