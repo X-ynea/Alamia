@@ -501,8 +501,51 @@ func _build_crab_shadow() -> void:
 	crab_shadow.name = "OmbreCrabe"
 	crab_shadow.visible = false
 	add_child(crab_shadow)
-	var dark := Decor.flat(Color(0.0, 0.01, 0.03, 0.72), 1.0)
+	# L'ombre : le modèle du crabe vu du dessus, aplati et obscurci (bleu
+	# presque noir, opaque : la glace et l'eau par-dessus l'adoucissent).
+	var dark := Decor.flat(Color(0.008, 0.02, 0.045), 1.0)
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var glint := Decor.glow(Color(0.25, 0.45, 0.85, 0.0), 1.2)
+	glint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var shape := _flat_crab(dark, 0.0)
+	if shape == null:
+		_code_crab_shadow(dark)
+		var g := Decor.mesh(crab_shadow, Decor.sphere_mesh(1.0, 14, 5), Vector3(0, 0.05, 0), glint,
+				Vector3.ZERO, Vector3(2.4, 0.1, 1.6), false)
+		g.set_meta("mat", glint)
+	else:
+		# Le reflet bleu de la carapace, un instant, sous la glace : la même
+		# silhouette, un peu plus petite, juste au-dessus.
+		var g2 := _flat_crab(glint, 0.04, 0.85)
+		g2.set_meta("mat", glint)
+	crab_shadow.get_child(crab_shadow.get_child_count() - 1).name = "Reflet"
+
+
+## Le crabe de glace (modèle de l'autrice), aplati : environ 10 m de large.
+func _flat_crab(mat: Material, y: float, k := 1.0) -> Node3D:
+	var n := Models.spawn(crab_shadow, "personnages/crabe_glace.glb", Vector3(0, y, 0), 0.0)
+	if n == null:
+		return null
+	var box := AABB()
+	var first := true
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		m.material_override = mat
+		m.material_overlay = null
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.visibility_range_end = 0.0
+		var b: AABB = (n.global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var width := maxf(box.size.x, box.size.z)
+	var sc := 10.0 * k / maxf(width, 0.01)
+	n.scale = Vector3(sc, 0.02, sc)
+	n.position -= Vector3((box.position.x + box.size.x * 0.5) * sc, 0, (box.position.z + box.size.z * 0.5) * sc)
+	return n
+
+
+## Ombre de secours, en formes simples, si le modèle manque.
+func _code_crab_shadow(dark: Material) -> void:
 	Decor.mesh(crab_shadow, Decor.sphere_mesh(1.0, 16, 6), Vector3.ZERO, dark, Vector3.ZERO, Vector3(3.6, 0.2, 2.6), false)
 	for side in [-1.0, 1.0]:
 		for k in 4:
@@ -511,15 +554,6 @@ func _build_crab_shadow() -> void:
 					Vector3(side * (2.6 + 1.2 * cos(ang)), 0, 1.6 * sin(ang)), dark,
 					Vector3(0, side * (PI / 2.0 - ang * 0.6), 0), Vector3.ONE, false)
 			leg.position += Vector3(side * 1.2, 0, 0)
-		var claw := Decor.mesh(crab_shadow, Decor.sphere_mesh(1.0, 10, 4), Vector3(side * 2.2, 0, -3.4), dark,
-				Vector3.ZERO, Vector3(1.0, 0.15, 1.6), false)
-		claw.rotation.y = side * 0.4
-	# Le reflet bleu de la carapace, un instant, sous la glace.
-	var glint := Decor.glow(Color(0.25, 0.45, 0.85, 0.0), 1.2)
-	glint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var g := Decor.mesh(crab_shadow, Decor.sphere_mesh(1.0, 14, 5), Vector3(0, 0.05, 0), glint,
-			Vector3.ZERO, Vector3(2.4, 0.1, 1.6), false)
-	g.name = "Reflet"
 
 
 func _crab_point(path: Array, t: float) -> Vector3:
@@ -565,8 +599,7 @@ func _crab_passes() -> void:
 		rumble.pitch_scale = 0.55
 	await _move_shadow(before, float(c.get("approche_s", 6.0)))
 	# Un instant sous Aël : le reflet bleu de la carapace.
-	var glint: MeshInstance3D = crab_shadow.get_node("Reflet")
-	var gm := glint.material_override as StandardMaterial3D
+	var gm := crab_shadow.get_node("Reflet").get_meta("mat") as StandardMaterial3D
 	var tw := create_tween()
 	tw.tween_property(gm, "albedo_color:a", 0.45, 0.6)
 	tw.tween_property(gm, "albedo_color:a", 0.0, 1.2)
@@ -621,7 +654,9 @@ func _on_barque(_node) -> void:
 	ch.sfx.play("jetee.piece")
 	if not ("piece_alkka" in GameState.items):
 		GameState.items.append("piece_alkka")
-	ch.ui.toast("Trouvé : une pièce d'Alkka, frappée d'un symbole inconnu.")
+	ch.carnet.items = GameState.items
+	ch.carnet.refresh()
+	ch.notify_learned("Dans le carnet (Objets) : la pièce d'Alkka, frappée d'un symbole inconnu")
 	ch.busy = false
 	await ch.read_inscription("barque")
 	ch.busy = true

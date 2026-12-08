@@ -10,11 +10,13 @@ var read: Array = []             # inscriptions notées, dans l'ordre
 var heard_tav: Array = []        # inscriptions dont Tav a donné sa version
 var heard: Array = []            # paroles entendues à l'oral : {"texte", "qui"}
 var flags: Dictionary = {}       # événements du jeu (ex. « flash_ilo »)
+var items: Array = []            # objets trouvés, dans l'ordre (data/textes.json → « objets »)
 
 var _words_text: RichTextLabel
 var tabs: TabContainer
 var map: CarnetMap
 var _ins_text: RichTextLabel
+var _items_text: RichTextLabel
 
 
 func _ready() -> void:
@@ -61,7 +63,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", INK)
 	vbox.add_child(title)
 
-	# Deux onglets : les mots et inscriptions, puis la carte.
+	# Trois onglets : les mots et inscriptions, la carte, les objets.
 	tabs = TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", 22)
@@ -76,6 +78,13 @@ func _ready() -> void:
 	tabs.add_child(map)
 	_words_text = _column(cols, "Mots", 1.0)
 	_ins_text = _column(cols, "Inscriptions", 1.0)
+	# Troisième onglet (après la carte) : les objets trouvés.
+	var objs := HBoxContainer.new()
+	objs.name = "Objets"
+	objs.add_theme_constant_override("separation", 110)     # la reliure passe entre les deux pages
+	tabs.add_child(objs)
+	_items_text = _column(objs, "Objets", 1.0)
+	_column(objs, "", 1.0)                                   # page de droite (vide pour l'instant)
 
 	var hint := Label.new()
 	hint.text = "C / Tab : fermer     ← → : changer d'onglet"
@@ -224,10 +233,25 @@ func refresh() -> void:
 		t += "\n"
 	_ins_text.text = t if t != "" else "[i][color=#7a7368]Aucune inscription notée.[/color][/i]"
 
+	var o := ""
+	var all: Dictionary = Textes.data().get("objets", {})
+	for id in items:
+		var d: Dictionary = all.get(id, {})
+		var img := str(d.get("image", ""))
+		if img != "" and ResourceLoader.exists(img):
+			o += "[img=96]%s[/img]\n" % img
+		else:
+			# Dessin provisoire : un disque de la couleur de l'objet.
+			var c: Array = d.get("couleur", [0.6, 0.55, 0.45])
+			o += "[font_size=64][color=#%s]●[/color][/font_size]\n" % Color(c[0], c[1], c[2]).to_html(false)
+		o += "[color=#7a3a26]%s[/color]\n" % d.get("nom", id)
+		o += "%s\n\n" % d.get("description", "")
+	_items_text.text = o if o != "" else "[i][color=#7a7368]Aucun objet pour l'instant.[/color][/i]"
+
 
 ## Texte brut du carnet (pour les tests).
 func plain_text() -> String:
-	return _words_text.get_parsed_text() + "\n" + _ins_text.get_parsed_text()
+	return _words_text.get_parsed_text() + "\n" + _ins_text.get_parsed_text() + "\n" + _items_text.get_parsed_text()
 
 
 func _unhandled_input(event: InputEvent) -> void:

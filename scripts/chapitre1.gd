@@ -100,6 +100,7 @@ func _ready() -> void:
 	carnet.heard_tav = GameState.heard_tav
 	carnet.heard = GameState.heard
 	carnet.flags = GameState.flags
+	carnet.items = GameState.items
 	carnet.map.zones = zones
 	carnet.map.visited = GameState.visited
 	var hud_layer := CanvasLayer.new()

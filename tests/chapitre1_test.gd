@@ -671,6 +671,8 @@ func _run() -> void:
 	ch.view.close()
 	await _wait_idle()
 	_check("piece_alkka" in GameState.items, "La pièce d'Alkka est trouvée")
+	_check(ch.carnet.tabs.get_tab_count() == 3 and ch.carnet.tabs.get_tab_title(2) == "Objets", "Le carnet a un onglet « Objets »")
+	_check("Pièce d'Alkka" in ch.carnet.plain_text(), "La pièce d'Alkka est dans l'onglet « Objets »")
 	GameState.flags.erase("flash_ilo")
 
 	print("[test] Flash d'Ilo (1.3.2)…")

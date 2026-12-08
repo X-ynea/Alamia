@@ -201,5 +201,18 @@
       "villageois": "Une voix du village"
     },
     "carnet_ordre": "Noté dans le carnet : l'ordre des cloches du soir (soleil, mer, Vertu)"
+  },
+  "objets": {
+    "_aide": "Les objets trouvés, dans l'onglet « Objets » du carnet (dans l'ordre où on les trouve). « image » : une image (facultative) dans assets/images/objets/ ; sans image, un petit dessin provisoire. Servira aussi pour les autres clés (morceaux de la sculpture d'Ysa, nom d'Aleph) et les objets des zones suivantes.",
+    "piece_alkka": {
+      "nom": "Pièce d'Alkka",
+      "description": "Une pièce de métal, frappée d'un symbole inconnu. Trouvée dans la barque d'Ilo, au bout de la jetée.",
+      "image": "res://assets/images/objets/piece_alkka.png",
+      "couleur": [
+        0.82,
+        0.66,
+        0.3
+      ]
+    }
   }
 }
