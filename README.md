@@ -3,18 +3,6 @@
 Jeu d'exploration et d'énigmes en 3D isométrique, sur ordinateur, réalisé avec [Godot 4](https://godotengine.org).
 L'univers, l'histoire et les personnages sont décrits dans la bible du monde (document partagé à part).
 
-## Prototype actuel : le Rivage gelé
-
-Une petite tranche jouable pour valider le style et les mécaniques :
-
-- Aël se réveille sur le Rivage gelé ; la voix de Tav guide ses pas.
-- Toucher la statue d'Ilo déclenche un **flash** dans l'Alamia d'avant la Léthargie.
-- Le flash montre l'ordre des cloches du soir : il ouvre le mur de glace au nord.
-- Après le flash, la barque d'Ilo cache la **pièce d'Alkka** (1re clé de la fin cachée).
-- Le **premier Nœud** se brise, et Aël en absorbe la puissance.
-
-Le décor est fait de formes simples générées par le code, en attendant de vrais modèles.
-
 ## Lancer le jeu
 
 1. Installer **Godot 4.4 ou plus récent** (version standard, pas .NET) : <https://godotengine.org/download>
@@ -24,11 +12,11 @@ Le décor est fait de formes simples générées par le code, en attendant de vr
 
 ## Contrôles
 
-| Action | Clavier | Manette |
+| Action | Clavier |
 | --- | --- | --- |
-| Se déplacer | ZQSD (AZERTY), WASD (QWERTY) ou flèches | Stick gauche |
-| Interagir / passer une réplique | E, Espace ou Entrée | A |
-| Quitter | Échap | |
+| Se déplacer | ZQSD (AZERTY), WASD (QWERTY) ou flèches |
+| Interagir / passer une réplique | E, Espace ou Entrée |
+| Quitter | Échap |
 
 ## Organisation
 
@@ -36,6 +24,6 @@ Le décor est fait de formes simples générées par le code, en attendant de vr
 | --- | --- |
 | `scenes/main.tscn` | Scène de départ |
 | `scripts/main.gd` | Construit le Rivage (présent et passé) et déroule la scène |
-| `scripts/player.gd` | Aël : déplacement, interaction, puissance absorbée |
+| `scripts/player.gd` | Déplacement, interaction, puissance absorbée |
 | `scripts/ui.gd` | Répliques, indications, titres, fondus |
 | `scripts/interactable.gd` | Point d'interaction (statue, cloche, barque…) |
