@@ -1,6 +1,6 @@
 class_name Interactable
 extends Node3D
-## Point d'interaction : quand Aël est proche, le texte `prompt` s'affiche
+## Point d'interaction : quand le joueur est proche, le texte `prompt` s'affiche
 ## et la touche d'interaction déclenche le signal `activated`.
 
 signal activated(node)
