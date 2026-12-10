@@ -13,7 +13,7 @@ L'univers, l'histoire et les personnages sont décrits dans la bible du monde (d
 ## Contrôles
 
 | Action | Clavier |
-| --- | --- | --- |
+| --- | --- |
 | Se déplacer | ZQSD (AZERTY), WASD (QWERTY) ou flèches |
 | Interagir / passer une réplique | E, Espace ou Entrée |
 | Quitter | Échap |
