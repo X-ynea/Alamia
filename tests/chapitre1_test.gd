@@ -52,6 +52,17 @@ func _run() -> void:
 	title._music.stream = null
 	title.queue_free()
 
+	print("[test] Langue d'Alamia : conjugaison…")
+	_check(Inscriptions.word_key("RÉaa") == "RÉa" and Inscriptions.word_key("mu’mué") == "mu" and Inscriptions.word_key("uk’zaméL") == "zaméL"
+			and Inscriptions.word_key("Lootaon") == "Loota" and Inscriptions.word_key("saNlés") == "saNl" and Inscriptions.word_key("idora") == "idora",
+			"Un mot conjugué (suffixe, mu’ / uk’) retrouve son mot de base")
+	_check(Inscriptions.gloss("oavO ilo. mu’mué réa oranÉ", ["mu", "oranÉ"]) == "·  ·  parler (passé)  ·  étranger", "Traduction mot à mot avec le temps")
+	var unknown_words := []
+	for id in ["stele", "registre", "socle", "barque", "journal"]:
+		for token in str(Inscriptions.entry(id).get("glyphes", "")).split(" ", false):
+			if not Inscriptions.words().has(Inscriptions.word_key(token)):
+				unknown_words.append(token)
+	_check(unknown_words.is_empty(), "Tous les mots des inscriptions sont dans le lexique " + str(unknown_words))
 	print("[test] Modèles 3D importés…")
 	var rat := load("res://assets/models/rivage/rat.glb") as PackedScene
 	_check(rat != null, "Le rat (rongeur) est importé")
@@ -311,7 +322,7 @@ func _run() -> void:
 			break
 		await get_tree().process_frame
 	_check(ch.view.is_open, "Vue rapprochée du registre")
-	_check(ch.view._extra.visible and ch.view._extra.text == "riéisaoa. éunialio", "Le registre a une ligne de plus (le Gardien)")
+	_check(ch.view._extra.visible and ch.view._extra.text == "RÉsaoa mu’éuNaLoé", "Le registre a une ligne de plus (le Gardien)")
 	_check(ch.golem.is_watching(), "Pendant la lecture, le Gardien se tourne vers sa maison")
 	ch.view.close()
 	await _wait_idle()

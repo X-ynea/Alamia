@@ -39,9 +39,37 @@ static func word_fr(word: String) -> String:
 	return str(words().get(word, {}).get("fr", ""))
 
 
-## Un mot tel qu'écrit dans une inscription, sans la ponctuation.
+## Marques de temps devant un verbe, et suffixes de conjugaison (les plus
+## longs d'abord). Ex. « mu’mué » → « mu » (parler, au passé).
+const TENSES := {"mu’": "passé", "mu'": "passé", "uk’": "futur", "uk'": "futur"}
+const SUFFIXES := ["és", "as", "on", "os", "i", "o", "é", "a"]
+
+
+## Le mot de base (celui du lexique) d'un mot tel qu'écrit dans une
+## inscription : sans la ponctuation, sans marque de temps, sans suffixe.
 static func word_key(token: String) -> String:
-	return token.rstrip(".,;:!?")
+	var t := token.rstrip(".,;:!?")
+	for m in TENSES:
+		if t.begins_with(m) and t.length() > m.length():
+			t = t.substr(m.length())
+			break
+	var lex := words()
+	if lex.has(t):
+		return t
+	for s in SUFFIXES:
+		if t.ends_with(s) and t.length() > s.length():
+			var base := t.left(t.length() - s.length())
+			if lex.has(base):
+				return base
+	return t
+
+
+## « passé », « futur » ou « » selon la marque devant le mot.
+static func word_tense(token: String) -> String:
+	for m in TENSES:
+		if token.begins_with(m):
+			return str(TENSES[m])
+	return ""
 
 
 ## Traduction mot à mot des mots connus (« · » pour les autres).
@@ -52,7 +80,8 @@ static func gloss(glyphs: String, known: Array) -> String:
 	for token in glyphs.split(" ", false):
 		var k := word_key(token)
 		if k in known and words().has(k):
-			parts.append(word_fr(k))
+			var tense := word_tense(token)
+			parts.append(word_fr(k) + (" (%s)" % tense if tense != "" else ""))
 			any = true
 		else:
 			parts.append("·")
