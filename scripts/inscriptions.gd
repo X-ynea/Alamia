@@ -43,12 +43,13 @@ static func word_fr(word: String) -> String:
 ## longs d'abord). Ex. « mu’mué » → « mu » (parler, au passé).
 const TENSES := {"mu’": "passé", "mu'": "passé", "uk’": "futur", "uk'": "futur"}
 const SUFFIXES := ["és", "as", "on", "os", "i", "o", "é", "a"]
+const PLURAL := "+"                 # marque du pluriel, après le mot (petit arc sous la ligne)
 
 
 ## Le mot de base (celui du lexique) d'un mot tel qu'écrit dans une
 ## inscription : sans la ponctuation, sans marque de temps, sans suffixe.
 static func word_key(token: String) -> String:
-	var t := token.rstrip(".,;:!?")
+	var t := token.rstrip(".,;:!?").trim_suffix(PLURAL)
 	for m in TENSES:
 		if t.begins_with(m) and t.length() > m.length():
 			t = t.substr(m.length())
@@ -80,8 +81,13 @@ static func gloss(glyphs: String, known: Array) -> String:
 	for token in glyphs.split(" ", false):
 		var k := word_key(token)
 		if k in known and words().has(k):
+			var marks := PackedStringArray()
 			var tense := word_tense(token)
-			parts.append(word_fr(k) + (" (%s)" % tense if tense != "" else ""))
+			if tense != "":
+				marks.append(tense)
+			if token.rstrip(".,;:!?").ends_with(PLURAL):
+				marks.append("pluriel")
+			parts.append(word_fr(k) + (" (%s)" % ", ".join(marks) if not marks.is_empty() else ""))
 			any = true
 		else:
 			parts.append("·")

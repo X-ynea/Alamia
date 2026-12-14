@@ -57,6 +57,7 @@ func _run() -> void:
 			and Inscriptions.word_key("Lootaon") == "Loota" and Inscriptions.word_key("saNlés") == "saNl" and Inscriptions.word_key("idora") == "idora",
 			"Un mot conjugué (suffixe, mu’ / uk’) retrouve son mot de base")
 	_check(Inscriptions.gloss("oavO ilo. mu’mué réa oranÉ", ["mu", "oranÉ"]) == "·  ·  parler (passé)  ·  étranger", "Traduction mot à mot avec le temps")
+	_check(Inscriptions.word_key("oavO+.") == "oavO" and Inscriptions.gloss("oavO+", ["oavO"]) == "pêcheur (pluriel)", "Marque du pluriel (+) reconnue")
 	var unknown_words := []
 	for id in ["stele", "registre", "socle", "barque", "journal"]:
 		for token in str(Inscriptions.entry(id).get("glyphes", "")).split(" ", false):
