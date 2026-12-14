@@ -323,6 +323,8 @@ func _run() -> void:
 		await get_tree().process_frame
 	_check(ch.view.is_open, "Vue rapprochée du registre")
 	_check(ch.view._extra.visible and ch.view._extra.text == "RÉsaoa mu’éuNaLoé", "Le registre a une ligne de plus (le Gardien)")
+	var gfont: Font = ch.view._glyphs.get_theme_font("font")
+	_check(gfont.get_string_size(ch.view._glyphs.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ch.view.glyph_size).x <= float(ch.view.VP_SIZE.x), "La ligne du registre tient en entier sur la plaque")
 	_check(ch.golem.is_watching(), "Pendant la lecture, le Gardien se tourne vers sa maison")
 	ch.view.close()
 	await _wait_idle()

@@ -106,6 +106,22 @@ func _place(c: Control, top: float, bottom: float) -> void:
 	c.anchor_bottom = bottom
 
 
+## Taille des glyphes : 170 au plus, réduite pour qu'une longue ligne tienne
+## en entier sur la plaque (avec une petite marge).
+func _fit_glyphs(glyphs: String) -> void:
+	var font: Font = _glyphs.get_theme_font("font")
+	var size := 170
+	if font:
+		var room := float(VP_SIZE.x) * 0.92
+		while size > 60 and font.get_string_size(glyphs, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+			size -= 6
+	_glyphs.add_theme_font_size_override("font_size", size)
+	glyph_size = size
+
+
+var glyph_size := 170               # taille utilisée pour la dernière inscription
+
+
 ## Affiche l'inscription et attend qu'on la ferme (touche d'interaction,
 ## ou automatiquement après `auto_close` secondes si > 0).
 func show_text(title: String, glyphs: String, gloss: String, translation: String,
@@ -114,6 +130,7 @@ func show_text(title: String, glyphs: String, gloss: String, translation: String
 	_extra.text = extra
 	_extra.visible = extra != ""
 	_glyphs.text = glyphs
+	_fit_glyphs(glyphs)
 	_gloss.text = gloss
 	_translation.text = translation
 	_hint.visible = auto_close <= 0.0
