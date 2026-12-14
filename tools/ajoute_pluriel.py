@@ -14,7 +14,7 @@ f = TTFont(src)
 W = 76            # épaisseur du trait, comme le l
 R = 100           # rayon de l'arc (ligne médiane)
 LEG = 95          # partie droite qui monte à gauche
-CX, CY = 150, -50 # centre de l'arc
+CX, CY = 128, 33  # centre de l'arc : le bas tombe au niveau du bas du l, collé à la lettre d'avant
 END = -55         # l'arc s'arrête en haut à droite, sans redescendre
 
 
