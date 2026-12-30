@@ -44,7 +44,14 @@ SOL_APRES = {"banquise": MER, "baie": MER, "greve": SABLE, "phare": SABLE,
              "epaves": SABLE, "village": BOUE, "port": BOUE, "porte": BOUE,
              "recif": ROCHE, "sentier": HERBE, "filets": HERBE, "jetee": ROCHE}
 # Points de voyage (entrées et foyers). La banquise disparaît après le dégel.
-FOYERS = {"gardien": [-36.5, 20.0], "phare": R["greve"]["phare"]["tour"]}
+FOYERS = {"gardien": [-34.0, 23.2], "phare": R["greve"]["phare"]["tour"]}
+
+
+# Propositions du 30 déc. (pas encore dans le jeu) :
+BARQUE_ILO = [55.4, 24.4]                       # la barque d'Ilo, avant la brèche
+POUTRE = [[28.6, 3.8], [33.4, 3.8]]             # la poutre, au bord sud de la rivière
+CRABE = [[53.0, -42.5], [50.0, -40.2], [40.0, -40.2], [30.0, -39.6], [26.5, -39.0],
+         [21.0, -39.7], [15.6, -43.0], [10.2, -46.5]]   # tracé corrigé par l'autrice
 
 
 class Vue:
@@ -173,8 +180,8 @@ def monde(d, v, apres):
         d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=DANGER, width=3)
         d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=(200, 225, 245), outline=DANGER, width=3)
     # --- Maison du Gardien : fresque, foyer ---
-    fx, fy = v.p(-37.6, 20)
-    d.rectangle([fx - 3, fy - 3 * v.s, fx + 3, fy + 3 * v.s], fill=(170, 120, 60) if apres else (200, 220, 240), outline=(70, 50, 30))
+    fa, fb = v.p(-36.9, 16.2), v.p(-31.4, 16.2)
+    d.rectangle([fa[0], fa[1] - 3, fb[0], fb[1] + 3], fill=(170, 120, 60) if apres else (200, 220, 240), outline=(70, 50, 30))
     # --- Port ---
     p = R["port"]
     x, y = v.p(*p["beffroi"])
@@ -184,18 +191,30 @@ def monde(d, v, apres):
     for b in p["barques_prises"]:
         barque(d, v, b[:2], b[2], poussee=False, col=BOIS if apres else (180, 170, 160))
     # --- Jetée ---
-    statue(d, v, j["ilo"], apres, rot=90)
-    barque(d, v, j["barque_ilo"][:2], j["barque_ilo"][2], poussee=False)
-    if not apres:
-        x, y = v.p(*j["planche"]["repos"][:2])
-        d.line([(x - 12, y), (x + 12, y)], fill=BOIS, width=5)
+    if apres:  # le bout de la jetée, détaché, part vers le large avec Ilo
+        rect_sol(d, v, [j["breche"][1], 17.4, 66, 22.6], MER)
+        cx, cz, a = 66.5, 27.0, math.radians(22)
+        pts = []
+        for ox, oz in [(-3.3, -2.6), (3.3, -2.6), (3.3, 2.6), (-3.3, 2.6)]:
+            pts.append(v.p(cx + ox * math.cos(a) - oz * math.sin(a), cz + ox * math.sin(a) + oz * math.cos(a)))
+        d.polygon(pts, fill=(130, 130, 136), outline=(40, 50, 70))
+        statue(d, v, [cx + 1.5, cz + 0.5], True, rot=112)
+    else:
+        statue(d, v, j["ilo"], apres, rot=90)
+    barque(d, v, BARQUE_ILO, 80, poussee=False)
+    x, y = v.p(*j["planche"]["repos"][:2])
+    d.line([(x - 12, y), (x + 12, y)], fill=BOIS, width=5)
     # --- Porte de glace ---
     po = R["porte"]
-    if apres:  # une poutre poussée en travers de la rivière
+    a, b = v.p(*POUTRE[0]), v.p(*POUTRE[1])
+    d.rectangle([a[0], a[1] - 0.6 * v.s, b[0], b[1] + 0.6 * v.s], fill=BOIS,
+                outline=(60, 35, 15) if apres else (150, 200, 240), width=1 if apres else 4)
+    if apres:  # elle se pousse en travers de la rivière
         x, y = v.p(*po["plaque"])
-        d.rectangle([x - 0.6 * v.s, y - 4.4 * v.s, x + 0.6 * v.s, y + 0.2 * v.s], fill=BOIS, outline=(60, 35, 15))
-        bx, by = v.p(po["plaque"][0] + 3.0, po["plaque"][1] + 3.2)
-        d.line([(bx, by), (x + 4, y - 4)], fill=(255, 255, 255), width=2)
+        for k in range(0, 9, 2):  # contour pointillé de la poutre posée
+            d.line([(x - 0.6 * v.s, y - k / 2 * v.s), (x - 0.6 * v.s, y - (k + 1) / 2 * v.s)], fill=(255, 255, 255), width=2)
+            d.line([(x + 0.6 * v.s, y - k / 2 * v.s), (x + 0.6 * v.s, y - (k + 1) / 2 * v.s)], fill=(255, 255, 255), width=2)
+        d.line([((a[0] + b[0]) / 2, a[1]), (x + 0.8 * v.s, y - 1.0 * v.s)], fill=(255, 255, 255), width=2)
     else:
         x, y = v.p(*po["plaque"])
         d.rectangle([x - 1.8 * v.s, y - 4.4 * v.s, x + 1.8 * v.s, y], fill=(235, 245, 255), outline=(90, 130, 170), width=2)
@@ -214,8 +233,8 @@ def monde(d, v, apres):
             chemin(d, v, [b["de"], b["a"]], DANGER, 2)
             x, y = v.p(*b["de"])
             d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=(250, 250, 250), outline=DANGER, width=2)
-        chemin(d, v, gr["crabe"]["chemin"], DANGER, 4)
-        x, y = v.p(*gr["crabe"]["chemin"][0])
+        chemin(d, v, CRABE, DANGER, 4)
+        x, y = v.p(*CRABE[-1])
         d.text((x - 6, y - 26), "crabe", fill=DANGER, font=F_L)
     for st in gr["statues"]:
         statue(d, v, st["pos"], apres, rot=st.get("rot", 0))
@@ -240,7 +259,6 @@ def monde(d, v, apres):
         for pk in [(4, -24), (-4, -36), (10, -38), (-10, -22), (2, -40)]:
             x, y = v.p(*pk)
             d.polygon([(x, y - 9), (x + 6, y + 5), (x - 6, y + 5)], fill=(200, 230, 255), outline=(80, 120, 170))
-        d.line([v.p(28, -40), v.p(28, -56)], fill=(110, 100, 90), width=7)  # barrière naturelle
         nx, ny = v.p(1, -52)
         d.ellipse([nx - 10, ny - 10, nx + 10, ny + 10], fill=(90, 170, 255), outline=(20, 60, 120), width=3)
     else:
@@ -262,38 +280,43 @@ def monde(d, v, apres):
         losange(d, v.p(*Z["banquise"]["depart"]), barre=True, col=(170, 170, 170))
     # Étiquettes.
     noms = [([-22, 25.5], "golem" if not apres else "golem (tout le village)"),
-            ([-37.6, 17.4], "fresque"), ([-36.5, 22.4], "foyer"),
+            ([-34.0, 17.2], "fresque"), ([-34.0, 22.0], "foyer"),
             ([p["beffroi"][0], p["beffroi"][1] - 2.2], "cloches"),
-            ([j["ilo"][0], j["ilo"][1] - 2.0], "Ilo"),
+            ([68, 23.4] if apres else [j["ilo"][0], j["ilo"][1] - 2.0], "Ilo, à la dérive" if apres else "Ilo"),
             ([sum(j["breche"]) / 2, 24.6], "brèche"),
-            ([po["plaque"][0], po["plaque"][1] - 5.6], "poutre à pousser" if apres else "plaque de glace"),
+            ([po["plaque"][0], po["plaque"][1] - 5.6], "pont de la poutre" if apres else "plaque de glace"),
+            ([(POUTRE[0][0] + POUTRE[1][0]) / 2, POUTRE[0][1] + 1.6], "poutre à pousser" if apres else "poutre prise dans la glace"),
+            ([j["planche"]["repos"][0], j["planche"]["repos"][1] + 1.6], "planche (énigme de la jetée)"),
+            ([BARQUE_ILO[0], BARQUE_ILO[1] + 2.4], "barque d'Ilo"),
             ([1, -54.6], "Nœud brisé" if apres else "Nœud"),
             ([en["pos"][0], en["pos"][1] + 2.0], "enfant"),
             ([e["echo"]["pos"][0], e["echo"]["pos"][1] - 2.0], "pêcheuse"),
-            ([ph["tour"][0], ph["tour"][1] + 5.0], "lampe allumée" if apres else "lampe éteinte")]
+            ([ph["tour"][0], ph["tour"][1] + 5.0], "lampe allumée (si rallumée)" if apres else "lampe éteinte")]
     if not apres:
         noms += [([e["bloc"]["pos"][0], e["bloc"]["pos"][1] + 2.2], "bloc à griffes"),
-                 ([28, -57.6], "barrière"), ([4, -24 + 2.2], "pics"),
+                 ([4, -24 + 2.2], "pics"),
                  ([40, -12], "grains collants"), ([0, 70], "chemin du rongeur")]
+    if v.s < 8:  # vue d'ensemble : pas d'étiquettes, trop serré
+        noms = []
     for pos, s in noms:
         if v.x0 <= pos[0] <= v.x1 and v.z0 <= pos[1] <= v.z1:
             texte(d, v, pos, s)
 
 
 VUES = [
-    ("1-banquise", "1. La banquise", "banquise", 4),
-    ("1.1-epaves", "1.1. Le cimetière d'épaves", "epaves", 4),
-    ("2-village", "2. Le village figé", "village", 4),
-    ("2.1-maison", "2.1. La maison du Gardien", "gardien", 3),
-    ("3-port", "3. Le port et ses cloches", "port", 4),
-    ("3.1-jetee", "3.1. La jetée d'Ilo", "jetee", 5),
-    ("3.3-porte", "3.3. La porte de glace", "porte", 4),
-    ("3.4-sentier", "3.4. Le sentier des filets", [4, -5, 19, 7], 2),
-    ("4-greve", "4. La grève collante", "greve", 4),
-    ("4.1-phare", "4.1. Le phare", "phare", 4),
-    ("5-baie", "5. La baie gelée", "baie", 4),
-    ("5.1-recif", "5.1. Le récif du Nœud", "recif", 5),
-    ("0-rivage", "Le Rivage en entier", [-40, -72, 68, 95], 2),
+    ("1-banquise", "1.", "La banquise", "L'océan (inaccessible)", "banquise", 4),
+    ("1.1-epaves", "1.1.", "Le cimetière d'épaves", "La réserve de bateaux", "epaves", 4),
+    ("2-village", "2.", "Le village figé", "Le village des morts (à confirmer)", "village", 4),
+    ("2.1-maison", "2.1.", "La maison du Gardien", "La maison du Gardien", "gardien", 3),
+    ("3-port", "3.", "Le port", "Le port", "port", 4),
+    ("3.1-jetee", "3.1.", "La jetée", "La jetée", [36, 13, 72, 31], 2),
+    ("3.3-porte", "3.3.", "La porte de glace", "Le passage de la rivière", "porte", 4),
+    ("3.4-sentier", "3.4.", "Le sentier des filets", "Le sentier des filets", [4, -5, 19, 7], 2),
+    ("4-greve", "4.", "La grève collante", "La plage", "greve", 4),
+    ("4.1-phare", "4.1.", "Le phare", "Le phare", "phare", 4),
+    ("5-baie", "5.", "La baie gelée", "La baie", "baie", 4),
+    ("5.1-recif", "5.1.", "Le récif du Nœud", "L'île du Nœud", "recif", 5),
+    ("0-rivage", "", "Le Rivage en entier", "Le Rivage en entier", [-40, -72, 68, 95], 2),
 ]
 
 LEGENDE = [
@@ -324,7 +347,8 @@ def legende(d, x, y):
         d.text((cx + 28, cy + 2), s, fill=(235, 240, 250), font=F_S)
 
 
-for fichier, titre, cible, marge in VUES:
+for fichier, num, avant, apres_nom, cible, marge in VUES:
+    titre = (num + " " + avant).strip()
     rect = Z[cible]["rect"] if isinstance(cible, str) else cible
     W = 620
     panneaux = []
@@ -342,7 +366,7 @@ for fichier, titre, cible, marge in VUES:
     img = Image.new("RGB", (tot_w, h + 160), (22, 30, 44))
     d = ImageDraw.Draw(img)
     d.text((20, 14), titre + "  (le nord est en haut)", fill=(255, 255, 255), font=F_T)
-    for i, (p, s) in enumerate(zip(panneaux, ["Avant le dégel", "Après le dégel"])):
+    for i, (p, s) in enumerate(zip(panneaux, ["Avant le dégel : " + avant, "Après le dégel : " + apres_nom])):
         x = 20 + i * (w + 20)
         d.text((x, 52), s, fill=(200, 220, 255), font=F_L)
         img.paste(p, (x, 76))
