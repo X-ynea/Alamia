@@ -306,7 +306,7 @@ def monde(d, v, apres):
 VUES = [
     ("1-banquise", "1.", "La banquise", "L'océan (inaccessible)", "banquise", 4),
     ("1.1-epaves", "1.1.", "Le cimetière d'épaves", "La réserve de bateaux", "epaves", 4),
-    ("2-village", "2.", "Le village figé", "Le village des morts (à confirmer)", "village", 4),
+    ("2-village", "2.", "Le village", "Le village", "village", 4),
     ("2.1-maison", "2.1.", "La maison du Gardien", "La maison du Gardien", "gardien", 3),
     ("3-port", "3.", "Le port", "Le port", "port", 4),
     ("3.1-jetee", "3.1.", "La jetée", "La jetée", [36, 13, 72, 31], 2),
